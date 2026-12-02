@@ -132,7 +132,7 @@ function renderDrawing(layers) {
 function callout(l, i, cladding, insulation) {
   const r = layerR(l);
   const meta = [
-    l.thickness_in > 0 ? `${+l.thickness_in.toFixed(3)} in` : 'membrane',
+    l.thickness_in > 0 ? `${+l.thickness_in.toFixed(3)} in` : l.draw_in > 0 ? 'thickness not sourced' : 'membrane',
     l.function,
     r != null && !l.custom ? `R ${r.toFixed(2)}${/air/i.test(l.thermal_asset ?? '') || layerKind(l) === 'air' ? ' ⚠ still-air k' : ''}` : null,
   ].filter(Boolean).join(' · ');

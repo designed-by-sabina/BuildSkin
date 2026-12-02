@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Skin viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="page-skin">
+  <header class="app-head">
+    <a class="brand" href="index.html">BuildSkin</a>
+    <span class="crumb"><a id="back" href="massing.html">← Project input</a> · <span id="crumbName"></span></span>
+    <nav class="page-nav" id="nav"></nav>
+  </header>
+
+  <main class="work">
+    <section class="stage">
+      <div class="viewer viewer-main viewer-tall" id="viewMain">
+        <div class="viewer-tools" role="toolbar">
+          <span class="sk-brush" id="brush"></span>
+          <button id="applyAll" class="link">Apply to all walls</button>
+          <button id="clearAll" class="link">Clear</button>
+          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Windows</label>
+        </div>
+        <div class="viewer-hint">Click a wall: paint the active style · Alt+click: remove · Drag: orbit · Double-click: reset view</div>
+        <div class="viewer-status" id="status"></div>
+        <div class="viewer-empty" id="emptyMsg" hidden></div>
+        <div class="viewer viewer-mini" id="viewMini"><span class="viewer-label">Rear</span></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="side-block">
+        <h2 class="m-col-head"><span class="num">01</span> Floors</h2>
+        <p class="f-note warn" id="floorsMsg" hidden></p>
+        <div id="floorsForm" class="sk-floors">
+          <div class="f-vols" id="volBox" hidden>
+            <label class="f-check"><input type="checkbox" id="perVol"> Set floors per volume <small id="volCount"></small></label>
+            <div class="tabs" id="volTabs" role="tablist" hidden></div>
+          </div>
+          <div class="f-row">
+            <label class="f-field">FLOORS <span class="f-of" id="volName"></span>
+              <span class="f-step">
+                <button type="button" class="btn muted" data-step="-1" aria-label="One fewer floor">−</button>
+                <input type="number" id="count" min="1" max="200" step="1">
+                <button type="button" class="btn muted" data-step="1" aria-label="One more floor">+</button>
+              </span>
+            </label>
+            <label class="f-field">TYPICAL
+              <span class="f-unit"><input type="number" id="typical" min="1" step="0.5"> FT</span>
+            </label>
+          </div>
+          <p class="f-note" id="fitNote"></p>
+          <button type="button" class="link" id="fitBtn">Fill the massing with as many floors as fit</button>
+          <div class="f-row sk-gap">
+            <label class="f-field">FIRST FLOOR
+              <span class="f-unit"><input type="number" id="first" min="1" step="0.5"> FT</span>
+            </label>
+            <label class="f-field">SECOND FLOOR
+              <span class="f-unit"><input type="number" id="second" min="1" step="0.5"> FT</span>
+            </label>
+          </div>
+          <h3 class="f-sub">TYPE YOUR OWN FLOOR</h3>
+          <div class="f-rows" id="customRows"></div>
+        </div>
+      </section>
+
+      <section class="side-block">
+        <h2 class="m-col-head"><span class="num">02</span> Facade styles</h2>
+        <p class="f-note sk-lead">Pick a style, then click walls to hatch them. Styles mark where the facade changes before any assembly is chosen.</p>
+        <div class="sk-styles" id="styles"></div>
+        <div class="sk-add">
+          <button type="button" class="btn muted" id="addStyle">+ Add style</button>
+          <button type="button" class="link" id="eraser">Eraser</button>
+        </div>
+      </section>
+
+      <section class="side-block">
+        <h2 class="m-col-head"><span class="num">03</span> Windows</h2>
+        <p class="f-note sk-lead">Each style's window ratio places windows on its walls, one row per floor. It is an approximate diagram.</p>
+        <div class="sk-sum" id="winSum"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="m-foot">
+    <span id="summary"></span>
+    <a class="cta" id="continue" href="suggest.html">Continue to assemblies →</a>
+  </footer>
+  <script type="module" src="js/skin.js"></script>
+</body>
+</html>

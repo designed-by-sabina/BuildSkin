@@ -6,12 +6,17 @@ The aim is an assembly vocabulary that encourages envelope solutions that are bo
 
 ## Pages
 
-| Page | File | Status |
+| Page | File | What it does |
 | --- | --- | --- |
-| 01 Cover | `index.html` | Blank placeholder, to be designed |
-| 02 Massing | `massing.html` | Pick a sample massing or upload `.obj` files; set units / up-axis |
-| 03 Calculator | `calculator.html` | Building massing scale: 3D massing, selected material mix, explore/search assemblies, mark existing facade to remain, results in four tabs: Descriptive / Thermal & solar / Environmental impact / Economic |
+| 1 Cover | `index.html` | Blank placeholder, to be designed. No tab: the BuildSkin wordmark on every page links here |
+| 2 Project input | `massing.html` | Pick a sample massing or drop `.obj` files (units / up-axis), and the building location → climate zone, shown under the input |
+| 3 Skin viewer | `skin.html` | Floors and floor heights; paint facade styles (Style 1, 2, … each a hatch) on the walls before any assembly is chosen; a window-to-wall ratio per style places windows on its walls, one row per floor (approximate diagram). Saved per massing in the browser (`buildskin:skin:<massing>`) |
+| 4 Assemblies | `suggest.html` | Left: up to three suggestions for the site, with the reasons. Right: the full vocabulary and the custom builder, one above the other; each opens in its own window. Anything can be added to the project selection (`buildskin:selection`) |
+| 5 Vocabulary / custom builder | `build.html?view=vocab` / `?view=custom` | Opened as a window from page 4. Pick a type, suggestion, saved or library assembly and customize it slot by slot; ADD TO PROJECT SELECTION |
+| 6 Apply & results | `calculator.html` | The skin viewer again, with the selected assemblies on the right: apply wall by wall, or to every wall of a facade style; mark existing to remain; windows and floor lines from page 3. Results in four tabs. Changes are kept in the browser as you go; Save project downloads everything (site, floors, styles, selection, assignments) and Open loads it back; Export CSV and Export image |
 | Assembly detail | `assembly.html?id=…` | Detail scale: exploded axon of one assembly, environmental impact, customizable insulation / exterior opacity (what-if, browser only), impact · cost · efficiency |
+
+`floors.html` only redirects to the Skin viewer now. The window ratio is drawn only; the results still take WWR from the assemblies' own optical data.
 
 ## Run locally
 
@@ -35,6 +40,22 @@ The library currently has one assembly, from `Wall Assemblies/`: Revit **Basic W
 - `pattern` is for display only (modular brick running bond assumed).
 
 Source priority: codes, standards and manufacturer data first (IECC 2024, IBC 2027 ch. 13–14, ASHRAE 90.1 / AEDG, USGBC LEED v4.1, WELL, thermalenvelope.ca). Use book tables (Allen & Rand, *Architectural Detailing* 3rd ed.) only when nothing else has the data, and cite book and table.
+
+### Layer catalog and assembly types: `data/catalog.json`
+
+Used by Suggest and Assemblies. `materials` are the layer choices per slot; `types` are the assembly types from McMorrough, *The Architecture Reference + Specification Book* (MCM, photos in `References/`), with layer details from Ching, *Building Construction Illustrated* (BCI, cited by figure number): wood stud, SIP, metal stud, composite, brick/CMU cavity, stone on CMU, double-wythe brick, exposed single-wythe CMU, UHPC, stucco, EIFS, curtain wall, storefront / window wall, channel glass, glass block. Each type lists only the slots it has, so glazed systems have no sheathing or cavity, masonry walls no sheathing, and so on.
+
+- Thicknesses: MCM standard sizes (CMU, studs and gauges, IGU), the Revit wall, or `null` with a TODO. A `null` thickness is drawn with `draw_in` (display only) and never enters a calculation.
+- R-values: AD3 Table 3-1 (insulation R/in) and AD3 Multiple Glazing fig. 1 (IGU). Hemp, wood fiber, cork, mineral wool board, cotton and wool have no sourced R yet. R shown in the app is nominal clear-field (no thermal bridging, framing factor or air films).
+- Embodied carbon, transport and cost: not in the catalog yet. Each material has `origin` (biogenic, mineral, glass, petrochemical, metal) and `sourcing` (regional, specialty, or known `plants` with coordinates). The suggestion ranking uses these until EPD values are added per layer.
+- Saved assemblies are kept in the browser (`buildskin:userAssemblies`) and merged into the calculator library as MY ASSEMBLIES.
+
+### Suggestions: `js/suggest-engine.js`, `js/climate.js`
+
+- Location and climate zone (`js/site.js`, on the Massing page). The address is found with OpenStreetMap Nominatim (Open-Meteo as a fallback). The IBC sends energy design to the IECC (IBC Section 1301.1.1), and the IECC assigns climate zones by county (IECC 2021/2024 Section C301.1, Table C301.1 and Figure C301.1, from ASHRAE 169). So for a US address the zone is looked up by county in `data/climate-zones-us.json`, made from the PNNL county data file that matches the 2021 IECC map (PNNL-33270, https://basc.pnnl.gov/guide-determining-climate-zone-county-data-files). Virginia's independent cities match by city name. If no county comes back, the state's most common zone is used and the page says to check the county.
+- Outside the US (and for Puerto Rico and Kusilvak AK, which have no zone in the PNNL file) the zone is computed from 2014–2023 daily weather (ERA5 via Open-Meteo) with the ASHRAE 169 / IECC Table C301.3 definitions (HDD65, CDD50, dry and marine tests): a screening value. The zone can always be set by hand on the page.
+- Every type is built in many configurations (finish, continuous insulation and thickness for the zone, cavity fill, air gap) and scored on thermal fit, what the layers are made of, how far they travel, moisture regime and building height. The best configuration of the best types is shown, up to three, one per family first. The rules are ranking rules of thumb, not compliance checks.
+- Combustible framing is left out above 4 stories, and combustible finishes are pushed down; check IBC Ch. 5 and 1405 for the real limits.
 
 ### Targets: `data/targets.json`
 

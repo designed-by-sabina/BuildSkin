@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="page-build">
+  <header class="app-head">
+    <a class="brand" href="index.html">BuildSkin</a>
+    <span class="crumb"><a id="back" href="suggest.html">← Assemblies</a> · <span id="viewName">Custom assembly builder</span></span>
+    <nav class="page-nav" id="nav"></nav>
+  </header>
+
+  <main class="b-work">
+    <section class="b-pick" aria-label="Choose an assembly">
+      <h2 class="m-col-head"><span class="num">01</span> Choose</h2>
+      <div class="tabs" id="srcTabs" role="tablist"></div>
+      <div class="b-grid" id="pickGrid"></div>
+    </section>
+
+    <section class="b-draw">
+      <div class="d-title">
+        <div class="label" id="bKicker"></div>
+        <h1 class="title" id="bName">Assembly</h1>
+        <p class="d-sub" id="bCap"></p>
+      </div>
+      <div class="b-axon" id="bAxon"></div>
+      <div class="b-layers" id="bLayers"></div>
+    </section>
+
+    <aside class="b-edit" aria-label="Customize layers">
+      <h2 class="m-col-head"><span class="num">02</span> Customize</h2>
+      <div id="slots"></div>
+      <div class="b-sum" id="bSum"></div>
+      <div class="b-save">
+        <label class="f-field">NAME
+          <input type="text" id="bTitle" autocomplete="off">
+        </label>
+        <div class="actions">
+          <button class="btn primary" id="btnSelect">Add to project selection</button>
+          <button class="btn muted" id="btnSave">Save to my assemblies</button>
+          <button class="btn muted" id="btnReset">Reset</button>
+        </div>
+        <p class="f-note" id="saveNote">Add to the project selection to use it on Apply &amp; results. Saved assemblies also stay under MY ASSEMBLIES.</p>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="js/build.js"></script>
+</body>
+</html>

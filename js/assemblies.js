@@ -1,13 +1,37 @@
 // Loads data/assemblies.json and adds the flat fields the calculator works with.
 // The JSON keeps full per-layer data; this only derives totals from it.
 
+import { storageGet } from './common.js';
+
+// Library = data/assemblies.json + assemblies the user built and saved on the Assemblies step
+// (browser only, category "custom").
 export async function loadAssemblies() {
   const data = await (await fetch('data/assemblies.json')).json();
-  return { categories: data.categories, assemblies: data.assemblies.map(normalize) };
+  const user = storageGet('buildskin:userAssemblies', []);
+  const categories = [...data.categories];
+  if (user.length) categories.push({ id: 'custom', label: 'MY ASSEMBLIES' });
+  return { categories, assemblies: [...data.assemblies, ...user].map(normalize) };
+}
+
+// Display pattern for assemblies built on the Assemblies step (the JSON library has its own):
+// picked from the cladding layer's name. Display only.
+function patternFor(a) {
+  const n = ((a.layers ?? []).find(l => l.is_cladding)?.name ?? a.layers?.[0]?.name ?? '').toLowerCase();
+  const P = (type, w, h) => ({ type, w, h });
+  if (/glass block/.test(n)) return P('grid', 0.667, 0.667);
+  if (/channel/.test(n)) return P('ribbed', 1.5, 12);
+  if (/igu|glass|glaz|curtain|storefront/.test(n)) return P('grid', 5, 12);
+  if (/brick|stone/.test(n)) return P('brick', 0.6667, 0.4444);
+  if (/cmu|block|concrete masonry/.test(n)) return P('brick', 1.333, 0.667);
+  if (/siding|lap|board|shingle|wood/.test(n)) return P('boards', 0.6, 8);
+  if (/stucco|eifs|render|lamina|plaster/.test(n)) return P('render', 8, 8);
+  if (/uhpc/.test(n)) return P('panel', 5, 10);
+  return P('panel', 4, 8);
 }
 
 function normalize(a) {
   const layers = a.layers ?? [];
+  if (!a.pattern) a = { ...a, pattern: patternFor(a) };
   const eff = a.effective ?? {};
   const rep = a.reported ?? {};
   // Prefer a sourced effective U; fall back to the tool-reported one and mark it unverified

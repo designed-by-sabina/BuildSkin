@@ -1,0 +1,2154 @@
+{
+ "_note": "BuildSkin layer catalog and assembly types used by the Suggest and Assemblies steps. Layers run exterior -> interior. Units: inches; r_per_in = h*ft2*F/(BTU*in); r = h*ft2*F/BTU. Every value carries a source id from 'sources'; null = no source yet (see TODO). 'draw_in' is a drawing thickness only, used when no real thickness is sourced, and never enters a calculation. Book sources (MCM, AD3) are examples of what data matters and are used only where nothing else has the value; replace them with code, standard or manufacturer/EPD data as it is gathered.",
+ "schema_version": 1,
+ "sources": {
+  "BCI": "Francis D.K. Ching, Building Construction Illustrated (Wiley). Pages shared by Sabina 2026-12-01, saved in References/ as Ching_7.xx. Cited by page number (7.33 wood shingle siding, 7.35 vertical board siding, 7.36 stucco, 7.38 EIFS, 7.41 insulating materials).",
+  "MCM": "Julia McMorrough, The Architecture Reference + Specification Book (Rockport). Photos in References/. Cited by page.",
+  "AD3-T3-1": "Allen & Rand, Architectural Detailing 3rd ed., Table 3-1 Thermal resistance of insulating materials (p. 52), 'Analysis' column. Transcribed in the project reference doc.",
+  "AD3-MG1": "Allen & Rand, Architectural Detailing 3rd ed., Multiple Glazing fig. 1, thermal resistance of glazings. Transcribed in the project reference doc.",
+  "REVIT": "Revit Basic Wall: Exterior - Brick on Mtl. Stud (Wall Assemblies/), see data/assemblies.json.",
+  "HEMPITECTURE": "Hempitecture HempWool plant, Jerome, Idaho (greenbuildingadvisor.com/article/hemp-insulation-plant-opens-in-idaho; hempitecture.com).",
+  "TIMBERHP": "TimberHP wood fiber insulation plant, Madison, Maine (TimberHP EPD, EPD Hub 4826).",
+  "ASHRAE169": "ASHRAE 169 / IECC C301.3 climate zone definitions (thermal zone from HDD65/CDD50; moisture regime A/B/C). Used by js/climate.js; verify against IECC Figure C301.1.",
+  "BETB16": "BC Housing, Building Envelope Thermal Bridging Guide v1.6 (2021, Morrison Hershfield), Appendix A material data sheets; cited by detail number. Local copy: project-files/references/thermal-envelope-catalogue/."
+ },
+ "slots": {
+  "finish": {
+   "label": "Exterior finish"
+  },
+  "gap": {
+   "label": "Air gap"
+  },
+  "wrb": {
+   "label": "Waterproofing"
+  },
+  "ci": {
+   "label": "Insulation, continuous"
+  },
+  "sheathing": {
+   "label": "Sheathing"
+  },
+  "structure": {
+   "label": "Structure"
+  },
+  "cavity": {
+   "label": "Insulation, in cavity"
+  },
+  "interior": {
+   "label": "Interior finish"
+  }
+ },
+ "groups": [
+  {
+   "id": "finish",
+   "label": "Exterior finish",
+   "slots": [
+    "finish"
+   ]
+  },
+  {
+   "id": "gap",
+   "label": "Air gap / waterproofing",
+   "slots": [
+    "gap",
+    "wrb"
+   ]
+  },
+  {
+   "id": "insulation",
+   "label": "Insulation",
+   "slots": [
+    "ci",
+    "cavity"
+   ]
+  },
+  {
+   "id": "structure",
+   "label": "Structure",
+   "slots": [
+    "sheathing",
+    "structure"
+   ]
+  },
+  {
+   "id": "interior",
+   "label": "Interior",
+   "slots": [
+    "interior"
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "id": "brick-modular",
+   "slot": "finish",
+   "group": "Masonry",
+   "name": "Brick, modular",
+   "kind": "brick",
+   "thickness_in": [
+    3.625
+   ],
+   "_t_src": "REVIT (3 5/8\"); MCM p. 28 modular coursing",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "_sourcing_note": "Clay brick is made in many US regions. TODO: plant list by region.",
+   "variants": {
+    "label": "Bond",
+    "options": [
+     "running bond",
+     "1/3 running bond",
+     "stack bond",
+     "common bond",
+     "Flemish bond",
+     "Flemish monk bond"
+    ],
+    "_src": "MCM ch. 02 masonry bond types and orientations (page number not in the photo)"
+   },
+   "variants2": {
+    "label": "Mortar joint",
+    "options": [
+     "concave",
+     "V-shaped",
+     "weathered",
+     "flush",
+     "struck",
+     "raked"
+    ],
+    "_src": "MCM p. 29 mortar joints"
+   },
+   "r_per_in": 0.185,
+   "_r_src": "BETB16 detail 5.1.60, Brick Veneer: k = 0.78 W/mK",
+   "density_kg_m3": 1920,
+   "cp_J_kgK": 720,
+   "_mass_src": "BETB16 detail 5.1.60"
+  },
+  {
+   "id": "stone-veneer",
+   "slot": "finish",
+   "group": "Masonry",
+   "name": "Stone veneer",
+   "kind": "brick",
+   "thickness_in": null,
+   "draw_in": 3,
+   "_t_TODO": "Veneer thickness from supplier data. MCM p. 48: thin, non-load-bearing veneer tied to backup.",
+   "origin": "mineral",
+   "sourcing": null,
+   "_sourcing_note": "Quarry dependent. TODO.",
+   "variants": {
+    "label": "Stone",
+    "options": [
+     "limestone",
+     "sandstone",
+     "granite",
+     "slate",
+     "marble"
+    ],
+    "_src": "MCM p. 48 (sedimentary, igneous and metamorphic stone)"
+   },
+   "variants2": {
+    "label": "Pattern",
+    "options": [
+     "random rubble",
+     "coursed rubble",
+     "random ashlar",
+     "coursed ashlar"
+    ],
+    "_src": "MCM p. 48 masonry patterns"
+   }
+  },
+  {
+   "id": "stucco",
+   "slot": "finish",
+   "group": "Plaster",
+   "name": "Stucco, two coats on masonry or concrete",
+   "kind": "concrete",
+   "thickness_in": [
+    0.5,
+    0.875
+   ],
+   "_t_src": "BCI 7.36 (portland cement stucco: 1/2\" min. on masonry walls; 7/8\" max. on concrete walls). MCM p. 51: two layers stucco. Primary source to check: ASTM C926.",
+   "variants": {
+    "label": "Texture",
+    "options": [
+     "float finish",
+     "stipple-troweled finish",
+     "combed finish",
+     "rock-dash finish"
+    ],
+    "_src": "BCI 7.36 stucco finishes"
+   },
+   "origin": "mineral",
+   "sourcing": "regional",
+   "_sourcing_note": "Portland cement, lime and sand: widely produced. TODO: confirm.",
+   "r_per_in": 0.16,
+   "_r_src": "BETB16 detail 5.1.13, Stucco Cement: k = 0.9 W/mK",
+   "density_kg_m3": 1922,
+   "cp_J_kgK": 850,
+   "_mass_src": "BETB16 detail 5.1.13"
+  },
+  {
+   "id": "stucco-lath",
+   "slot": "finish",
+   "group": "Plaster",
+   "name": "Stucco, three coats on metal lath",
+   "kind": "concrete",
+   "thickness_in": [
+    0.875
+   ],
+   "_t_src": "BCI 7.36: 7/8\" min. finished thickness on expanded metal or wire lath, exterior. Lath furred out 1/4\"-3/8\" so the stucco embeds it. Check ASTM C926.",
+   "variants": {
+    "label": "Texture",
+    "options": [
+     "float finish",
+     "stipple-troweled finish",
+     "combed finish",
+     "rock-dash finish"
+    ],
+    "_src": "BCI 7.36 stucco finishes"
+   },
+   "origin": "mineral",
+   "sourcing": "regional",
+   "r_per_in": 0.16,
+   "_r_src": "BETB16 detail 5.1.13, Stucco Cement: k = 0.9 W/mK",
+   "density_kg_m3": 1922,
+   "cp_J_kgK": 850,
+   "_mass_src": "BETB16 detail 5.1.13"
+  },
+  {
+   "id": "eifs-lamina",
+   "slot": "finish",
+   "group": "Plaster",
+   "name": "EIFS synthetic stucco (base coat with glass-fiber mesh, finish coat)",
+   "kind": "concrete",
+   "thickness_in": null,
+   "draw_in": 0.25,
+   "_t_TODO": "Exact lamina thickness from the EIFS manufacturer. BCI 7.38 gives base coat 1/16\"-1/4\" (polymer-based) or 1/4\"-3/8\" (polymer-modified) plus a finish coat.",
+   "variants": {
+    "label": "System",
+    "options": [
+     "polymer-based (acrylic, more crack resistant)",
+     "polymer-modified (portland cement, control joints needed)"
+    ],
+    "_src": "BCI 7.38"
+   },
+   "origin": "petrochemical",
+   "sourcing": "regional"
+  },
+  {
+   "id": "uhpc-panel",
+   "slot": "finish",
+   "group": "Concrete",
+   "name": "UHPC precast panel, textured",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.75,
+   "_t_TODO": "Panel thickness from manufacturer. MCM p. 51.",
+   "origin": "mineral",
+   "sourcing": "specialty",
+   "_sourcing_note": "Few North American UHPC panel producers. TODO: plant list."
+  },
+  {
+   "id": "fiber-cement-lap",
+   "slot": "finish",
+   "group": "Siding",
+   "name": "Fiber cement lap siding",
+   "kind": "board",
+   "thickness_in": [
+    0.3125
+   ],
+   "_t_src": "TODO verify: 5/16\" is the common lap siding thickness in manufacturer data",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "_sourcing_note": "Several US plants. TODO: plant list.",
+   "r_per_in": 0.206,
+   "_r_src": "BETB16 detail 8.1.18, Fiber Cement Board Cladding: k = 0.7 W/mK",
+   "density_kg_m3": 1800,
+   "cp_J_kgK": 840,
+   "_mass_src": "BETB16 detail 8.1.18"
+  },
+  {
+   "id": "vinyl-siding",
+   "slot": "finish",
+   "combustible": true,
+   "group": "Siding",
+   "name": "Vinyl (plastic) siding",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Panel gauge and profile depth from manufacturer.",
+   "origin": "petrochemical",
+   "sourcing": "regional",
+   "_sourcing_note": "TODO: plant list."
+  },
+  {
+   "id": "wood-siding",
+   "slot": "finish",
+   "combustible": true,
+   "group": "Siding",
+   "name": "Wood siding (cedar), vertical board",
+   "kind": "vboard",
+   "thickness_in": null,
+   "draw_in": 0.75,
+   "_t_TODO": "Board thickness from supplier.",
+   "variants": {
+    "label": "Profile",
+    "options": [
+     "tongue and groove",
+     "shiplap V",
+     "channel groove",
+     "board and batten",
+     "batten and board",
+     "board and board"
+    ],
+    "_src": "BCI 7.35 vertical board siding (matched sidings and board sidings)"
+   },
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "_sourcing_note": "Species dependent; cedar mainly from the Pacific Northwest and Canada. TODO."
+  },
+  {
+   "id": "wood-shingles",
+   "slot": "finish",
+   "combustible": true,
+   "group": "Siding",
+   "name": "Wood shingles (cedar)",
+   "kind": "shingle",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Shingle butt thickness and exposure from the Cedar Shake & Shingle Bureau tables (BCI 7.33 refers to an exposure table not in the photo).",
+   "variants": {
+    "label": "Coursing",
+    "options": [
+     "single coursing, No. 2 red label",
+     "double coursing, No. 1 blue label over No. 3 undercourse"
+    ],
+    "_src": "BCI 7.33: 1/4\" joints, 1 1/4\" min. offset between joints; double or triple starting course"
+   },
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "_sourcing_note": "Cedar mainly from the Pacific Northwest and Canada. TODO."
+  },
+  {
+   "id": "plywood-panel",
+   "slot": "finish",
+   "combustible": true,
+   "group": "Panels",
+   "name": "Exterior-grade plywood panels, sealed",
+   "kind": "sheathing",
+   "thickness_in": null,
+   "draw_in": 0.75,
+   "_t_TODO": "Panel thickness. MCM p. 50 (wood stud wall) and p. 17 (Exterior exposure durability, veneer grades).",
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "variants": {
+    "label": "Face veneer grade",
+    "options": [
+     "A",
+     "B",
+     "C plugged"
+    ],
+    "_src": "MCM p. 17 veneer grades (panel is Exterior exposure)"
+   },
+   "r_per_in": 1.442,
+   "_r_src": "BETB16 detail 8.1.13, Plywood: k = 0.1 W/mK",
+   "density_kg_m3": 500,
+   "cp_J_kgK": 1880,
+   "_mass_src": "BETB16 detail 8.1.13"
+  },
+  {
+   "id": "acm-panel",
+   "slot": "finish",
+   "group": "Metal panels",
+   "name": "Aluminum composite material (ACM)",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Panel thickness from manufacturer. MCM p. 50 (metal stud wall); MCM p. 39 aluminum.",
+   "origin": "metal",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "steel-panel",
+   "slot": "finish",
+   "group": "Metal panels",
+   "name": "Steel panel, 22 ga, coated",
+   "kind": "board",
+   "thickness_in": null,
+   "sheet_in": 0.0299,
+   "_sheet_src": "MCM p. 41 gauge chart, standard steel 22 ga",
+   "draw_in": 0.75,
+   "_t_TODO": "Profile depth from manufacturer. MCM p. 38 coated metals.",
+   "origin": "metal",
+   "sourcing": "regional",
+   "variants": {
+    "label": "Coating",
+    "options": [
+     "galvanized",
+     "paint",
+     "powder coat",
+     "fluoropolymer",
+     "porcelain enamel"
+    ],
+    "_src": "MCM p. 38 coated metals"
+   }
+  },
+  {
+   "id": "copper-panel",
+   "slot": "finish",
+   "group": "Metal panels",
+   "name": "Copper panel",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Sheet weight/thickness and profile from manufacturer. MCM p. 39 copper.",
+   "origin": "metal",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "zinc-panel",
+   "slot": "finish",
+   "group": "Metal panels",
+   "name": "Zinc panel",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Sheet thickness and profile from manufacturer. MCM p. 39 zinc.",
+   "origin": "metal",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "igu-double",
+   "slot": "finish",
+   "group": "Glazing",
+   "name": "Insulating glass, double",
+   "kind": "glass",
+   "thickness_in": [
+    1
+   ],
+   "_t_src": "MCM p. 56: standard double-glazed IGU 1\" (1/4\" glass, 1/2\" air space)",
+   "r": 2.1,
+   "_r_src": "AD3-MG1 double glazing (center of glass)",
+   "origin": "glass",
+   "sourcing": "regional",
+   "vision": true,
+   "variants": {
+    "label": "Glass",
+    "options": [
+     "tempered",
+     "laminated",
+     "annealed float",
+     "chemically strengthened",
+     "wired"
+    ],
+    "_src": "MCM p. 57 float and safety glass; MCM p. 55: glass lower than 24\" above the floor must be tempered (verify with local code)"
+   }
+  },
+  {
+   "id": "igu-triple",
+   "slot": "finish",
+   "group": "Glazing",
+   "name": "Insulating glass, triple",
+   "kind": "glass",
+   "thickness_in": null,
+   "draw_in": 1.75,
+   "_t_TODO": "Overall IGU thickness from manufacturer.",
+   "r": 2.9,
+   "_r_src": "AD3-MG1 triple glazing (center of glass)",
+   "origin": "glass",
+   "sourcing": "regional",
+   "vision": true,
+   "variants": {
+    "label": "Glass",
+    "options": [
+     "tempered",
+     "laminated",
+     "annealed float",
+     "chemically strengthened",
+     "wired"
+    ],
+    "_src": "MCM p. 57 float and safety glass; MCM p. 55: glass lower than 24\" above the floor must be tempered (verify with local code)"
+   }
+  },
+  {
+   "id": "channel-glass",
+   "slot": "finish",
+   "group": "Glazing",
+   "name": "Channel glass, double layer",
+   "kind": "glass",
+   "thickness_in": null,
+   "draw_in": 2.5,
+   "_t_TODO": "Channel flange depth from manufacturer. MCM p. 53: glass ~1/4\", channels 9\"-19\" wide; double layer gives an air space.",
+   "origin": "glass",
+   "sourcing": "specialty",
+   "vision": true,
+   "variants": {
+    "label": "Glass",
+    "options": [
+     "clear",
+     "tinted",
+     "with wires"
+    ],
+    "_src": "MCM p. 53 (channel glass can be made with wires, tints and other qualities)"
+   }
+  },
+  {
+   "id": "glass-block",
+   "slot": "finish",
+   "group": "Glazing",
+   "name": "Glass block",
+   "kind": "glass",
+   "thickness_in": null,
+   "draw_in": 3.875,
+   "_t_TODO": "MCM p. 53 gives 3\"-4\" (80-100 mm); exact unit thickness from manufacturer.",
+   "origin": "glass",
+   "sourcing": "specialty",
+   "vision": true,
+   "variants": {
+    "label": "Face size (nominal)",
+    "options": [
+     "6 x 6",
+     "8 x 8",
+     "12 x 12",
+     "4 x 8",
+     "6 x 8"
+    ],
+    "_src": "MCM p. 53 US customary sizes"
+   },
+   "variants2": {
+    "label": "Unit",
+    "options": [
+     "hollow (vacuum inside)",
+     "solid glass brick (impact resistant)"
+    ],
+    "_src": "MCM p. 53"
+   }
+  },
+  {
+   "id": "airspace",
+   "slot": "gap",
+   "group": "Air gap",
+   "name": "Airspace",
+   "kind": "air",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    3
+   ],
+   "_t_src": "MCM p. 51: composite wall 1\" min.; MCM p. 49: cavity wall 2\" min.; 3\" in REVIT",
+   "origin": null
+  },
+  {
+   "id": "rainscreen",
+   "slot": "gap",
+   "group": "Air gap",
+   "name": "Rainscreen furring cavity",
+   "kind": "air",
+   "thickness_in": null,
+   "draw_in": 0.75,
+   "_t_TODO": "Furring depth from the cladding system.",
+   "origin": null
+  },
+  {
+   "id": "wrb",
+   "slot": "wrb",
+   "group": "Membrane",
+   "name": "Weather-resistive barrier",
+   "kind": "membrane",
+   "thickness_in": [
+    0
+   ],
+   "_t_src": "MCM p. 50 (wood stud, metal stud, SIP walls)",
+   "origin": "petrochemical"
+  },
+  {
+   "id": "building-paper",
+   "slot": "wrb",
+   "group": "Membrane",
+   "name": "Waterproof building paper or felt",
+   "kind": "membrane",
+   "thickness_in": [
+    0
+   ],
+   "_t_src": "BCI 7.36 (behind stucco on a stud wall base)",
+   "origin": "biogenic"
+  },
+  {
+   "id": "drainage-mat",
+   "slot": "gap",
+   "group": "Air gap",
+   "name": "Drainage mat (drained EIFS)",
+   "kind": "air",
+   "thickness_in": null,
+   "draw_in": 0.375,
+   "_t_TODO": "Mat thickness from the EIFS manufacturer. BCI 7.38: mat between the air and water barrier and the insulation lets water drain to flashings.",
+   "origin": "petrochemical"
+  },
+  {
+   "id": "flashing",
+   "slot": "wrb",
+   "group": "Membrane",
+   "name": "Flashing and weeps at base",
+   "kind": "membrane",
+   "thickness_in": [
+    0
+   ],
+   "_t_src": "MCM p. 49 cavity walls",
+   "origin": "metal"
+  },
+  {
+   "id": "xps",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, extruded polystyrene (XPS)",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_src": "BCI 7.38: rigid insulation panels 1\" to 4\" thick (EPS above grade, XPS below)",
+   "r_per_in": 4.974,
+   "_r_src": "BETB16 detail 8.2.6, XPS Insulation: k = 0.029 W/mK",
+   "origin": "petrochemical",
+   "sourcing": "regional",
+   "_r_alt": "5.0 R/in per AD3-T3-1",
+   "density_kg_m3": 28,
+   "cp_J_kgK": 1220,
+   "_mass_src": "BETB16 detail 8.2.6"
+  },
+  {
+   "id": "eps",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, expanded polystyrene (EPS)",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_src": "BCI 7.38: rigid insulation panels 1\" to 4\" thick (EPS above grade, XPS below)",
+   "r_per_in": 3.8,
+   "_r_src": "AD3-T3-1",
+   "origin": "petrochemical",
+   "sourcing": "regional"
+  },
+  {
+   "id": "polyiso",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, polyisocyanurate, foil faced",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_TODO": "Board thicknesses: confirm against manufacturer data.",
+   "r_per_in": 7.212,
+   "_r_src": "BETB16 detail 6.1.1, Polyisocyanurate Insulation: k = 0.02 W/mK",
+   "origin": "petrochemical",
+   "sourcing": "regional",
+   "_r_alt": "6.5 R/in per AD3-T3-1 (foil faced)",
+   "density_kg_m3": 28,
+   "cp_J_kgK": 1220,
+   "_mass_src": "BETB16 detail 6.1.1"
+  },
+  {
+   "id": "glass-fiber-board",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, glass fiber board",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_TODO": "Board thicknesses: confirm against manufacturer data.",
+   "r_per_in": 2.9,
+   "_r_src": "AD3-T3-1 (glass fibers, boards)",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "mineral-wool-board",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, mineral wool board",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_TODO": "Board thicknesses and R/in from manufacturer data.",
+   "r_per_in": 4.242,
+   "origin": "mineral",
+   "sourcing": "regional",
+   "_r_src": "BETB16 detail 5.1.23, Exterior Mineral Wool Insulation: k = 0.034 W/mK",
+   "density_kg_m3": 64,
+   "cp_J_kgK": 850,
+   "_mass_src": "BETB16 detail 5.1.23"
+  },
+  {
+   "id": "foam-glass",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, cellular glass board",
+   "kind": "insulation",
+   "thickness_in": [
+    1.5,
+    2,
+    3,
+    4
+   ],
+   "_t_TODO": "Board thicknesses from manufacturer data.",
+   "r_per_in": 3.4,
+   "_r_src": "AD3-T3-1 (glass foam board, 7.5 pcf). BCI 7.41 gives 2.5 for cellular glass: confirm with manufacturer",
+   "origin": "glass",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "polyurethane-board",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, polyurethane (expanded)",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3,
+    4
+   ],
+   "_t_TODO": "Board thicknesses: confirm against manufacturer data.",
+   "r_per_in": 6.2,
+   "_r_src": "BCI 7.41 (polyurethane, expanded; not in AD3 T3-1)",
+   "origin": "petrochemical",
+   "sourcing": "regional"
+  },
+  {
+   "id": "perlite-board",
+   "slot": "ci",
+   "group": "Rigid",
+   "name": "Rigid, expanded perlite board",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2
+   ],
+   "_t_TODO": "Board thicknesses: confirm against manufacturer data.",
+   "r_per_in": 2.6,
+   "_r_src": "BCI 7.41 (perlite, expanded; AD3 T3-1 lists perlite only as loose fill)",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "wood-fiber-board",
+   "slot": "ci",
+   "group": "Sustainable",
+   "name": "Rigid, wood fiber board",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    3
+   ],
+   "_t_TODO": "Board thicknesses and R/in from TimberHP data.",
+   "r_per_in": null,
+   "origin": "biogenic",
+   "sourcing": "plants",
+   "plants": [
+    {
+     "name": "TimberHP, Madison, Maine",
+     "lat": 44.8,
+     "lon": -69.88,
+     "src": "TIMBERHP"
+    }
+   ]
+  },
+  {
+   "id": "cork-board",
+   "slot": "ci",
+   "group": "Sustainable",
+   "name": "Rigid, expanded cork board",
+   "kind": "insulation",
+   "thickness_in": [
+    1,
+    1.5,
+    2,
+    3
+   ],
+   "_t_TODO": "Board thicknesses and R/in from manufacturer data.",
+   "r_per_in": null,
+   "origin": "biogenic",
+   "sourcing": "specialty",
+   "_sourcing_note": "Mostly imported. TODO: confirm."
+  },
+  {
+   "id": "fiberglass-batt",
+   "slot": "cavity",
+   "group": "Batt",
+   "name": "Batt, glass fiber",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 3.2,
+   "_r_src": "AD3-T3-1 (glass fibers, normal batts); BCI 7.41 gives 3.3",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "mineral-wool-batt",
+   "slot": "cavity",
+   "group": "Batt",
+   "name": "Batt, mineral wool, high density",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 4.1,
+   "_r_src": "AD3-T3-1 (glass fibers or mineral wool, high-density batts)",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "hemp-batt",
+   "slot": "cavity",
+   "group": "Sustainable",
+   "name": "Batt, hemp fiber",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": null,
+   "_r_TODO": "R/in from Hempitecture HempWool technical data sheet.",
+   "origin": "biogenic",
+   "sourcing": "plants",
+   "plants": [
+    {
+     "name": "Hempitecture, Jerome, Idaho",
+     "lat": 42.72,
+     "lon": -114.52,
+     "src": "HEMPITECTURE"
+    }
+   ]
+  },
+  {
+   "id": "rock-wool-batt",
+   "slot": "cavity",
+   "group": "Batt",
+   "name": "Batt, rock wool",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 3.3,
+   "_r_src": "BCI 7.41 (rock wool batt; AD3 T3-1 lists mineral wool only as high-density batts)",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "cellulose",
+   "slot": "cavity",
+   "group": "Sustainable",
+   "name": "Cellulose, dense-pack",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 3.5,
+   "_r_src": "AD3-T3-1 (cellulose fibers, loose fill or sprayed)",
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "_sourcing_note": "Made from recycled paper at plants across the US. TODO: plant list."
+  },
+  {
+   "id": "cotton-batt",
+   "slot": "cavity",
+   "group": "Sustainable",
+   "name": "Batt, recycled cotton",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": null,
+   "_r_TODO": "R/in from manufacturer data.",
+   "origin": "biogenic",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "wool-batt",
+   "slot": "cavity",
+   "group": "Sustainable",
+   "name": "Batt, sheep wool",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": null,
+   "_r_TODO": "R/in from manufacturer data.",
+   "origin": "biogenic",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "spray-foam-open",
+   "slot": "cavity",
+   "group": "Spray",
+   "name": "Spray foam, open cell (low density)",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 3.6,
+   "_r_src": "AD3-T3-1 (polyicynene or polyurethane, low density)",
+   "origin": "petrochemical",
+   "sourcing": "regional"
+  },
+  {
+   "id": "spray-foam-closed",
+   "slot": "cavity",
+   "group": "Spray",
+   "name": "Spray foam, closed cell (high density)",
+   "kind": "insulation",
+   "fills": true,
+   "r_per_in": 6.01,
+   "_r_src": "BETB16 detail 2.1.2, Spray Foam Insulation (2.4 pcf): k = 0.024 W/mK",
+   "origin": "petrochemical",
+   "sourcing": "regional",
+   "_r_alt": "6.0 R/in per AD3-T3-1 (polyurethane, high density)",
+   "density_kg_m3": 39,
+   "cp_J_kgK": 1470,
+   "_mass_src": "BETB16 detail 2.1.2"
+  },
+  {
+   "id": "mineral-wool-spandrel",
+   "slot": "cavity",
+   "group": "Spandrel",
+   "name": "Spandrel back-pan insulation, mineral wool",
+   "kind": "insulation",
+   "thickness_in": null,
+   "draw_in": 2,
+   "_t_TODO": "Thickness and R/in from curtain wall manufacturer.",
+   "r_per_in": null,
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "perlite-fill",
+   "slot": "cavity",
+   "group": "Core fill",
+   "name": "Loose fill, perlite in CMU cores",
+   "kind": "insulation",
+   "fills": true,
+   "core": true,
+   "r_per_in": 2.7,
+   "_r_src": "AD3 T3-1 analysis value (BCI 7.41 also lists 2.7); in-wall R of filled block not computed (depends on the web area)",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "vermiculite-fill",
+   "slot": "cavity",
+   "group": "Core fill",
+   "name": "Loose fill, vermiculite in CMU cores",
+   "kind": "insulation",
+   "fills": true,
+   "core": true,
+   "r_per_in": 2.1,
+   "_r_src": "BCI 7.41 (vermiculite, loose fill); in-wall R of filled block not computed",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "plywood",
+   "slot": "sheathing",
+   "group": "Wood",
+   "name": "Plywood sheathing",
+   "kind": "sheathing",
+   "thickness_in": [
+    0.75
+   ],
+   "_t_src": "REVIT (3/4\"). MCM p. 17 plywood grades.",
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "variants": {
+    "label": "Exposure",
+    "options": [
+     "Exposure 1",
+     "Exterior"
+    ],
+    "_src": "MCM p. 17 exposure durability"
+   },
+   "r_per_in": 1.442,
+   "_r_src": "BETB16 detail 8.1.17, Plywood Sheathing: k = 0.1 W/mK",
+   "density_kg_m3": 500,
+   "cp_J_kgK": 1880,
+   "_mass_src": "BETB16 detail 8.1.17"
+  },
+  {
+   "id": "osb",
+   "slot": "sheathing",
+   "group": "Wood",
+   "name": "OSB sheathing",
+   "kind": "sheathing",
+   "thickness_in": null,
+   "draw_in": 0.4375,
+   "_t_TODO": "Panel thickness from APA / manufacturer.",
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "r_per_in": 0.901,
+   "_r_src": "BETB16 detail 8.1.20, OSB: k = 0.16 W/mK",
+   "density_kg_m3": 500,
+   "cp_J_kgK": 1880,
+   "_mass_src": "BETB16 detail 8.1.20"
+  },
+  {
+   "id": "gypsum-sheathing",
+   "slot": "sheathing",
+   "group": "Mineral",
+   "name": "Glass-mat gypsum sheathing",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Panel thickness from manufacturer. MCM p. 42: metal studs with gypsum sheathing reduce combustibility.",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "r_per_in": 0.901,
+   "_r_src": "BETB16 detail 5.1.3, Exterior Sheathing (gypsum): k = 0.16 W/mK",
+   "density_kg_m3": 800,
+   "cp_J_kgK": 1090,
+   "_mass_src": "BETB16 detail 5.1.3"
+  },
+  {
+   "id": "wood-stud",
+   "slot": "structure",
+   "group": "Wood",
+   "name": "Wood studs",
+   "kind": "stud",
+   "sizes": [
+    {
+     "label": "2x4",
+     "t": 3.5
+    },
+    {
+     "label": "2x6",
+     "t": 5.5
+    }
+   ],
+   "_t_src": "MCM p. 15 (2x6 = 1 1/2\" x 5 1/2\"); 2x4 actual 3 1/2\" TODO cite",
+   "spacing_in": [
+    16,
+    24
+   ],
+   "origin": "biogenic",
+   "sourcing": "regional",
+   "combustible": true
+  },
+  {
+   "id": "metal-stud",
+   "slot": "structure",
+   "group": "Steel",
+   "name": "Metal studs, cold-formed steel",
+   "kind": "stud",
+   "sizes": [
+    {
+     "label": "3 5/8\"",
+     "t": 3.625
+    },
+    {
+     "label": "4\"",
+     "t": 4
+    },
+    {
+     "label": "6\"",
+     "t": 6
+    },
+    {
+     "label": "8\"",
+     "t": 8
+    }
+   ],
+   "gauges": [
+    "20 ga (33 mil)",
+    "18 ga (43 mil)",
+    "16 ga (54 mil)",
+    "14 ga (68 mil)"
+   ],
+   "_t_src": "MCM p. 42 common metal stud sizes, structural C-studs; MCM p. 41 gauge chart",
+   "spacing_in": [
+    16,
+    24
+   ],
+   "_spacing_src": "MCM p. 42",
+   "origin": "metal",
+   "sourcing": "regional"
+  },
+  {
+   "id": "cmu",
+   "slot": "structure",
+   "group": "Masonry",
+   "name": "CMU, reinforced",
+   "kind": "cmu",
+   "sizes": [
+    {
+     "label": "4\"",
+     "t": 3.625
+    },
+    {
+     "label": "6\"",
+     "t": 5.625
+    },
+    {
+     "label": "8\"",
+     "t": 7.625
+    },
+    {
+     "label": "10\"",
+     "t": 9.625
+    },
+    {
+     "label": "12\"",
+     "t": 11.625
+    }
+   ],
+   "_t_src": "MCM p. 30 typical standard sizes (actual widths); MCM p. 31 grades and weights",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "mass": true,
+   "variants": {
+    "label": "Unit weight",
+    "options": [
+     "normal weight (over 125 pcf)",
+     "medium weight (105-125 pcf)",
+     "lightweight (105 pcf or less)"
+    ],
+    "_src": "MCM p. 31 CMU weights"
+   },
+   "r_by_size": {
+    "8\"": 0.916
+   },
+   "_r_src": "BETB16 detail 7.3.7, Concrete Block (CMU) 7 5/8\": R 0.916 (RSI 0.161), hollow; other sizes and filled cores not sourced",
+   "density_kg_m3": 2100,
+   "_mass_src": "BETB16 detail 7.3.7"
+  },
+  {
+   "id": "concrete",
+   "slot": "structure",
+   "group": "Concrete",
+   "name": "Concrete wall, cast-in-place or precast",
+   "kind": "concrete",
+   "sizes": [
+    {
+     "label": "6\"",
+     "t": 6
+    },
+    {
+     "label": "8\"",
+     "t": 8
+    },
+    {
+     "label": "10\"",
+     "t": 10
+    },
+    {
+     "label": "12\"",
+     "t": 12
+    }
+   ],
+   "_t_src": "Design choice (wall thickness), not a sourced property",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "mass": true,
+   "r_per_in": 0.08,
+   "_r_src": "BETB16 detail 7.5.2, Concrete: k = 1.8 W/mK",
+   "density_kg_m3": 2250,
+   "cp_J_kgK": 850,
+   "_mass_src": "BETB16 detail 7.5.2"
+  },
+  {
+   "id": "sip",
+   "slot": "structure",
+   "group": "Panel",
+   "name": "SIP, EPS core with OSB skins",
+   "kind": "sip",
+   "sizes": [
+    {
+     "label": "4 1/2\"",
+     "t": 4.5
+    },
+    {
+     "label": "6 1/2\"",
+     "t": 6.5
+    }
+   ],
+   "_t_TODO": "Panel sizes and skin thickness from manufacturer. MCM p. 50.",
+   "core_r_per_in": 3.8,
+   "_core_src": "AD3-T3-1 (EPS); core = panel minus two skins",
+   "skin_in": null,
+   "origin": "petrochemical",
+   "sourcing": "regional",
+   "combustible": true
+  },
+  {
+   "id": "cw-frame",
+   "slot": "structure",
+   "group": "Frame",
+   "name": "Aluminum curtain wall frame, anchored to structure",
+   "kind": "frame",
+   "thickness_in": null,
+   "draw_in": 6,
+   "_t_TODO": "Mullion depth from manufacturer. MCM p. 55: slides past floor; spandrel covers edge of floor.",
+   "origin": "metal",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "sf-frame",
+   "slot": "structure",
+   "group": "Frame",
+   "name": "Aluminum storefront / window wall frame, rests on floor",
+   "kind": "frame",
+   "thickness_in": null,
+   "draw_in": 4.5,
+   "_t_TODO": "Frame depth from manufacturer. MCM p. 55 window wall.",
+   "origin": "metal",
+   "sourcing": "regional"
+  },
+  {
+   "id": "cg-frame",
+   "slot": "structure",
+   "group": "Frame",
+   "name": "Extruded metal perimeter frame",
+   "kind": "frame",
+   "thickness_in": null,
+   "draw_in": 3,
+   "_t_TODO": "MCM p. 53 channel glass.",
+   "origin": "metal",
+   "sourcing": "specialty"
+  },
+  {
+   "id": "mortar-ties",
+   "slot": "structure",
+   "group": "Masonry",
+   "name": "Mortar, anchors and ties (self-supporting)",
+   "kind": "membrane",
+   "thickness_in": [
+    0
+   ],
+   "_t_src": "MCM p. 53 glass block",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "gwb-half",
+   "slot": "interior",
+   "group": "Board",
+   "name": "Gypsum wall board 1/2\"",
+   "kind": "board",
+   "thickness_in": [
+    0.5
+   ],
+   "_t_src": "REVIT",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "r_per_in": 0.901,
+   "_r_src": "BETB16 detail 5.1.3, Gypsum Board: k = 0.16 W/mK",
+   "density_kg_m3": 800,
+   "cp_J_kgK": 1090,
+   "_mass_src": "BETB16 detail 5.1.3"
+  },
+  {
+   "id": "gwb-5-8",
+   "slot": "interior",
+   "group": "Board",
+   "name": "Gypsum wall board 5/8\"",
+   "kind": "board",
+   "thickness_in": [
+    0.625
+   ],
+   "_t_src": "nominal 5/8\"",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "r_per_in": 0.901,
+   "_r_src": "BETB16 detail 5.1.3, Gypsum Board: k = 0.16 W/mK",
+   "density_kg_m3": 800,
+   "cp_J_kgK": 1090,
+   "_mass_src": "BETB16 detail 5.1.3"
+  },
+  {
+   "id": "aluminum-panel",
+   "slot": "finish",
+   "group": "Metal panels",
+   "name": "Aluminum plate panel",
+   "kind": "board",
+   "thickness_in": null,
+   "draw_in": 0.5,
+   "_t_TODO": "Plate thickness from manufacturer. MCM p. 39: aluminum used for siding and curtain wall components; MCM p. 41 aluminum gauge chart.",
+   "variants": {
+    "label": "Finish",
+    "options": [
+     "anodized",
+     "powder coat",
+     "fluoropolymer"
+    ],
+    "_src": "MCM p. 38 coated metals (anodizing is for aluminum)"
+   },
+   "origin": "metal",
+   "sourcing": "regional"
+  },
+  {
+   "id": "cmu-decorative",
+   "slot": "structure",
+   "group": "Masonry",
+   "name": "CMU, decorative face, reinforced",
+   "kind": "cmu",
+   "sizes": [
+    {
+     "label": "4\"",
+     "t": 3.625
+    },
+    {
+     "label": "6\"",
+     "t": 5.625
+    },
+    {
+     "label": "8\"",
+     "t": 7.625
+    },
+    {
+     "label": "10\"",
+     "t": 9.625
+    },
+    {
+     "label": "12\"",
+     "t": 11.625
+    }
+   ],
+   "_t_src": "MCM p. 30 typical standard sizes (actual widths); MCM p. 31 decorative CMUs",
+   "variants": {
+    "label": "Face",
+    "options": [
+     "split face",
+     "scored face",
+     "ribbed face",
+     "fluted face"
+    ],
+    "_src": "MCM p. 31 decorative CMUs"
+   },
+   "variants2": {
+    "label": "Unit weight",
+    "options": [
+     "normal weight (over 125 pcf)",
+     "medium weight (105-125 pcf)",
+     "lightweight (105 pcf or less)"
+    ],
+    "_src": "MCM p. 31 CMU weights"
+   },
+   "tip": "MCM p. 31: use grade N units where exposed to weather; grade S on an exterior needs a weather-protective coating.",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "mass": true,
+   "r_by_size": {
+    "8\"": 0.916
+   },
+   "_r_src": "BETB16 detail 7.3.7, Concrete Block (CMU) 7 5/8\": R 0.916 (RSI 0.161), hollow; other sizes and filled cores not sourced",
+   "density_kg_m3": 2100,
+   "_mass_src": "BETB16 detail 7.3.7"
+  },
+  {
+   "id": "brick-backup",
+   "slot": "structure",
+   "group": "Masonry",
+   "name": "Brick, inner wythe",
+   "kind": "brick",
+   "thickness_in": [
+    3.625
+   ],
+   "_t_src": "REVIT (3 5/8\" modular brick); MCM p. 49 double-wythe brick wall",
+   "origin": "mineral",
+   "sourcing": "regional",
+   "mass": true,
+   "r_per_in": 0.144,
+   "_r_src": "BETB16 detail 7.3.7, Brick: k = 1.0 W/mK",
+   "density_kg_m3": 1800,
+   "_mass_src": "BETB16 detail 7.3.7"
+  },
+  {
+   "id": "grout-collar",
+   "slot": "gap",
+   "group": "Masonry",
+   "name": "Grouted collar joint with steel reinforcing",
+   "kind": "concrete",
+   "thickness_in": null,
+   "draw_in": 1,
+   "_t_TODO": "Collar joint width from TMS 402 / BIA. MCM p. 49: concrete and steel reinforcing between the wythes.",
+   "origin": "mineral",
+   "sourcing": "regional"
+  },
+  {
+   "id": "lvl-stud",
+   "slot": "structure",
+   "group": "Wood",
+   "name": "LVL studs",
+   "kind": "stud",
+   "sizes": [
+    {
+     "label": "1 3/4 x 5 1/2",
+     "t": 5.5
+    }
+   ],
+   "_t_src": "MCM p. 15 (LVL 1 3/4\" x 5 1/2\"): glued veneers, resists warping and shrinkage, carries larger loads",
+   "spacing_in": [
+    16,
+    24
+   ],
+   "origin": "biogenic",
+   "sourcing": "specialty",
+   "combustible": true
+  }
+ ],
+ "rigid": [
+  "xps",
+  "eps",
+  "polyiso",
+  "polyurethane-board",
+  "glass-fiber-board",
+  "mineral-wool-board",
+  "foam-glass",
+  "perlite-board",
+  "wood-fiber-board",
+  "cork-board"
+ ],
+ "batts": [
+  "fiberglass-batt",
+  "rock-wool-batt",
+  "mineral-wool-batt",
+  "hemp-batt",
+  "cellulose",
+  "cotton-batt",
+  "wool-batt",
+  "spray-foam-open",
+  "spray-foam-closed"
+ ],
+ "siding": [
+  "fiber-cement-lap",
+  "vinyl-siding",
+  "wood-siding",
+  "wood-shingles",
+  "plywood-panel"
+ ],
+ "corefill": [
+  "perlite-fill",
+  "vermiculite-fill"
+ ],
+ "metal": [
+  "acm-panel",
+  "steel-panel",
+  "copper-panel",
+  "zinc-panel",
+  "aluminum-panel"
+ ],
+ "types": [
+  {
+   "id": "wood-stud",
+   "name": "Wood stud wall",
+   "family": "Framed",
+   "description": "Wood studs with batt insulation between; exterior sheathing with weather-resistive barrier; exterior-grade plywood panels (sealed)",
+   "ref": "MCM p. 50",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "@siding",
+      "@metal",
+      "stucco-lath"
+     ],
+     "default": "plywood-panel"
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "rainscreen"
+     ],
+     "optional": true,
+     "on": false
+    },
+    {
+     "slot": "wrb",
+     "options": [
+      "wrb",
+      "building-paper"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "wood-fiber-board"
+    },
+    {
+     "slot": "sheathing",
+     "options": [
+      "plywood",
+      "osb"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "wood-stud",
+      "lvl-stud"
+     ],
+     "size": "2x6"
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "@batts"
+     ],
+     "default": "fiberglass-batt",
+     "in": "structure"
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sip",
+   "name": "SIP (structural insulated panel) wall",
+   "family": "Framed",
+   "description": "SIP (insulated foam core with OSB skin, either side); weather-resistive barrier; exterior siding",
+   "ref": "MCM p. 50",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "@siding",
+      "@metal"
+     ],
+     "default": "fiber-cement-lap"
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "rainscreen"
+     ],
+     "optional": true,
+     "on": false
+    },
+    {
+     "slot": "wrb",
+     "options": [
+      "wrb"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "sip"
+     ],
+     "size": "6 1/2\""
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "metal-stud",
+   "name": "Metal stud wall",
+   "family": "Framed",
+   "description": "Metal studs with batt insulation between; exterior sheathing with weather-resistive barrier; aluminum composite material (ACM)",
+   "ref": "MCM p. 50",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "@metal",
+      "@siding",
+      "stucco-lath",
+      "brick-modular"
+     ],
+     "default": "acm-panel"
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "rainscreen",
+      "airspace"
+     ],
+     "optional": true,
+     "on": false
+    },
+    {
+     "slot": "wrb",
+     "options": [
+      "wrb",
+      "building-paper"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "mineral-wool-board"
+    },
+    {
+     "slot": "sheathing",
+     "options": [
+      "gypsum-sheathing",
+      "plywood"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "metal-stud"
+     ],
+     "size": "6\""
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "@batts"
+     ],
+     "default": "fiberglass-batt",
+     "in": "structure"
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "composite",
+   "name": "Composite wall",
+   "family": "Masonry",
+   "description": "Reinforced CMU backup; rigid insulation; 1\" (25) min. airspace; brick (or other masonry) tied to CMUs",
+   "ref": "MCM p. 51",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "brick-modular",
+      "stone-veneer"
+     ]
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "airspace"
+     ],
+     "t": 1
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "default": "xps"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cmu"
+     ],
+     "size": "8\""
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "masonry-cavity",
+   "name": "Brick and CMU cavity wall",
+   "family": "Masonry",
+   "description": "Inner and outer wythe separated by a 2\" (51) min. air space; masonry ties hold the wythes together; flashing and weep holes at the base",
+   "ref": "MCM p. 49",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "brick-modular"
+     ]
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "airspace"
+     ],
+     "t": 2
+    },
+    {
+     "slot": "wrb",
+     "options": [
+      "flashing"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "mineral-wool-board"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cmu"
+     ],
+     "size": "8\""
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "stone-cmu",
+   "name": "Stone veneer on CMU backup",
+   "family": "Masonry",
+   "description": "Stone veneer on CMU backup, tied together with adjustable stone ties",
+   "ref": "MCM p. 49",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "stone-veneer"
+     ]
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "airspace"
+     ],
+     "t": 1,
+     "optional": true,
+     "on": true
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "mineral-wool-board"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cmu"
+     ],
+     "size": "8\""
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "brick-double-wythe",
+   "name": "Double-wythe brick wall",
+   "family": "Masonry",
+   "description": "Two wythes of brick with concrete and steel reinforcing between them; the brick is both structure and finish",
+   "ref": "MCM p. 49",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "brick-modular"
+     ]
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "grout-collar"
+     ],
+     "label": "Collar joint"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "brick-backup"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "mineral-wool-board",
+     "label": "Rigid insulation, interior side"
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "cmu-exposed",
+   "name": "Single-wythe CMU wall, exposed",
+   "family": "Masonry",
+   "description": "CMU used alone as bearing wall and finish, decorative face out (grade N units where exposed); interior finish on furring channels",
+   "ref": "MCM p. 30-31; MCM p. 42 (furring channels)",
+   "slots": [
+    {
+     "slot": "structure",
+     "options": [
+      "cmu-decorative"
+     ],
+     "size": "8\""
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "@corefill"
+     ],
+     "optional": true,
+     "on": true,
+     "in": "structure",
+     "label": "Insulation, in CMU cores"
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "polyiso",
+     "label": "Rigid insulation, interior side"
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "uhpc",
+   "name": "UHPC concrete wall",
+   "family": "Concrete",
+   "description": "Poured-in-place or pre-cast concrete wall; ultra high performance concrete (UHPC) pre-cast panels (textured)",
+   "ref": "MCM p. 51",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "uhpc-panel"
+     ]
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "rainscreen"
+     ],
+     "optional": true,
+     "on": true
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "mineral-wool-board"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "concrete"
+     ],
+     "size": "8\""
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "stucco",
+   "name": "Stucco wall",
+   "family": "Concrete",
+   "description": "Concrete or masonry wall with joints struck flush; two layers stucco",
+   "ref": "MCM p. 51; BCI 7.36",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "stucco"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "@rigid"
+     ],
+     "optional": true,
+     "on": false,
+     "default": "eps"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cmu",
+      "concrete"
+     ],
+     "default": "cmu",
+     "size": "8\""
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "@corefill"
+     ],
+     "optional": true,
+     "on": false,
+     "in": "structure",
+     "label": "Insulation, in CMU cores"
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ],
+     "optional": true,
+     "on": false
+    }
+   ]
+  },
+  {
+   "id": "eifs",
+   "name": "EIFS wall",
+   "family": "Framed",
+   "description": "Thin synthetic stucco (base coat reinforced with glass-fiber mesh, finish coat) over rigid foam insulation, adhered or fastened to water-resistant sheathing on a stud frame; optional drainage mat over the air and water barrier",
+   "ref": "BCI 7.38",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "eifs-lamina"
+     ]
+    },
+    {
+     "slot": "ci",
+     "options": [
+      "eps",
+      "xps"
+     ],
+     "default": "eps",
+     "label": "Insulation, rigid foam (1\" to 4\")"
+    },
+    {
+     "slot": "gap",
+     "options": [
+      "drainage-mat"
+     ],
+     "optional": true,
+     "on": true
+    },
+    {
+     "slot": "wrb",
+     "options": [
+      "wrb"
+     ]
+    },
+    {
+     "slot": "sheathing",
+     "options": [
+      "gypsum-sheathing",
+      "plywood",
+      "osb"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "metal-stud",
+      "wood-stud"
+     ],
+     "size": "6\""
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "@batts"
+     ],
+     "default": "fiberglass-batt",
+     "in": "structure",
+     "optional": true,
+     "on": true
+    },
+    {
+     "slot": "interior",
+     "options": [
+      "gwb-half",
+      "gwb-5-8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "curtain-wall",
+   "name": "Curtain wall",
+   "family": "Glazed",
+   "description": "Window system slides past the floor and is anchored to structure; spandrel panel covers the edge of floor; glass lower than 24\" above the floor must be tempered (MCM p. 55, verify with local code)",
+   "ref": "MCM p. 55",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "igu-double",
+      "igu-triple"
+     ]
+    },
+    {
+     "slot": "cavity",
+     "options": [
+      "mineral-wool-spandrel"
+     ],
+     "optional": true,
+     "on": false,
+     "label": "Spandrel insulation"
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cw-frame"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window-wall",
+   "name": "Storefront / window wall",
+   "family": "Glazed",
+   "description": "Window system rests on the floor; glass lower than 24\" above the floor must be tempered (MCM p. 55, verify with local code)",
+   "ref": "MCM p. 55",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "igu-double",
+      "igu-triple"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "sf-frame"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "channel-glass",
+   "name": "Channel glass wall",
+   "family": "Glazed",
+   "description": "U-shaped linear glass channels, self-supporting in an extruded metal perimeter frame; one or two interlocking layers",
+   "ref": "MCM p. 53",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "channel-glass"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "cg-frame"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "glass-block",
+   "name": "Glass block wall",
+   "family": "Glazed",
+   "description": "Glass block laid like masonry, with mortar, metal anchors and ties",
+   "ref": "MCM p. 53",
+   "slots": [
+    {
+     "slot": "finish",
+     "options": [
+      "glass-block"
+     ]
+    },
+    {
+     "slot": "structure",
+     "options": [
+      "mortar-ties"
+     ]
+    }
+   ]
+  }
+ ]
+}

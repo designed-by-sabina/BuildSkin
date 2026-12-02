@@ -34,6 +34,14 @@ const edgeMaterial = () => {
   return m;
 };
 const EDGE_MAT = edgeMaterial();
+
+// Fat-line material whose width tracks the canvas (registered for inkRender's resolution update)
+export function lineMaterial(color = INK, width = EDGE_PX) {
+  const m = new LineMaterial({ color, linewidth: width });
+  lineMaterials.add(m);
+  return m;
+}
+export { LineSegments2, LineSegmentsGeometry };
 const FLOOR_MAT = new LineMaterial({ color: 0x8a8a8a, linewidth: 0.75 });
 lineMaterials.add(FLOOR_MAT);
 const INK_MAT = new THREE.MeshBasicMaterial({ color: INK, side: THREE.DoubleSide });

@@ -1,22 +1,18 @@
-// Step 03: number of floors and floor-to-floor heights for the selected massing.
+// Number of floors and floor-to-floor heights for the selected massing (on the Skin viewer).
 // Saved per massing (see floors-data.js). Heights are never changed: the top floor of each
 // stack takes whatever height is left. Optionally each volume of the massing gets its own floors.
-import { mountNav, storageSet } from './common.js';
-import { buildMassing } from './massing-core.js';
-import { ElevationRenderer } from './viewer.js';
-import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
-import { floorsKey, loadFloorSet, floorStacks, floorLineGroups, maxCount, floorHeights, MAX_FLOORS } from './floors-data.js';
+import { storageSet } from './common.js';
+import { floorsKey, loadFloorSet, floorStacks, maxCount, floorHeights, MAX_FLOORS } from './floors-data.js';
 
 const $ = id => document.getElementById(id);
-mountNav($('nav'), 2);
 
 let info = null;
 let massing = null;
-let elev = null; // ElevationRenderer
 let set = null; // { perVolume, all, volumes }
 let stacks = []; // from floorStacks()
 let active = 0; // index into stacks
 let notice = ''; // one-off message under the count
+let onChange = () => {};
 
 const cur = () => stacks[active];
 const cfg = () => cur().cfg;
@@ -25,32 +21,27 @@ const fmt = v => (Math.round(v * 100) / 100).toLocaleString('en-US');
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === w.toUpperCase() ? 'S' : 's'}`;
 
-init();
-
-async function init() {
-  const param = new URLSearchParams(location.search).get('m');
-  info = (await getMassing(param ?? getCurrentMassingId())) ?? (await listMassings())[0] ?? null;
-  if (!info) {
-    $('crumbName').textContent = 'No massing selected';
-    $('elevations').innerHTML = '<p class="f-note warn">No massing selected — pick one on the Massing page.</p>';
-    return;
+// Show the floors form for a massing (info from massings.js, massing from buildMassing), or a message.
+// cb(desc) is called with a short summary ("12 FLOORS") whenever the floors change.
+export function showFloors(mInfo, mBuilt, cb = () => {}) {
+  onChange = cb;
+  $('floorsForm').hidden = !mBuilt;
+  $('floorsMsg').hidden = !!mBuilt;
+  if (!mBuilt) {
+    $('floorsMsg').textContent = mInfo ? `Could not read ${mInfo.name}.` : 'Pick or drop a massing on Project input first.';
+    info = massing = null;
+    return cb('');
   }
-  setCurrentMassingId(info.id);
-  $('crumbName').textContent = info.name;
-  $('continue').href = 'calculator.html?m=' + encodeURIComponent(info.id);
-  try {
-    massing = buildMassing(await loadMassingText(info), info);
-    elev = new ElevationRenderer(massing);
-  } catch (err) {
-    $('elevations').innerHTML = `<p class="f-note warn">Could not read ${info.name}: ${err.message}</p>`;
-    return;
-  }
+  if (info?.id !== mInfo.id) active = 0;
+  info = mInfo;
+  massing = mBuilt;
   set = loadFloorSet(info.id);
   const nv = massing.volumes.length;
   $('volBox').hidden = nv < 2;
   $('volCount').textContent = `· ${nv} volumes in this massing`;
   $('perVol').checked = set.perVolume;
   restack();
+  storageSet(floorsKey(info.id), set); // so the next steps see the floors even if nothing was edited
 }
 
 function restack() {
@@ -91,6 +82,7 @@ function save() {
 // ---------- Inputs ----------
 
 $('perVol').addEventListener('change', () => {
+  if (!massing) return;
   set.perVolume = $('perVol').checked;
   active = 0;
   storageSet(floorsKey(info.id), set);
@@ -100,23 +92,26 @@ $('perVol').addEventListener('change', () => {
 for (const id of ['typical', 'first', 'second']) {
   $(id).addEventListener('input', () => {
     const v = num($(id));
-    if (v == null) return;
+    if (v == null || !massing) return;
     cfg()[id] = v;
     save();
   });
 }
 $('count').addEventListener('change', () => {
+  if (!massing) return;
   const v = Math.round(num($('count'), 1) ?? 0);
   if (v >= 1) setCount(v);
   save();
 });
 document.querySelectorAll('[data-step]').forEach(b =>
   b.addEventListener('click', () => {
+    if (!massing) return;
     setCount(cfg().count + +b.dataset.step);
     save();
   })
 );
 $('fitBtn').addEventListener('click', () => {
+  if (!massing) return;
   setCount(MAX_FLOORS);
   notice = '';
   save();
@@ -211,24 +206,5 @@ function render() {
   notice = '';
 
   const desc = stacks.map((s, i) => (stacks.length > 1 ? `V${i + 1} ` : '') + plural(s.cfg.count, 'FLOOR')).join(' · ');
-  $('total').textContent = `${desc} · ${fmt(massing.bounds.max.y)} FT`;
-  $('summary').textContent = `${info.name.toUpperCase()} · ${desc}`;
-  drawElevations();
-}
-
-function drawElevations() {
-  // One common scale: the largest dimension fills a grid column
-  const colPx = Math.max(160, Math.floor(($('elevations').clientWidth - 24) / 2));
-  const views = elev.render(floorLineGroups(set, massing), stacks.length > 1 ? cur().volume : null, Math.min(colPx, 420));
-  $('elevations').replaceChildren(...views.map(v => {
-    const fig = document.createElement('figure');
-    fig.className = 'f-elev';
-    const img = new Image(v.width, v.height);
-    img.src = v.url;
-    img.alt = `${v.label} elevation`;
-    const cap = document.createElement('figcaption');
-    cap.textContent = `${v.label} elevation`;
-    fig.append(img, cap);
-    return fig;
-  }));
+  onChange(desc);
 }

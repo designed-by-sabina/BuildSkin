@@ -40,7 +40,7 @@ export function assemblyAxon(layers, opts = {}) {
 
   let y = 0;
   const slabs = layers.map((l, i) => {
-    const t = l.thickness_in > 0 ? l.thickness_in : MEMBRANE_T;
+    const t = l.thickness_in > 0 ? l.thickness_in : l.draw_in > 0 ? l.draw_in : MEMBRANE_T; // draw_in: drawing depth for unsourced thicknesses
     const slab = { l, i, y0: y, y1: y + t, kind: layerKind(l) };
     y += t + gap;
     return slab;
@@ -201,6 +201,63 @@ function drawSlab(s, w, h, k, alpha) {
       break;
     case 'board':
       lines += seg(F(0, h * 0.62), F(w, h * 0.62));
+      break;
+    case 'cmu': {
+      // 8" x 16" block coursing on the face, two cores per block on the cut top
+      const course = 8, len = 16;
+      for (let v = course; v < h - 0.01; v += course) lines += seg(F(0, v), F(w, v)) + seg(L(0, v), L(t, v));
+      for (let v = 0, r = 0; v < h - 0.01; v += course, r++) {
+        for (let u = (r % 2 ? len / 2 : len); u < w - 0.01; u += len) lines += seg(F(u, v), F(u, Math.min(v + course, h)));
+      }
+      const r = Math.floor((h - 0.01) / course);
+      const off = r % 2 ? len / 2 : 0;
+      for (let u0 = off - len; u0 < w; u0 += len) {
+        for (const c of [0.12, 0.56]) {
+          const a = Math.max(0, u0 + c * len), b = Math.min(w, u0 + (c + 0.32) * len);
+          if (b - a < 1) continue;
+          const d0 = t * 0.22, d1 = t * 0.78;
+          lines += `M${pt(T(a, d0))}L${pt(T(b, d0))}L${pt(T(b, d1))}L${pt(T(a, d1))}Z`;
+        }
+      }
+      break;
+    }
+    case 'concrete': {
+      // stipple on the face and top (fixed seed, so the drawing doesn't change between renders)
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let i = 0; i < w * h * 0.12; i++) fine += `M${pt(F(rnd() * w, rnd() * h))}l0.35,0`;
+      for (let i = 0; i < w * t * 0.25; i++) fine += `M${pt(T(rnd() * w, rnd() * t))}l0.35,0`;
+      break;
+    }
+    case 'sip': {
+      // foam core between two skins: skin lines on the top and end, hatch on the face
+      const sk = Math.min(0.5, t * 0.1);
+      for (const d of [sk, t - sk]) lines += seg(T(0, d), T(w, d)) + seg(L(d, 0), L(d, h));
+      for (let c = -h; c < w; c += 3) {
+        const q = clip(c, 0, c + h, h, w, h);
+        if (q) fine += seg(F(q[0], q[1]), F(q[2], q[3]));
+      }
+      break;
+    }
+    case 'vboard':
+      // vertical boards (7.35): joints every 6", battens shown as doubled lines
+      for (let u = 6; u < w - 0.01; u += 6) lines += seg(F(u, 0), F(u, h)) + seg(T(u, 0), T(u, t));
+      break;
+    case 'shingle': {
+      // shingle courses (7.33): horizontal butt lines, staggered vertical joints
+      const course = 5;
+      for (let v = course, r = 0; v < h - 0.01; v += course, r++) {
+        lines += seg(F(0, v), F(w, v)) + seg(L(0, v), L(t, v));
+      }
+      for (let v = 0, r = 0; v < h - 0.01; v += course, r++) {
+        for (let u = r % 2 ? 2.5 : 5.5; u < w - 0.01; u += r % 3 ? 6 : 4.5) fine += seg(F(u, v), F(u, Math.min(v + course, h)));
+      }
+      break;
+    }
+    case 'frame':
+      // mullions at the panel edges, transom at 2/3 height
+      for (const u of [w * 0.08, w * 0.92]) lines += seg(F(u, 0), F(u, h)) + seg(T(u, 0), T(u, t));
+      lines += seg(F(0, h * 0.66), F(w, h * 0.66));
       break;
   }
   if (fine) g.push(`<path d="${fine}" fill="none" stroke="currentColor" stroke-width="${thin * 0.75}" opacity=".7"/>`);

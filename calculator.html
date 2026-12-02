@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BuildSkin · Calculator</title>
+  <title>BuildSkin · Apply &amp; results</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
 <body class="page-calc">
   <header class="app-head">
     <a class="brand" href="index.html">BuildSkin</a>
+    <span class="crumb"><a id="back" href="suggest.html">← Assemblies</a> · Skin viewer with assemblies</span>
     <nav class="page-nav" id="nav"></nav>
   </header>
 
@@ -37,7 +38,8 @@
         </div>
         <div class="viewer-legend">
           <span><i class="key key-existing"></i>Existing facade to remain</span>
-          <span id="floorKey" hidden><i class="key key-floor"></i>Floor lines · <span id="floorCount"></span> · <a class="link" id="floorEdit" href="floors.html">Edit</a></span>
+          <span id="floorKey" hidden><i class="key key-floor"></i>Floor lines · <span id="floorCount"></span> · <a class="link" id="floorEdit" href="skin.html">Edit floors, styles, windows</a></span>
+          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Windows</label>
         </div>
         <div class="viewer-hint">Click: apply · Shift+click: inspect · Alt+click: remove · Double-click: reset view</div>
         <div class="viewer-status" id="status"></div>
@@ -51,13 +53,24 @@
 
     <aside class="side">
       <section class="side-block">
-        <h2 class="label">Selected material mix / assembly</h2>
-        <div class="mix" id="mix"></div>
+        <h2 class="label">Selected assemblies</h2>
+        <div class="explore" id="selList"></div>
+        <a class="link" id="addMore" href="suggest.html">+ Add or change assemblies</a>
         <div class="mix-detail" id="mixDetail"></div>
       </section>
 
       <section class="side-block">
-        <h2 class="label">Explore other assemblies</h2>
+        <h2 class="label">Facade styles from the Skin viewer</h2>
+        <div class="st-apply" id="styleApply"></div>
+      </section>
+
+      <section class="side-block">
+        <h2 class="label">On the massing</h2>
+        <div class="mix" id="mix"></div>
+      </section>
+
+      <section class="side-block">
+        <h2 class="label">Full library</h2>
         <div class="tabs" id="tabs" role="tablist"></div>
         <div class="explore" id="libGrid"></div>
         <div class="pager"><input type="range" id="pager" min="0" max="0" value="0" aria-label="Library page"></div>
@@ -69,9 +82,13 @@
 
       <div class="actions">
         <button id="btnCalc" class="btn primary">Calculate</button>
-        <button id="btnSave" class="btn muted">Save project</button>
-        <button id="btnExport" class="btn muted">Export</button>
+        <button id="btnSave" class="btn muted" title="Download the whole project as a file. Work is also kept in this browser as you go.">Save project</button>
+        <button id="btnOpen" class="btn muted" title="Open a saved project file">Open</button>
+        <button id="btnExport" class="btn muted" title="Surface schedule with results, as CSV">Export CSV</button>
+        <button id="btnImage" class="btn muted" title="The 3D view as a PNG">Export image</button>
+        <input type="file" id="openFile" accept=".json,application/json" hidden>
       </div>
+      <p class="f-note" id="saveNote">Changes are kept in this browser as you go, so you can move between pages and come back.</p>
     </aside>
   </main>
   <script type="module" src="js/calculator.js"></script>

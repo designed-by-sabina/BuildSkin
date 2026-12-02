@@ -1,8 +1,9 @@
+// The cover (index.html) has no tab: the BuildSkin wordmark links back to it.
 export const PAGES = [
-  { href: 'index.html', label: 'Cover' },
-  { href: 'massing.html', label: 'Massing' },
-  { href: 'floors.html', label: 'Floors' },
-  { href: 'calculator.html', label: 'Calculator' },
+  { href: 'massing.html', label: 'Project input' },
+  { href: 'skin.html', label: 'Skin viewer' },
+  { href: 'suggest.html', label: 'Assemblies' },
+  { href: 'calculator.html', label: 'Apply & results' },
 ];
 
 // Assignment value for walls marked "existing facade to remain" (not an assembly)

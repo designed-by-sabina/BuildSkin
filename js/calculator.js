@@ -8,6 +8,15 @@ import { assemblySVG } from './axon.js';
 import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
+import { loadSkin, saveSkin, skinKey, hatchMaterial, hatchSwatch, windowLayout, createWindows } from './skin-data.js';
+import { getSelection, onSelectionChange } from './selection.js';
+import { loadSite, saveSite } from './site.js';
+import { floorsKey } from './floors-data.js';
+import { listUserAssemblies, saveUserAssembly } from './catalog.js';
+
+// Page 6, Apply & results: the Skin viewer again, now with assemblies. The selected assemblies
+// (page 4) are on the right; apply them wall by wall or to every wall of a facade style.
+// Everything is kept in the browser as it changes, so the user can go back to earlier pages and return.
 
 const PER_PAGE = 6;
 const $ = id => document.getElementById(id);
@@ -36,6 +45,8 @@ if (!SECTIONS.some(s => s.id === tab)) tab = SECTIONS[0].id;
 // Metric rows and the area-weighted summary live in metrics.js (grouped like the characteristics tables).
 
 mountNav($('nav'), 3);
+let skin = null;
+let windowsGroup = null;
 const mainView = new Viewer($('viewMain'), { view: 'front' });
 const miniView = new Viewer($('viewMini'), { view: 'back', silhouette: 1.5 });
 buildTable($('bigTable'), ['Selected', 'Total']);
@@ -50,7 +61,14 @@ async function init() {
   state.assemblies.forEach(a => state.byId.set(a.id, a));
   renderTabs();
   renderLibrary();
+  renderSelected();
   renderMix();
+  onSelectionChange(async () => {
+    const data = await loadAssemblies();
+    state.assemblies = data.assemblies;
+    state.byId = new Map(data.assemblies.map(a => [a.id, a]));
+    renderSelected();
+  });
   wireViewer(mainView);
   wireViewer(miniView);
   wireActions();
@@ -136,8 +154,64 @@ function select(a) {
   state.selected = a;
   if (a) setMode('apply');
   renderLibrary();
+  renderSelected();
   renderMix();
+  renderStyleApply();
   refresh();
+}
+
+// Selected assemblies (from page 4), on the right
+function renderSelected() {
+  const ids = getSelection().filter(id => state.byId.has(id));
+  if (!ids.length) {
+    $('selList').innerHTML = '<p class="explore-empty">No assemblies selected yet. Pick some on Assemblies, or use the full library below.</p>';
+    return;
+  }
+  $('selList').replaceChildren(...ids.map(id => {
+    const a = state.byId.get(id);
+    const cell = document.createElement('button');
+    cell.className = 'lib-cell sel-item' + (state.selected?.id === id ? ' selected' : '');
+    cell.title = `${a.name}\nClick to select · double-click for detail`;
+    cell.innerHTML = assemblySVG(a.layers ?? [], { title: a.name, stroke: 1.1 });
+    const cap = document.createElement('span');
+    cap.className = 'lib-cap';
+    cap.textContent = a.name;
+    cell.append(cap);
+    cell.onclick = () => select(state.selected?.id === id ? null : a);
+    cell.ondblclick = () => openDetail(a);
+    return cell;
+  }));
+}
+
+// One button per facade style painted on the Skin viewer: applies the selected assembly
+// (or "existing to remain") to every wall of that style
+function renderStyleApply() {
+  if (!skin || !state.massing) return;
+  const rows = skin.styles.map(st => {
+    const walls = state.massing.walls.filter(w => skin.surfaces[w.index] === st.id);
+    if (!walls.length) return null;
+    const b = document.createElement('button');
+    b.className = 'st-btn';
+    b.disabled = !(state.selected || state.mode === 'existing');
+    const what = state.mode === 'existing' ? 'existing to remain' : state.selected?.name ?? 'pick an assembly first';
+    b.append(hatchSwatch(st.hatch, 28));
+    const t = document.createElement('span');
+    t.innerHTML = `<b></b><small></small>`;
+    t.querySelector('b').textContent = `${st.name} · ${walls.length} wall${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
+    t.querySelector('small').textContent = 'Apply: ' + what;
+    b.append(t);
+    b.onclick = () => {
+      if (state.mode === 'existing') assign(walls, EXISTING);
+      else if (state.selected) assign(walls, state.selected.id);
+      refresh();
+    };
+    return b;
+  }).filter(Boolean);
+  if (!rows.length) {
+    $('styleApply').innerHTML = `<p class="explore-empty">No facade styles painted yet. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Paint them on the Skin viewer</a> to apply an assembly to a whole style at once.</p>`;
+    return;
+  }
+  $('styleApply').replaceChildren(...rows);
 }
 
 function openDetail(a) {
@@ -209,6 +283,7 @@ function setMode(mode) {
   });
   $('viewMain').classList.toggle('mode-existing', mode === 'existing');
   renderMix();
+  renderStyleApply();
 }
 
 $('pager').addEventListener('input', e => {
@@ -241,7 +316,14 @@ async function loadCurrentMassing() {
   $('floorCount').textContent = counts.length > 1
     ? `${counts.join(' + ')} floors by volume`
     : `${counts[0]} ${counts[0] === 1 ? 'floor' : 'floors'}`;
-  $('floorEdit').href = 'floors.html?m=' + encodeURIComponent(info.id);
+  const mq = '?m=' + encodeURIComponent(info.id);
+  $('floorEdit').href = 'skin.html' + mq;
+  $('back').href = 'suggest.html' + mq;
+  $('addMore').href = 'suggest.html' + mq;
+  skin = loadSkin(info.id);
+  windowsGroup = createWindows(windowLayout(state.massing, floorSet, skin));
+  windowsGroup.visible = $('showWin').checked;
+  scene.add(windowsGroup);
   state.hover = overlay(0.08);
   state.pickMark = overlay(0.2);
   scene.add(state.hover, state.pickMark);
@@ -253,9 +335,10 @@ async function loadCurrentMassing() {
     for (const [i, id] of Object.entries(saved.assignments)) {
       if ((id === EXISTING || state.byId.has(id)) && state.massing.surfaces[i]?.kind === 'wall') state.assignments.set(+i, id);
     }
-    state.massing.walls.forEach(paint);
     calculate();
   }
+  state.massing.walls.forEach(paint);
+  renderStyleApply();
 }
 
 function showEmpty(msg) {
@@ -296,9 +379,12 @@ function materialFor(a) {
   return materials.get(a.id);
 }
 
+// Assembly pattern where one is applied; otherwise the facade style's hatch from the Skin viewer
 function paint(s) {
   const id = state.assignments.get(s.index);
-  s.mesh.material = !id ? defaultWall : materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id));
+  if (id) return (s.mesh.material = materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)));
+  const st = skin?.styles.find(x => x.id === skin.surfaces[s.index]);
+  s.mesh.material = st ? hatchMaterial(st.hatch, mainView.renderer) : defaultWall;
 }
 
 function wireViewer(view) {
@@ -338,6 +424,14 @@ function assign(surfaces, id) {
   }
   state.stale = true;
   renderMix();
+  autosave();
+}
+
+// Kept in the browser on every change, so leaving the page and coming back loses nothing
+function autosave() {
+  if (!state.massingInfo) return;
+  const prev = storageGet(projectKey()) ?? {};
+  storageSet(projectKey(), { ...prev, ...projectData(), totals: state.stale ? prev.totals ?? null : state.totals });
 }
 
 // ---------- Calculations ----------
@@ -441,6 +535,39 @@ function projectData() {
   };
 }
 
+// Whole project for the file: site, floors, facade styles, selection and the assemblies it uses
+function projectFile() {
+  const used = new Set([...getSelection(), ...state.assignments.values()]);
+  return {
+    ...projectData(),
+    site: loadSite(),
+    floors: storageGet(floorsKey(state.massingInfo.id)),
+    skin: storageGet(skinKey(state.massingInfo.id)),
+    selection: getSelection(),
+    userAssemblies: listUserAssemblies().filter(a => used.has(a.id)),
+  };
+}
+
+async function openProject(file) {
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return ($('saveNote').textContent = 'That file is not a BuildSkin project.');
+  }
+  if (data?.app !== 'buildskin' || !data.massing?.id) return ($('saveNote').textContent = 'That file is not a BuildSkin project.');
+  const info = await getMassing(data.massing.id);
+  if (!info) return ($('saveNote').textContent = `This project uses the massing “${data.massing.name}”, which is not in this browser. Drop its .obj on Project input first, then open the file again.`);
+  const id = info.id;
+  (data.userAssemblies ?? []).forEach(saveUserAssembly);
+  if (data.site) saveSite(data.site);
+  if (data.floors) storageSet(floorsKey(id), data.floors);
+  if (data.skin) saveSkin(id, data.skin);
+  if (data.selection) storageSet('buildskin:selection', data.selection);
+  storageSet('facade:project:' + id, { ...data, massing: { ...data.massing, id } });
+  location.href = 'calculator.html?m=' + encodeURIComponent(id);
+}
+
 function slug() {
   return (state.massingInfo?.name ?? 'project').replace(/[^\w-]+/g, '-').toLowerCase();
 }
@@ -454,9 +581,10 @@ function wireActions() {
   $('btnSave').onclick = () => {
     if (!state.massing) return;
     if (state.stale) calculate();
-    const data = projectData();
-    storageSet(projectKey(), data);
+    const data = projectFile();
+    storageSet(projectKey(), projectData());
     download(`${slug()}-buildskin.json`, JSON.stringify(data, null, 2), 'application/json');
+    $('saveNote').textContent = `Saved ${slug()}-buildskin.json. Open it here later to pick up where you left off.`;
     refresh();
   };
   $('btnExport').onclick = () => {
@@ -465,6 +593,17 @@ function wireActions() {
     download(`${slug()}-buildskin-schedule.csv`, scheduleCsv(), 'text/csv');
     refresh();
   };
+  $('btnOpen').onclick = () => $('openFile').click();
+  $('openFile').onchange = e => e.target.files[0] && openProject(e.target.files[0]);
+  $('btnImage').onclick = () => {
+    if (!state.massing) return;
+    mainView.render();
+    const a = Object.assign(document.createElement('a'), { href: mainView.canvas.toDataURL('image/png'), download: `${slug()}-buildskin.png` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  };
+  $('showWin').onchange = () => windowsGroup && (windowsGroup.visible = $('showWin').checked);
   $('applyAll').onclick = () => {
     if (state.massing && state.selected) assign(state.massing.walls, state.selected.id);
     refresh();

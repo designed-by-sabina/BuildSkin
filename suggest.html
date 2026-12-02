@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Assemblies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="page-suggest">
+  <header class="app-head">
+    <a class="brand" href="index.html">BuildSkin</a>
+    <span class="crumb"><a id="back" href="skin.html">← Skin viewer</a></span>
+    <nav class="page-nav" id="nav"></nav>
+  </header>
+  <div class="frame">
+    <h1 class="title m-title">Assemblies</h1>
+
+    <div class="a-split">
+      <section class="a-left" aria-label="Suggested assemblies">
+        <h2 class="m-col-head"><span class="num">01</span> Suggested for this building</h2>
+        <div class="a-site">
+          <div class="cz-result">
+            <span class="cz-label">CLIMATE ZONE</span>
+            <span class="cz-value" id="czValue">—</span>
+            <span class="cz-name" id="czName"></span>
+          </div>
+          <div class="a-site-opts">
+            <p class="s-place" id="place"></p>
+            <a class="link" id="siteEdit" href="massing.html#location">Change the location</a>
+            <div class="f-row">
+              <label class="f-field">STORIES
+                <input type="number" id="stories" min="1" max="200" step="1" placeholder="—">
+              </label>
+              <label class="f-check"><input type="checkbox" id="glazed"> Include glazed systems</label>
+            </div>
+            <p class="f-note" id="storiesNote"></p>
+          </div>
+        </div>
+        <div id="cards" class="s-cards"><p class="s-empty">Set the building location on Project input to see up to three suggestions.</p></div>
+        <p class="f-note s-fine">Suggestions weigh the climate, thermal performance, what the layers are made of and how far they travel. They are a starting point.</p>
+      </section>
+
+      <section class="a-right">
+        <article class="a-panel" id="vocabPanel">
+          <div class="a-panel-head">
+            <h2 class="m-col-head"><span class="num">02</span> Full vocabulary</h2>
+            <button class="btn muted" id="openVocab" type="button">Open ↗</button>
+          </div>
+          <p class="f-note">Every assembly type in the library. Click one to open it in its own window, then add it to the selection.</p>
+          <div class="a-vocab" id="vocab"></div>
+        </article>
+
+        <article class="a-panel" id="builderPanel">
+          <div class="a-panel-head">
+            <h2 class="m-col-head"><span class="num">03</span> Custom assembly builder</h2>
+            <button class="btn muted" id="openBuilder" type="button">Open ↗</button>
+          </div>
+          <p class="f-note">Build your own wall layer by layer: finish, air gap, insulation, structure, interior. It opens in its own window.</p>
+          <div class="a-mine" id="mine"></div>
+        </article>
+      </section>
+    </div>
+
+    <section class="a-tray-wrap" aria-label="Selected assemblies">
+      <h2 class="m-col-head"><span class="num">04</span> Selected for this project</h2>
+      <div class="a-tray" id="tray"></div>
+    </section>
+
+    <footer class="m-foot">
+      <span id="summary"></span>
+      <a class="cta" id="continue" href="calculator.html">Apply to the skin →</a>
+    </footer>
+  </div>
+  <script type="module" src="js/suggest.js"></script>
+</body>
+</html>

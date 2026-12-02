@@ -1,0 +1,1434 @@
+{
+ "_about": "IECC 2021 / 2024 climate zone of every US county (IECC Table C301.1 and Figure C301.1, based on ASHRAE 169-2013). Per state: the zone most counties share ('default') and the counties in other zones. County names as in the PNNL file, without 'County'/'Parish'. 'null' = no zone in the PNNL file (BuildSkin falls back to the weather-data method). Puerto Rico is not in the file's zones either. Virginia's Bristol city has '4' without a moisture letter in the file and is left at the state default 4A.",
+ "source": "PNNL (2022) Guide to Determining Climate Zone by County: Building America and IECC 2021 Updates, PNNL-33270, data files (ClimateZones.dbf, field IECC21 + Moisture21). https://basc.pnnl.gov/guide-determining-climate-zone-county-data-files",
+ "states": {
+  "AL": {
+   "fips": "01",
+   "name": "Alabama",
+   "default": "3A",
+   "counties": {
+    "2A": [
+     "Baldwin",
+     "Coffee",
+     "Covington",
+     "Dale",
+     "Escambia",
+     "Geneva",
+     "Henry",
+     "Houston",
+     "Mobile"
+    ]
+   }
+  },
+  "AK": {
+   "fips": "02",
+   "name": "Alaska",
+   "default": "7",
+   "counties": {
+    "8": [
+     "Denali",
+     "Fairbanks North Star",
+     "Nome",
+     "North Slope",
+     "Northwest Arctic",
+     "Southeast Fairbanks",
+     "Yukon-Koyukuk"
+    ],
+    "6A": [
+     "Haines",
+     "Hoonah-Angoon",
+     "Juneau",
+     "Kodiak Island",
+     "Petersburg",
+     "Skagway",
+     "Wrangell"
+    ],
+    "5C": [
+     "Ketchikan Gateway",
+     "Prince of Wales-Hyder",
+     "Sitka"
+    ],
+    "null": [
+     "Kusilvak"
+    ]
+   }
+  },
+  "AZ": {
+   "fips": "04",
+   "name": "Arizona",
+   "default": "3B",
+   "counties": {
+    "2B": [
+     "La Paz",
+     "Maricopa",
+     "Pima",
+     "Pinal",
+     "Yuma"
+    ],
+    "5B": [
+     "Apache",
+     "Coconino",
+     "Navajo"
+    ],
+    "4B": [
+     "Gila",
+     "Yavapai"
+    ]
+   }
+  },
+  "AR": {
+   "fips": "05",
+   "name": "Arkansas",
+   "default": "3A",
+   "counties": {
+    "4A": [
+     "Baxter",
+     "Benton",
+     "Boone",
+     "Carroll",
+     "Fulton",
+     "Izard",
+     "Madison",
+     "Marion",
+     "Newton",
+     "Searcy",
+     "Stone",
+     "Washington"
+    ]
+   }
+  },
+  "CA": {
+   "fips": "06",
+   "name": "California",
+   "default": "3B",
+   "counties": {
+    "5B": [
+     "Lassen",
+     "Modoc",
+     "Nevada",
+     "Plumas",
+     "Sierra",
+     "Siskiyou"
+    ],
+    "3C": [
+     "Alameda",
+     "Marin",
+     "Mendocino",
+     "Monterey",
+     "Napa",
+     "San Benito",
+     "San Francisco",
+     "San Luis Obispo",
+     "San Mateo",
+     "Santa Barbara",
+     "Santa Clara",
+     "Santa Cruz",
+     "Sonoma",
+     "Ventura"
+    ],
+    "4C": [
+     "Del Norte",
+     "Humboldt"
+    ],
+    "4B": [
+     "Amador",
+     "Calaveras",
+     "El Dorado",
+     "Inyo",
+     "Lake",
+     "Mariposa",
+     "Trinity",
+     "Tuolumne"
+    ],
+    "6B": [
+     "Alpine",
+     "Mono"
+    ],
+    "2B": [
+     "Imperial"
+    ]
+   }
+  },
+  "CO": {
+   "fips": "08",
+   "name": "Colorado",
+   "default": "5B",
+   "counties": {
+    "7": [
+     "Clear Creek",
+     "Grand",
+     "Gunnison",
+     "Hinsdale",
+     "Jackson",
+     "Lake",
+     "Mineral",
+     "Park",
+     "Pitkin",
+     "Rio Grande",
+     "Routt",
+     "San Juan",
+     "Summit"
+    ],
+    "6B": [
+     "Alamosa",
+     "Archuleta",
+     "Chaffee",
+     "Conejos",
+     "Costilla",
+     "Dolores",
+     "Eagle",
+     "Moffat",
+     "Ouray",
+     "Rio Blanco",
+     "Saguache",
+     "San Miguel"
+    ],
+    "4B": [
+     "Baca",
+     "Bent",
+     "Las Animas",
+     "Otero",
+     "Prowers"
+    ]
+   }
+  },
+  "CT": {
+   "fips": "09",
+   "name": "Connecticut",
+   "default": "5A",
+   "counties": {}
+  },
+  "DE": {
+   "fips": "10",
+   "name": "Delaware",
+   "default": "4A",
+   "counties": {}
+  },
+  "DC": {
+   "fips": "11",
+   "name": "District of Columbia",
+   "default": "4A",
+   "counties": {}
+  },
+  "FL": {
+   "fips": "12",
+   "name": "Florida",
+   "default": "2A",
+   "counties": {
+    "1A": [
+     "Broward",
+     "Miami-Dade",
+     "Monroe",
+     "Palm Beach"
+    ]
+   }
+  },
+  "GA": {
+   "fips": "13",
+   "name": "Georgia",
+   "default": "3A",
+   "counties": {
+    "2A": [
+     "Appling",
+     "Atkinson",
+     "Bacon",
+     "Baker",
+     "Berrien",
+     "Brantley",
+     "Brooks",
+     "Bryan",
+     "Calhoun",
+     "Camden",
+     "Charlton",
+     "Chatham",
+     "Clinch",
+     "Coffee",
+     "Colquitt",
+     "Cook",
+     "Decatur",
+     "Dougherty",
+     "Early",
+     "Echols",
+     "Effingham",
+     "Evans",
+     "Glynn",
+     "Grady",
+     "Jeff Davis",
+     "Lanier",
+     "Liberty",
+     "Long",
+     "Lowndes",
+     "McIntosh",
+     "Miller",
+     "Mitchell",
+     "Pierce",
+     "Seminole",
+     "Tattnall",
+     "Thomas",
+     "Tift",
+     "Toombs",
+     "Ware",
+     "Wayne",
+     "Worth"
+    ]
+   }
+  },
+  "HI": {
+   "fips": "15",
+   "name": "Hawaii",
+   "default": "1A",
+   "counties": {}
+  },
+  "ID": {
+   "fips": "16",
+   "name": "Idaho",
+   "default": "6B",
+   "counties": {
+    "5B": [
+     "Ada",
+     "Benewah",
+     "Canyon",
+     "Cassia",
+     "Clearwater",
+     "Elmore",
+     "Gem",
+     "Gooding",
+     "Idaho",
+     "Jerome",
+     "Kootenai",
+     "Latah",
+     "Lewis",
+     "Lincoln",
+     "Minidoka",
+     "Nez Perce",
+     "Owyhee",
+     "Payette",
+     "Power",
+     "Shoshone",
+     "Twin Falls",
+     "Washington"
+    ]
+   }
+  },
+  "IL": {
+   "fips": "17",
+   "name": "Illinois",
+   "default": "5A",
+   "counties": {
+    "4A": [
+     "Alexander",
+     "Bond",
+     "Calhoun",
+     "Christian",
+     "Clark",
+     "Clay",
+     "Clinton",
+     "Coles",
+     "Crawford",
+     "Cumberland",
+     "Edwards",
+     "Effingham",
+     "Fayette",
+     "Franklin",
+     "Gallatin",
+     "Greene",
+     "Hamilton",
+     "Hardin",
+     "Jackson",
+     "Jasper",
+     "Jefferson",
+     "Jersey",
+     "Johnson",
+     "Lawrence",
+     "Macoupin",
+     "Madison",
+     "Marion",
+     "Massac",
+     "Monroe",
+     "Montgomery",
+     "Perry",
+     "Pope",
+     "Pulaski",
+     "Randolph",
+     "Richland",
+     "Saline",
+     "Shelby",
+     "St. Clair",
+     "Union",
+     "Wabash",
+     "Washington",
+     "Wayne",
+     "White",
+     "Williamson"
+    ]
+   }
+  },
+  "IN": {
+   "fips": "18",
+   "name": "Indiana",
+   "default": "5A",
+   "counties": {
+    "4A": [
+     "Bartholomew",
+     "Brown",
+     "Clark",
+     "Clay",
+     "Crawford",
+     "Daviess",
+     "Dearborn",
+     "Decatur",
+     "Dubois",
+     "Fayette",
+     "Floyd",
+     "Franklin",
+     "Gibson",
+     "Greene",
+     "Harrison",
+     "Hendricks",
+     "Jackson",
+     "Jefferson",
+     "Jennings",
+     "Johnson",
+     "Knox",
+     "Lawrence",
+     "Marion",
+     "Martin",
+     "Monroe",
+     "Morgan",
+     "Ohio",
+     "Orange",
+     "Owen",
+     "Perry",
+     "Pike",
+     "Posey",
+     "Putnam",
+     "Ripley",
+     "Rush",
+     "Scott",
+     "Shelby",
+     "Spencer",
+     "Sullivan",
+     "Switzerland",
+     "Union",
+     "Vanderburgh",
+     "Vigo",
+     "Warrick",
+     "Washington"
+    ]
+   }
+  },
+  "IA": {
+   "fips": "19",
+   "name": "Iowa",
+   "default": "5A",
+   "counties": {
+    "6A": [
+     "Black Hawk",
+     "Cerro Gordo",
+     "Clay",
+     "Dickinson",
+     "Emmet",
+     "Hancock",
+     "Kossuth",
+     "Lyon",
+     "Mitchell",
+     "O'Brien",
+     "Osceola",
+     "Palo Alto",
+     "Sioux",
+     "Winnebago",
+     "Worth"
+    ]
+   }
+  },
+  "KS": {
+   "fips": "20",
+   "name": "Kansas",
+   "default": "4A",
+   "counties": {
+    "5A": [
+     "Cheyenne",
+     "Decatur",
+     "Gove",
+     "Greeley",
+     "Jewell",
+     "Lane",
+     "Logan",
+     "Norton",
+     "Phillips",
+     "Rawlins",
+     "Republic",
+     "Scott",
+     "Sheridan",
+     "Sherman",
+     "Smith",
+     "Thomas",
+     "Wallace",
+     "Wichita"
+    ]
+   }
+  },
+  "KY": {
+   "fips": "21",
+   "name": "Kentucky",
+   "default": "4A",
+   "counties": {}
+  },
+  "LA": {
+   "fips": "22",
+   "name": "Louisiana",
+   "default": "2A",
+   "counties": {
+    "3A": [
+     "Bienville",
+     "Bossier",
+     "Caddo",
+     "Caldwell",
+     "Catahoula",
+     "Claiborne",
+     "Concordia",
+     "De Soto",
+     "East Carroll",
+     "Franklin",
+     "Grant",
+     "Jackson",
+     "LaSalle",
+     "Lincoln",
+     "Madison",
+     "Morehouse",
+     "Natchitoches",
+     "Ouachita",
+     "Red River",
+     "Richland",
+     "Sabine",
+     "Tensas",
+     "Union",
+     "Vernon",
+     "Webster",
+     "West Carroll",
+     "Winn"
+    ]
+   }
+  },
+  "ME": {
+   "fips": "23",
+   "name": "Maine",
+   "default": "6A",
+   "counties": {
+    "7": [
+     "Aroostook"
+    ]
+   }
+  },
+  "MD": {
+   "fips": "24",
+   "name": "Maryland",
+   "default": "4A",
+   "counties": {
+    "5A": [
+     "Allegany",
+     "Garrett"
+    ]
+   }
+  },
+  "MA": {
+   "fips": "25",
+   "name": "Massachusetts",
+   "default": "5A",
+   "counties": {}
+  },
+  "MI": {
+   "fips": "26",
+   "name": "Michigan",
+   "default": "6A",
+   "counties": {
+    "7": [
+     "Keweenaw",
+     "Marquette"
+    ],
+    "5A": [
+     "Allegan",
+     "Barry",
+     "Bay",
+     "Berrien",
+     "Branch",
+     "Calhoun",
+     "Cass",
+     "Clinton",
+     "Eaton",
+     "Genesee",
+     "Gratiot",
+     "Hillsdale",
+     "Huron",
+     "Ingham",
+     "Ionia",
+     "Jackson",
+     "Kalamazoo",
+     "Kent",
+     "Lapeer",
+     "Lenawee",
+     "Livingston",
+     "Macomb",
+     "Midland",
+     "Monroe",
+     "Montcalm",
+     "Muskegon",
+     "Oakland",
+     "Ottawa",
+     "Saginaw",
+     "Sanilac",
+     "Shiawassee",
+     "St. Clair",
+     "St. Joseph",
+     "Tuscola",
+     "Van Buren",
+     "Washtenaw",
+     "Wayne"
+    ]
+   }
+  },
+  "MN": {
+   "fips": "27",
+   "name": "Minnesota",
+   "default": "6A",
+   "counties": {
+    "7": [
+     "Aitkin",
+     "Beltrami",
+     "Carlton",
+     "Cass",
+     "Clearwater",
+     "Cook",
+     "Crow Wing",
+     "Hubbard",
+     "Itasca",
+     "Kittson",
+     "Koochiching",
+     "Lake",
+     "Lake of the Woods",
+     "Mahnomen",
+     "Marshall",
+     "Norman",
+     "Pennington",
+     "Pine",
+     "Polk",
+     "Red Lake",
+     "Roseau",
+     "St. Louis",
+     "Wadena"
+    ],
+    "5A": [
+     "Fillmore",
+     "Houston",
+     "Winona"
+    ]
+   }
+  },
+  "MS": {
+   "fips": "28",
+   "name": "Mississippi",
+   "default": "3A",
+   "counties": {
+    "2A": [
+     "George",
+     "Hancock",
+     "Harrison",
+     "Jackson",
+     "Pearl River",
+     "Stone"
+    ]
+   }
+  },
+  "MO": {
+   "fips": "29",
+   "name": "Missouri",
+   "default": "4A",
+   "counties": {
+    "5A": [
+     "Adair",
+     "Andrew",
+     "Atchison",
+     "Clark",
+     "Daviess",
+     "DeKalb",
+     "Gentry",
+     "Grundy",
+     "Harrison",
+     "Holt",
+     "Knox",
+     "Lewis",
+     "Linn",
+     "Livingston",
+     "Macon",
+     "Marion",
+     "Mercer",
+     "Nodaway",
+     "Pike",
+     "Putnam",
+     "Ralls",
+     "Schuyler",
+     "Scotland",
+     "Shelby",
+     "Sullivan",
+     "Worth"
+    ],
+    "3A": [
+     "Dunklin",
+     "Pemiscot"
+    ]
+   }
+  },
+  "MT": {
+   "fips": "30",
+   "name": "Montana",
+   "default": "6B",
+   "counties": {}
+  },
+  "NE": {
+   "fips": "31",
+   "name": "Nebraska",
+   "default": "5A",
+   "counties": {}
+  },
+  "NV": {
+   "fips": "32",
+   "name": "Nevada",
+   "default": "5B",
+   "counties": {
+    "4B": [
+     "Carson City",
+     "Douglas",
+     "Esmeralda",
+     "Lincoln",
+     "Lyon",
+     "Mineral",
+     "Nye"
+    ],
+    "3B": [
+     "Clark"
+    ]
+   }
+  },
+  "NH": {
+   "fips": "33",
+   "name": "New Hampshire",
+   "default": "5A",
+   "counties": {
+    "6A": [
+     "Belknap",
+     "Carroll",
+     "Coos",
+     "Grafton",
+     "Sullivan"
+    ]
+   }
+  },
+  "NJ": {
+   "fips": "34",
+   "name": "New Jersey",
+   "default": "4A",
+   "counties": {
+    "5A": [
+     "Bergen",
+     "Hunterdon",
+     "Mercer",
+     "Morris",
+     "Passaic",
+     "Somerset",
+     "Sussex",
+     "Warren"
+    ]
+   }
+  },
+  "NM": {
+   "fips": "35",
+   "name": "New Mexico",
+   "default": "4B",
+   "counties": {
+    "5B": [
+     "Colfax",
+     "Harding",
+     "Los Alamos",
+     "McKinley",
+     "Mora",
+     "Rio Arriba",
+     "San Juan",
+     "San Miguel",
+     "Sandoval",
+     "Santa Fe",
+     "Taos",
+     "Torrance"
+    ],
+    "3B": [
+     "Chaves",
+     "Doña Ana",
+     "Eddy",
+     "Hidalgo",
+     "Lea",
+     "Luna",
+     "Otero",
+     "Sierra"
+    ]
+   }
+  },
+  "NY": {
+   "fips": "36",
+   "name": "New York",
+   "default": "5A",
+   "counties": {
+    "4A": [
+     "Bronx",
+     "Kings",
+     "Nassau",
+     "New York",
+     "Queens",
+     "Richmond",
+     "Suffolk",
+     "Westchester"
+    ],
+    "6A": [
+     "Chenango",
+     "Clinton",
+     "Delaware",
+     "Essex",
+     "Franklin",
+     "Fulton",
+     "Hamilton",
+     "Herkimer",
+     "Jefferson",
+     "Lewis",
+     "Madison",
+     "Montgomery",
+     "Oneida",
+     "Otsego",
+     "St. Lawrence",
+     "Sullivan",
+     "Ulster",
+     "Warren"
+    ]
+   }
+  },
+  "NC": {
+   "fips": "37",
+   "name": "North Carolina",
+   "default": "3A",
+   "counties": {
+    "5A": [
+     "Alleghany",
+     "Ashe",
+     "Avery",
+     "Watauga",
+     "Yancey"
+    ],
+    "4A": [
+     "Buncombe",
+     "Burke",
+     "Caldwell",
+     "Graham",
+     "Haywood",
+     "Henderson",
+     "Jackson",
+     "Macon",
+     "Madison",
+     "McDowell",
+     "Mitchell",
+     "Stokes",
+     "Surry",
+     "Swain",
+     "Transylvania",
+     "Yadkin"
+    ]
+   }
+  },
+  "ND": {
+   "fips": "38",
+   "name": "North Dakota",
+   "default": "6A",
+   "counties": {
+    "7": [
+     "Benson",
+     "Bottineau",
+     "Burke",
+     "Cavalier",
+     "Divide",
+     "Grand Forks",
+     "McHenry",
+     "Nelson",
+     "Pembina",
+     "Pierce",
+     "Ramsey",
+     "Renville",
+     "Rolette",
+     "Towner",
+     "Walsh",
+     "Ward"
+    ]
+   }
+  },
+  "OH": {
+   "fips": "39",
+   "name": "Ohio",
+   "default": "5A",
+   "counties": {
+    "4A": [
+     "Adams",
+     "Athens",
+     "Brown",
+     "Butler",
+     "Clermont",
+     "Clinton",
+     "Fayette",
+     "Franklin",
+     "Gallia",
+     "Greene",
+     "Hamilton",
+     "Highland",
+     "Hocking",
+     "Jackson",
+     "Lawrence",
+     "Madison",
+     "Meigs",
+     "Pickaway",
+     "Pike",
+     "Ross",
+     "Scioto",
+     "Vinton",
+     "Warren",
+     "Washington"
+    ]
+   }
+  },
+  "OK": {
+   "fips": "40",
+   "name": "Oklahoma",
+   "default": "3A",
+   "counties": {
+    "4B": [
+     "Beaver",
+     "Cimarron",
+     "Texas"
+    ],
+    "4A": [
+     "Alfalfa",
+     "Craig",
+     "Delaware",
+     "Ellis",
+     "Garfield",
+     "Grant",
+     "Harper",
+     "Kay",
+     "Major",
+     "Nowata",
+     "Osage",
+     "Ottawa",
+     "Washington",
+     "Woods",
+     "Woodward"
+    ]
+   }
+  },
+  "OR": {
+   "fips": "41",
+   "name": "Oregon",
+   "default": "5B",
+   "counties": {
+    "4C": [
+     "Benton",
+     "Clackamas",
+     "Clatsop",
+     "Columbia",
+     "Coos",
+     "Curry",
+     "Douglas",
+     "Jackson",
+     "Josephine",
+     "Lane",
+     "Lincoln",
+     "Linn",
+     "Marion",
+     "Multnomah",
+     "Polk",
+     "Tillamook",
+     "Washington",
+     "Yamhill"
+    ]
+   }
+  },
+  "PA": {
+   "fips": "42",
+   "name": "Pennsylvania",
+   "default": "5A",
+   "counties": {
+    "4A": [
+     "Adams",
+     "Berks",
+     "Bucks",
+     "Chester",
+     "Cumberland",
+     "Dauphin",
+     "Delaware",
+     "Franklin",
+     "Lancaster",
+     "Lebanon",
+     "Montgomery",
+     "Perry",
+     "Philadelphia",
+     "York"
+    ]
+   }
+  },
+  "RI": {
+   "fips": "44",
+   "name": "Rhode Island",
+   "default": "5A",
+   "counties": {}
+  },
+  "SC": {
+   "fips": "45",
+   "name": "South Carolina",
+   "default": "3A",
+   "counties": {
+    "2A": [
+     "Beaufort",
+     "Jasper"
+    ]
+   }
+  },
+  "SD": {
+   "fips": "46",
+   "name": "South Dakota",
+   "default": "6A",
+   "counties": {
+    "5A": [
+     "Bennett",
+     "Bon Homme",
+     "Brule",
+     "Charles Mix",
+     "Clay",
+     "Douglas",
+     "Gregory",
+     "Haakon",
+     "Hutchinson",
+     "Jackson",
+     "Jones",
+     "Lyman",
+     "Mellette",
+     "Stanley",
+     "Todd",
+     "Tripp",
+     "Union",
+     "Yankton"
+    ]
+   }
+  },
+  "TN": {
+   "fips": "47",
+   "name": "Tennessee",
+   "default": "4A",
+   "counties": {
+    "3A": [
+     "Bedford",
+     "Chester",
+     "Coffee",
+     "Crockett",
+     "Davidson",
+     "Decatur",
+     "Dyer",
+     "Fayette",
+     "Franklin",
+     "Gibson",
+     "Giles",
+     "Grundy",
+     "Hamilton",
+     "Hardeman",
+     "Hardin",
+     "Haywood",
+     "Henderson",
+     "Hickman",
+     "Lauderdale",
+     "Lawrence",
+     "Lewis",
+     "Lincoln",
+     "Madison",
+     "Marion",
+     "Marshall",
+     "Maury",
+     "McNairy",
+     "Moore",
+     "Perry",
+     "Rutherford",
+     "Shelby",
+     "Tipton",
+     "Wayne",
+     "Williamson"
+    ]
+   }
+  },
+  "TX": {
+   "fips": "48",
+   "name": "Texas",
+   "default": "2A",
+   "counties": {
+    "3A": [
+     "Archer",
+     "Blanco",
+     "Bowie",
+     "Brown",
+     "Burnet",
+     "Camp",
+     "Cass",
+     "Clay",
+     "Collin",
+     "Comanche",
+     "Cooke",
+     "Delta",
+     "Denton",
+     "Eastland",
+     "Erath",
+     "Fannin",
+     "Franklin",
+     "Gillespie",
+     "Grayson",
+     "Gregg",
+     "Hamilton",
+     "Harrison",
+     "Henderson",
+     "Hood",
+     "Hopkins",
+     "Hunt",
+     "Jack",
+     "Kaufman",
+     "Kendall",
+     "Lamar",
+     "Lampasas",
+     "Llano",
+     "Marion",
+     "Mills",
+     "Montague",
+     "Morris",
+     "Nacogdoches",
+     "Palo Pinto",
+     "Panola",
+     "Parker",
+     "Rains",
+     "Red River",
+     "Rockwall",
+     "Rusk",
+     "Sabine",
+     "San Augustine",
+     "San Saba",
+     "Shelby",
+     "Smith",
+     "Somervell",
+     "Stephens",
+     "Titus",
+     "Upshur",
+     "Van Zandt",
+     "Wichita",
+     "Wise",
+     "Wood",
+     "Young"
+    ],
+    "4B": [
+     "Armstrong",
+     "Bailey",
+     "Briscoe",
+     "Carson",
+     "Castro",
+     "Cochran",
+     "Dallam",
+     "Deaf Smith",
+     "Donley",
+     "Floyd",
+     "Gray",
+     "Hale",
+     "Hansford",
+     "Hartley",
+     "Hockley",
+     "Hutchinson",
+     "Lamb",
+     "Lipscomb",
+     "Moore",
+     "Ochiltree",
+     "Oldham",
+     "Parmer",
+     "Potter",
+     "Randall",
+     "Roberts",
+     "Sherman",
+     "Swisher",
+     "Yoakum"
+    ],
+    "3B": [
+     "Andrews",
+     "Baylor",
+     "Borden",
+     "Brewster",
+     "Callahan",
+     "Childress",
+     "Coke",
+     "Coleman",
+     "Collingsworth",
+     "Concho",
+     "Cottle",
+     "Crane",
+     "Crockett",
+     "Crosby",
+     "Culberson",
+     "Dawson",
+     "Dickens",
+     "Ector",
+     "El Paso",
+     "Fisher",
+     "Foard",
+     "Gaines",
+     "Garza",
+     "Glasscock",
+     "Hall",
+     "Hardeman",
+     "Haskell",
+     "Hemphill",
+     "Howard",
+     "Hudspeth",
+     "Irion",
+     "Jeff Davis",
+     "Jones",
+     "Kent",
+     "Kerr",
+     "Kimble",
+     "King",
+     "Knox",
+     "Loving",
+     "Lubbock",
+     "Lynn",
+     "Martin",
+     "Mason",
+     "McCulloch",
+     "Menard",
+     "Midland",
+     "Mitchell",
+     "Motley",
+     "Nolan",
+     "Pecos",
+     "Presidio",
+     "Reagan",
+     "Reeves",
+     "Runnels",
+     "Schleicher",
+     "Scurry",
+     "Shackelford",
+     "Sterling",
+     "Stonewall",
+     "Sutton",
+     "Taylor",
+     "Terrell",
+     "Terry",
+     "Throckmorton",
+     "Tom Green",
+     "Upton",
+     "Ward",
+     "Wheeler",
+     "Wilbarger",
+     "Winkler"
+    ],
+    "2B": [
+     "Bandera",
+     "Dimmit",
+     "Edwards",
+     "Frio",
+     "Kinney",
+     "La Salle",
+     "Maverick",
+     "Medina",
+     "Real",
+     "Uvalde",
+     "Val Verde",
+     "Webb",
+     "Zapata",
+     "Zavala"
+    ],
+    "1A": [
+     "Cameron",
+     "Hidalgo",
+     "Willacy"
+    ]
+   }
+  },
+  "UT": {
+   "fips": "49",
+   "name": "Utah",
+   "default": "5B",
+   "counties": {
+    "6B": [
+     "Daggett",
+     "Duchesne",
+     "Morgan",
+     "Rich",
+     "Summit",
+     "Uintah",
+     "Wasatch"
+    ],
+    "3B": [
+     "Washington"
+    ]
+   }
+  },
+  "VT": {
+   "fips": "50",
+   "name": "Vermont",
+   "default": "6A",
+   "counties": {}
+  },
+  "VA": {
+   "fips": "51",
+   "name": "Virginia",
+   "default": "4A",
+   "counties": {
+    "3A": [
+     "Brunswick",
+     "Chesapeake",
+     "Emporia",
+     "Franklin",
+     "Greensville",
+     "Halifax",
+     "Hampton",
+     "Isle of Wight",
+     "Mecklenburg",
+     "Newport News",
+     "Norfolk",
+     "Pittsylvania",
+     "Portsmouth",
+     "Southampton",
+     "Suffolk",
+     "Surry",
+     "Sussex",
+     "Virginia Beach"
+    ],
+    "5A": [
+     "Alleghany",
+     "Bath",
+     "Covington",
+     "Highland"
+    ]
+   }
+  },
+  "WA": {
+   "fips": "53",
+   "name": "Washington",
+   "default": "5B",
+   "counties": {
+    "4C": [
+     "Clark",
+     "Cowlitz",
+     "Grays Harbor",
+     "Jefferson",
+     "King",
+     "Lewis",
+     "Mason",
+     "Pacific",
+     "Pierce",
+     "Skagit",
+     "Snohomish",
+     "Thurston",
+     "Wahkiakum",
+     "Whatcom"
+    ],
+    "6B": [
+     "Ferry",
+     "Pend Oreille",
+     "Stevens"
+    ],
+    "5C": [
+     "Clallam",
+     "Island",
+     "Kitsap",
+     "San Juan"
+    ]
+   }
+  },
+  "WV": {
+   "fips": "54",
+   "name": "West Virginia",
+   "default": "4A",
+   "counties": {
+    "5A": [
+     "Barbour",
+     "Brooke",
+     "Grant",
+     "Hampshire",
+     "Hancock",
+     "Hardy",
+     "Harrison",
+     "Marion",
+     "Marshall",
+     "Mineral",
+     "Monongalia",
+     "Ohio",
+     "Pendleton",
+     "Pocahontas",
+     "Preston",
+     "Randolph",
+     "Taylor",
+     "Tucker",
+     "Wetzel"
+    ]
+   }
+  },
+  "WI": {
+   "fips": "55",
+   "name": "Wisconsin",
+   "default": "6A",
+   "counties": {
+    "5A": [
+     "Adams",
+     "Calumet",
+     "Columbia",
+     "Crawford",
+     "Dane",
+     "Dodge",
+     "Fond du Lac",
+     "Grant",
+     "Green",
+     "Green Lake",
+     "Iowa",
+     "Jefferson",
+     "Juneau",
+     "Kenosha",
+     "La Crosse",
+     "Lafayette",
+     "Milwaukee",
+     "Monroe",
+     "Outagamie",
+     "Ozaukee",
+     "Racine",
+     "Richland",
+     "Rock",
+     "Sauk",
+     "Vernon",
+     "Walworth",
+     "Washington",
+     "Waukesha",
+     "Waushara",
+     "Winnebago"
+    ]
+   }
+  },
+  "WY": {
+   "fips": "56",
+   "name": "Wyoming",
+   "default": "6B",
+   "counties": {
+    "7": [
+     "Lincoln",
+     "Sublette",
+     "Teton"
+    ],
+    "5B": [
+     "Goshen",
+     "Laramie",
+     "Platte"
+    ]
+   }
+  }
+ }
+}

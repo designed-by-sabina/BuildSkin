@@ -155,11 +155,13 @@ export function windowLayout(panels, skin) {
   return { walls: out, area };
 }
 
-const GLASS = new THREE.MeshBasicMaterial({ color: 0xd9d9d9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const glassMat = color => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const GLASS = glassMat(0xd9d9d9);
+const GLASS_REAL = glassMat(0x6f8a99); // tinted glass, for the finished facade
 const FRAME = lineMaterial(0x1c1c1c, 1);
 
 // Window panes (light grey) with ink outlines, set just proud of the wall
-export function createWindows(layout) {
+export function createWindows(layout, { real = false } = {}) {
   const g = new THREE.Group();
   g.name = 'windows';
   const tri = [];
@@ -179,7 +181,7 @@ export function createWindows(layout) {
     }
   }
   if (tri.length) {
-    g.add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(tri), GLASS));
+    g.add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(tri), real ? GLASS_REAL : GLASS));
     g.add(new LineSegments2(new LineSegmentsGeometry().setPositions(lines), FRAME));
   }
   return g;

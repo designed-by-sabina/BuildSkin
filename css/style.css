@@ -570,3 +570,11 @@ button.lib-cell:hover { border-color: var(--fg); }
 .gl-row small { display: block; color: var(--muted); font-size: 11.5px; }
 .gl-row input { width: 4.2em; height: 28px; font-size: 14px; padding: 0 6px; }
 .gl-drawn { font-size: 12px; color: var(--muted); min-width: 5.5em; text-align: right; }
+
+/* Preliminary wall assembly -> selected assembly (Apply & results) */
+.st-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.st-row canvas { position: static; border: 1px solid var(--fg); display: block; }
+.st-row b { display: block; font-size: 14px; }
+.st-row small { color: var(--muted); font-size: 12px; }
+.st-row select { grid-column: 2; height: 32px; border: 1px solid var(--fg); background: var(--bg); font-size: 13px; padding: 0 6px; width: 100%; }
+.mix-sq canvas { width: 100%; height: 100%; }

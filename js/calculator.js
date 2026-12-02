@@ -4,6 +4,7 @@ import { buildMassing } from './massing-core.js';
 import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './viewer.js';
 import { loadFloorSet, floorStacks, floorLineGroups } from './floors-data.js';
 import { patternCanvas, drawSwatch } from './patterns.js';
+import { finishOf, finishCanvas, finishSwatch } from './finish.js';
 import { assemblySVG } from './axon.js';
 import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
@@ -71,6 +72,7 @@ async function init() {
     state.assemblies = data.assemblies;
     state.byId = new Map(data.assemblies.map(a => [a.id, a]));
     renderSelected();
+    renderStyleApply();
   });
   wireViewer(mainView);
   wireViewer(miniView);
@@ -186,29 +188,38 @@ function renderSelected() {
   }));
 }
 
-// One button per facade style painted on the Skin viewer: applies the selected assembly
-// (or "existing to remain") to every wall of that style
+// One row per preliminary wall assembly from the Skin viewer, with a menu of the selected
+// assemblies: picking one applies it to every surface of that preliminary assembly in one step.
 function renderStyleApply() {
   if (!skin || !state.massing) return;
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const sel = getSelection().filter(id => state.byId.has(id));
   const rows = skin.styles.map(st => {
     const walls = state.panels.filter(p => skin.surfaces[p.key] === st.id);
     if (!walls.length) return null;
-    const b = document.createElement('button');
-    b.className = 'st-btn';
-    b.disabled = !(state.selected || state.mode === 'existing');
-    const what = state.mode === 'existing' ? 'existing to remain' : state.selected?.name ?? 'pick an assembly first';
-    b.append(hatchSwatch(st.hatch, 28));
+    const used = [...new Set(walls.map(p => state.assignments.get(p.key) ?? ''))];
+    const cur = used.length === 1 ? used[0] : 'mixed';
+    const ids = [...new Set([...sel, ...used.filter(id => id && id !== EXISTING && state.byId.has(id))])];
+    const row = document.createElement('div');
+    row.className = 'st-row';
+    row.append(hatchSwatch(st.hatch, 28));
     const t = document.createElement('span');
     t.innerHTML = `<b></b><small></small>`;
-    t.querySelector('b').textContent = `${st.name} · ${walls.length} surface${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
-    t.querySelector('small').textContent = 'Apply: ' + what;
-    b.append(t);
-    b.onclick = () => {
-      if (state.mode === 'existing') assign(walls, EXISTING);
-      else if (state.selected) assign(walls, state.selected.id);
+    t.querySelector('b').textContent = st.name;
+    t.querySelector('small').textContent = `${walls.length} surface${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
+    const pick = document.createElement('select');
+    pick.setAttribute('aria-label', 'Assembly for ' + st.name);
+    pick.innerHTML = (cur === 'mixed' ? '<option value="mixed" selected disabled>Mixed (set per surface)</option>' : '') +
+      `<option value="">${cur === '' ? 'Choose an assembly…' : 'No assembly'}</option>` +
+      ids.map(id => `<option value="${esc(id)}">${esc(state.byId.get(id).name)}</option>`).join('') +
+      `<option value="${EXISTING}">Existing to remain</option>`;
+    if (cur !== 'mixed') pick.value = cur;
+    pick.onchange = () => {
+      assign(walls, pick.value || null);
       refresh();
     };
-    return b;
+    row.append(t, pick);
+    return row;
   }).filter(Boolean);
   if (!rows.length) {
     $('styleApply').innerHTML = `<p class="explore-empty">No preliminary wall assemblies applied yet. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Set them on the Skin viewer</a> to apply an assembly to all of their surfaces at once.</p>`;
@@ -240,7 +251,9 @@ function renderMix() {
     const b = document.createElement('button');
     b.className = 'mix-sq' + (state.mode === 'apply' && state.selected?.id === id ? ' selected' : '');
     b.title = a.name;
-    b.append(swatch(a.pattern));
+    const sw = finishSwatch(a, 60);
+    sw.style.width = sw.style.height = '';
+    b.append(sw);
     b.onclick = () => select(a);
     return b;
   });
@@ -357,7 +370,7 @@ function drawGlazing() {
     windowsGroup.traverse(o => o.geometry?.dispose());
   }
   const layout = windowLayout(state.panels, skin);
-  windowsGroup = createWindows(layout);
+  windowsGroup = createWindows(layout, { real: true });
   windowsGroup.visible = $('showWin').checked;
   state.scene.add(windowsGroup);
   renderGlazing(layout);
@@ -428,9 +441,11 @@ const EXISTING_LOOK = { id: EXISTING, pattern: { type: 'existing', w: 6, h: 6 } 
 
 function materialFor(a) {
   if (!materials.has(a.id)) {
-    const tex = new THREE.CanvasTexture(patternCanvas(a.pattern.type));
+    // the real exterior finish (finish.js); "existing to remain" keeps its diagram pattern
+    const f = a.id === EXISTING ? { canvas: patternCanvas(a.pattern.type), w: a.pattern.w, h: a.pattern.h } : (({ kind, w, h }) => ({ canvas: finishCanvas(kind), w, h }))(finishOf(a));
+    const tex = new THREE.CanvasTexture(f.canvas);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1 / a.pattern.w, 1 / a.pattern.h);
+    tex.repeat.set(1 / f.w, 1 / f.h);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = mainView.renderer.capabilities.getMaxAnisotropy();
     const m = baseMaterial();
@@ -441,7 +456,7 @@ function materialFor(a) {
   return materials.get(a.id);
 }
 
-// Assembly pattern where one is applied; otherwise the preliminary assembly's pastel color from the Skin viewer
+// The assembly's real finish where one is applied; otherwise the preliminary assembly's pastel color
 function paint(s) {
   const id = state.assignments.get(s.key);
   if (id) return (s.mesh.material = materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)));
@@ -493,6 +508,7 @@ function assign(surfaces, id) {
   }
   state.stale = true;
   renderMix();
+  renderStyleApply();
   autosave();
 }
 

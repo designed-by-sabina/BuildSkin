@@ -135,7 +135,7 @@ function letterTexture(ch) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const ctx = c.getContext('2d');
-  const font = "700 92px Roboto, 'Helvetica Neue', Arial, sans-serif";
+  const font = "500 92px 'Fira Sans', 'Helvetica Neue', Arial, sans-serif";
   const draw = () => {
     ctx.clearRect(0, 0, 128, 128);
     ctx.fillStyle = '#1c1c1c';

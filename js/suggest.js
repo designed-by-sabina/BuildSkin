@@ -1,9 +1,9 @@
 // Page 4, Assemblies: up to three suggestions for the building, left to right, each with why it
-// works and how it compares with the others; then the custom builder and the full vocabulary below
-// (each opens in its own window, page 5). Anything can be added to
+// works and how it compares with the others; the custom builder and the full vocabulary are links
+// that open in their own windows (page 5). Anything can be added to
 // the project selection, which page 6 applies to the massing.
 import { mountNav, storageGet, storageSet } from './common.js';
-import { loadCatalog, caption, layersOf, defaultConfig, listUserAssemblies } from './catalog.js';
+import { loadCatalog, caption, layersOf } from './catalog.js';
 import { suggest } from './suggest-engine.js';
 import { loadSite, zoneName } from './site.js';
 import { assemblySVG } from './axon.js';
@@ -48,16 +48,13 @@ async function init() {
   const counts = [set.all?.count, ...Object.values(set.volumes ?? {}).map(v => v?.count)].filter(Boolean);
   const stories = counts.length ? Math.max(...counts) : storageGet('buildskin:stories', null);
   if (stories) $('stories').value = stories;
-  $('storiesNote').textContent = counts.length ? `From the floors on the Skin viewer: ${Math.max(...counts)}.` : 'Set the floors on the Skin viewer, or type it here.';
+  $('stories').title = counts.length ? `From the floors on the Skin viewer: ${Math.max(...counts)}` : 'Set the floors on the Skin viewer, or type it here';
   $('glazed').checked = !!storageGet('buildskin:includeGlazed', false);
   showSite();
   if (site) run();
-  renderVocab();
-  renderMine();
   await renderTray();
   onSelectionChange(() => {
     renderCards();
-    renderMine();
     renderTray();
   });
 }
@@ -66,7 +63,7 @@ function showSite() {
   if (!site) return;
   $('czValue').textContent = site.label;
   $('czName').textContent = zoneName(site.zone, site.moisture);
-  $('place').innerHTML = site.name ? `<b>${esc(site.name)}</b> ${esc(site.region ?? '')}` : '';
+  $('place').textContent = [site.name, site.region].filter(Boolean).join(', ');
 }
 
 // 'input' (debounced) rather than 'change': a change event fires on blur, which would re-render
@@ -153,14 +150,14 @@ function compareRows(picks) {
 }
 
 function cmpHTML(rows) {
-  return `<dl class="s-cmp">${rows.map(([label, value, tag, note]) => `<div><dt>${esc(label)}</dt><dd>${tag ? `<span class="${tag.best ? 'best' : ''}">${esc(tag.text)}</span>${value ? ' · ' + esc(value) : ''}` : esc(value || '—')}${note ? `<small>${esc(note)}</small>` : ''}</dd></div>`).join('')}</dl>`;
+  return `<dl class="ax-cmp">${rows.map(([label, value, tag, note]) => `<div title="${esc(note ?? '')}"><dt>${esc(label)}</dt><dd>${tag ? `<span class="${tag.best ? 'best' : ''}">${esc(tag.text)}</span>` : ''}${value ? `<small>${esc(value)}</small>` : tag ? '' : '<small>—</small>'}</dd></div>`).join('')}</dl>`;
 }
 
 function renderCards() {
   if (!cat || !site) return;
   const where = site.name ? `${site.name}, zone ${site.label}` : `zone ${site.label}`;
   if (!picks.length) {
-    $('cards').innerHTML = `<p class="s-empty">Nothing in the catalog fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary below.</p>`;
+    $('cards').innerHTML = `<p class="s-empty">Nothing in the catalog fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary instead.</p>`;
     return;
   }
   const cmp = compareRows(picks);
@@ -168,20 +165,24 @@ function renderCards() {
     const type = cat.typeById.get(p.config.type);
     const r = p.reasons;
     const on = !!selectedIdFor(p.config);
-    return `<article class="s-card">
-      <div class="label">Suggestion ${i + 1}</div>
-      <div class="s-draw">${assemblySVG(p.layers ?? layersOf(cat, p.config), { w: 24, h: 34, gap: 6, title: type.name })}</div>
-      <h3 class="s-name">${esc(type.name)}</h3>
-      <p class="s-cap">${esc(capitalize(caption(cat, p.config)))}</p>
-      <div class="s-sub">WHY IT WORKS HERE</div>
-      <p class="s-sum">${esc(r.why.slice(0, 3).join(' '))}</p>
-      <div class="s-sub">${picks.length > 1 ? 'COMPARED WITH THE OTHER SUGGESTIONS' : 'AT A GLANCE'}</div>
+    // lead with a reason the other suggestions don't share
+    const lead = r.why.find(w => !picks.every(q => q.reasons.why.includes(w))) ?? r.why[0] ?? '';
+    return `<article class="ax-card${on ? ' on' : ''}">
+      <div class="ax-card-head"><span class="ax-k">SUGGESTION ${i + 1}</span>${on ? '<span class="ax-badge">Selected</span>' : ''}</div>
+      <h2 class="ax-name">${esc(type.name)}</h2>
+      <div class="ax-draw">${assemblySVG(p.layers ?? layersOf(cat, p.config), { w: 24, h: 34, gap: 6, title: type.name })}</div>
+      <p class="ax-why">${esc(lead)}</p>
       ${cmpHTML(cmp[i])}
-      ${r.caution.length ? `<ul class="s-caution">${r.caution.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
-      <p class="s-ref">Assembly type after ${esc(r.ref)}</p>
-      <div class="s-acts">
+      <details class="ax-more">
+        <summary>Layers and notes</summary>
+        <p>${esc(capitalize(caption(cat, p.config)))}</p>
+        ${r.why.length > 1 ? `<ul>${r.why.filter(w => w !== lead).map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+        ${r.caution.length ? `<ul class="s-caution">${r.caution.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+        <p class="s-ref">Assembly type after ${esc(r.ref)}</p>
+      </details>
+      <div class="ax-acts">
         <button type="button" class="btn ${on ? 'muted' : 'primary'}" data-add="${i}">${on ? '✓ Selected' : 'Add to selection'}</button>
-        <button type="button" class="link" data-custom="${i}">Customize ↗</button>
+        <button type="button" class="ax-link" data-custom="${i}">Customize ↗</button>
       </div>
     </article>`;
   }).join('');
@@ -196,49 +197,17 @@ function renderCards() {
   $('cards').querySelectorAll('[data-custom]').forEach(b => b.addEventListener('click', () => openWindow('custom', '&s=' + b.dataset.custom)));
 }
 
-// ---------- Builder + vocabulary (below the suggestions) ----------
-
-function renderVocab() {
-  $('vocab').innerHTML = cat.types.map(t => `
-    <button type="button" class="a-type" data-type="${esc(t.id)}" title="${esc(t.name)}">
-      <span class="a-thumb">${assemblySVG(layersOf(cat, defaultConfig(cat, t.id)), { w: 24, h: 34, gap: 5, title: t.name })}</span>
-      <span class="a-tname">${esc(t.name)}</span>
-    </button>`).join('');
-  $('vocab').querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => openWindow('vocab', '&type=' + encodeURIComponent(b.dataset.type))));
-}
-
-function renderMine() {
-  const mine = listUserAssemblies().slice(-4).reverse();
-  $('mine').innerHTML = mine.length
-    ? `<div class="label a-sub">Recently saved</div>` + mine.map(a => `
-      <button type="button" class="a-type" data-u="${esc(a.id)}">
-        <span class="a-thumb">${assemblySVG(layersOf(cat, a.built_from), { w: 24, h: 34, gap: 5, title: a.name })}</span>
-        <span class="a-tname">${esc(a.name)}</span>
-      </button>`).join('')
-    : '<p class="s-empty a-none">Nothing built yet.</p>';
-  $('mine').querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => openWindow('custom', '&u=' + encodeURIComponent(b.dataset.u))));
-}
-
 // ---------- Selection tray ----------
 
 async function renderTray() {
   const { assemblies } = await loadAssemblies();
   const byId = new Map(assemblies.map(a => [a.id, a]));
   const ids = getSelection().filter(id => byId.has(id));
-  $('tray').innerHTML = ids.length
-    ? ids.map(id => {
-      const a = byId.get(id);
-      return `<div class="a-chip">
-        <span class="a-thumb">${assemblySVG(a.layers ?? [], { w: 24, h: 34, gap: 5, title: a.name })}</span>
-        <span class="a-tname">${esc(a.name)}<small>${esc(a.r_label)}</small></span>
-        <button type="button" class="link" data-rm="${esc(id)}">Remove</button>
-      </div>`;
-    }).join('')
-    : '<p class="s-empty">Nothing selected yet. Add a suggestion, or add assemblies from the vocabulary or the builder.</p>';
+  $('tray').innerHTML = ids.map(id => `<span class="ax-chip">${esc(byId.get(id).name)}<button type="button" data-rm="${esc(id)}" title="Remove from the selection" aria-label="Remove ${esc(byId.get(id).name)}">×</button></span>`).join('');
   $('tray').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
     removeFromSelection(b.dataset.rm);
     renderTray();
     renderCards();
   }));
-  $('summary').textContent = ids.length ? `${ids.length} ASSEMBL${ids.length === 1 ? 'Y' : 'IES'} SELECTED` : 'NOTHING SELECTED YET';
+  $('summary').textContent = ids.length ? `${ids.length} SELECTED` : 'NOTHING SELECTED YET';
 }

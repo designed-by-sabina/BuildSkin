@@ -6,18 +6,43 @@
   <title>BuildSkin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/file-warning.js"></script>
 </head>
 <body class="page-cover">
-  <!-- COVER: placeholder, to be designed -->
   <nav class="page-nav" id="nav"></nav>
-  <main class="cover"></main>
-  <a class="cta cover-next" href="massing.html">Start →</a>
+  <main class="cover">
+    <div class="cv-text">
+      <hr class="cv-rule">
+      <h1 class="cv-title">BuildSkin</h1>
+      <hr class="cv-rule">
+      <p class="cv-sub">Facade assemblies<br>for early design</p>
+      <hr class="cv-rule">
+      <p class="cv-tag">From a massing to the wall that wraps it</p>
+      <hr class="cv-rule">
+      <ol class="cv-list">
+        <li><a href="massing.html">Massing and building location</a></li>
+        <li><a href="massing.html#location">Climate zone (IECC / ASHRAE 169)</a></li>
+        <li><a href="skin.html">Floors and preliminary wall assemblies</a></li>
+        <li><a href="suggest.html">Suggested assemblies</a></li>
+        <li><a href="suggest.html">Wall assembly vocabulary</a></li>
+        <li><a href="calculator.html">Apply, compare and export</a></li>
+      </ol>
+    </div>
+    <a class="cv-start" href="massing.html">Start a<br>project →</a>
+    <div class="cv-draw" id="draw" aria-hidden="true"></div>
+  </main>
   <script type="module">
     import { mountNav } from './js/common.js';
+    import { loadAssemblies } from './js/assemblies.js';
+    import { assemblySVG } from './js/axon.js';
     mountNav(document.getElementById('nav'), -1);
+    // The library's reference wall, drawn exploded, as the cover image
+    loadAssemblies().then(({ assemblies }) => {
+      const a = assemblies[0];
+      if (a) document.getElementById('draw').innerHTML = assemblySVG(a.layers ?? [], { w: 30, h: 42, gap: 9, title: a.name, stroke: 1.2 });
+    }).catch(() => {});
   </script>
 </body>
 </html>

@@ -28,7 +28,7 @@ export function newStyle(skin) {
   const n = skin.styles.reduce((m, s) => Math.max(m, s.id), 0) + 1;
   const used = new Set(skin.styles.map(s => s.hatch));
   const hatch = HATCHES.find(h => !used.has(h.id))?.id ?? HATCHES[(n - 1) % HATCHES.length].id;
-  const st = { id: n, name: `Assembly ${n}`, hatch, wwr: 30 };
+  const st = { id: n, name: `Assembly ${n}`, hatch, wwr: 0 }; // no glazing until it is set on Apply & results
   skin.styles.push(st);
   return st;
 }

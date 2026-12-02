@@ -19,51 +19,47 @@
   <div class="frame">
     <h1 class="title m-title">Assemblies</h1>
 
-    <div class="a-split">
-      <section class="a-left" aria-label="Suggested assemblies">
-        <h2 class="m-col-head"><span class="num">01</span> Suggested for this building</h2>
-        <div class="a-site">
-          <div class="cz-result">
-            <span class="cz-label">CLIMATE ZONE</span>
-            <span class="cz-value" id="czValue">—</span>
-            <span class="cz-name" id="czName"></span>
-          </div>
-          <div class="a-site-opts">
-            <p class="s-place" id="place"></p>
-            <a class="link" id="siteEdit" href="massing.html#location">Change the location</a>
-            <div class="f-row">
-              <label class="f-field">STORIES
-                <input type="number" id="stories" min="1" max="200" step="1" placeholder="—">
-              </label>
-              <label class="f-check"><input type="checkbox" id="glazed"> Include glazed systems</label>
-            </div>
-            <p class="f-note" id="storiesNote"></p>
-          </div>
+    <section class="a-block" aria-label="Suggested assemblies">
+      <h2 class="m-col-head"><span class="num">01</span> Suggested for this building</h2>
+      <div class="a-site">
+        <div class="cz-result">
+          <span class="cz-label">CLIMATE ZONE</span>
+          <span class="cz-value" id="czValue">—</span>
+          <span class="cz-name" id="czName"></span>
         </div>
-        <div id="cards" class="s-cards"><p class="s-empty">Set the building location on Project input to see up to three suggestions.</p></div>
-        <p class="f-note s-fine">Suggestions weigh the climate, thermal performance, what the layers are made of and how far they travel. They are a starting point.</p>
-      </section>
-
-      <section class="a-right">
-        <article class="a-panel" id="vocabPanel">
-          <div class="a-panel-head">
-            <h2 class="m-col-head"><span class="num">02</span> Full vocabulary</h2>
-            <button class="btn muted" id="openVocab" type="button">Open ↗</button>
+        <div class="a-site-opts">
+          <p class="s-place" id="place"></p>
+          <a class="link" id="siteEdit" href="massing.html#location">Change the location</a>
+          <div class="f-row">
+            <label class="f-field">STORIES
+              <input type="number" id="stories" min="1" max="200" step="1" placeholder="—">
+            </label>
+            <label class="f-check"><input type="checkbox" id="glazed"> Include glazed systems</label>
           </div>
-          <p class="f-note">Every assembly type in the library. Click one to open it in its own window, then add it to the selection.</p>
-          <div class="a-vocab" id="vocab"></div>
-        </article>
+          <p class="f-note" id="storiesNote"></p>
+        </div>
+      </div>
+      <div id="cards" class="s-cards s-row"><p class="s-empty">Set the building location on Project input to see up to three suggestions.</p></div>
+      <p class="f-note s-fine">Suggestions weigh the climate, thermal performance, what the layers are made of and how far they travel. They are a starting point. Comparisons are between the suggestions shown. Embodied carbon is ranked by what the materials are made of until EPD values are added, and cost is not in the data yet.</p>
+    </section>
 
-        <article class="a-panel" id="builderPanel">
-          <div class="a-panel-head">
-            <h2 class="m-col-head"><span class="num">03</span> Custom assembly builder</h2>
-            <button class="btn muted" id="openBuilder" type="button">Open ↗</button>
-          </div>
-          <p class="f-note">Build your own wall layer by layer: finish, air gap, insulation, structure, interior. It opens in its own window.</p>
-          <div class="a-mine" id="mine"></div>
-        </article>
-      </section>
-    </div>
+    <section class="a-block" id="builderPanel" aria-label="Customize an assembly">
+      <div class="a-panel-head">
+        <h2 class="m-col-head"><span class="num">02</span> Customize an assembly</h2>
+        <button class="btn muted" id="openBuilder" type="button">Open the builder ↗</button>
+      </div>
+      <p class="f-note">Build your own wall layer by layer: finish, air gap, insulation, structure, interior. It opens in its own window. Start from a suggestion with "Customize" on its card.</p>
+      <div class="a-mine" id="mine"></div>
+    </section>
+
+    <section class="a-block" id="vocabPanel" aria-label="Wall assembly vocabulary">
+      <div class="a-panel-head">
+        <h2 class="m-col-head"><span class="num">03</span> Explore wall assembly vocabulary</h2>
+        <button class="btn muted" id="openVocab" type="button">Open ↗</button>
+      </div>
+      <p class="f-note">Every assembly type in the library. Click one to open it in its own window, then add it to the selection.</p>
+      <div class="a-vocab" id="vocab"></div>
+    </section>
 
     <section class="a-tray-wrap" aria-label="Selected assemblies">
       <h2 class="m-col-head"><span class="num">04</span> Selected for this project</h2>

@@ -1,5 +1,5 @@
-// Page 3, Skin viewer: floors, facade styles (hatches) painted on walls, and windows from a
-// window-to-wall ratio per style, lined up with the floors. No assemblies yet.
+// Page 3, Skin viewer: floors, and preliminary wall assemblies (pastel fills) applied to floor surfaces.
+// Glazing (window-to-wall ratio per preliminary assembly) is set on Apply & results.
 import * as THREE from 'three';
 import { mountNav, fmtInt } from './common.js';
 import { buildMassing } from './massing-core.js';
@@ -7,7 +7,8 @@ import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './vi
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
 import { loadFloorSet, floorLineGroups } from './floors-data.js';
 import { showFloors } from './floors.js';
-import { HATCHES, loadSkin, saveSkin, newStyle, hatchSwatch, hatchMaterial, windowLayout, createWindows, disposeGroup } from './skin-data.js';
+import { HATCHES, loadSkin, saveSkin, newStyle, hatchSwatch, hatchMaterial, disposeGroup } from './skin-data.js';
+import { buildPanels, createPanelGroup, disposePanels, expandWallKeys, mountPickModes, getPickMode, pickSet, describeSet, setOverlay } from './panels.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -21,10 +22,10 @@ let massing = null;
 let skin = null;
 let active = null; // style id being painted, or 0 = eraser
 let floorLines = null;
-let windows = null;
-let layout = { walls: [], area: 0 };
 let hover = null;
 let scene = null;
+let panels = [];
+let panelGroup = null;
 const plain = baseMaterial();
 
 init();
@@ -54,11 +55,12 @@ async function init() {
   scene.add(hover);
   mainView.setScene(scene, massing.viewBounds);
   miniView.setScene(scene, massing.viewBounds);
-  massing.walls.forEach(paint);
+  mountPickModes($('pickModes'), () => setOverlay(hover, null));
+  rebuildPanels();
 
   showFloors(info, massing, desc => {
     $('summary').textContent = `${info.name.toUpperCase()} · ${desc}`;
-    redraw();
+    redraw(true);
   });
   renderStyles();
   wire(mainView);
@@ -75,28 +77,43 @@ function empty(msg) {
   $('emptyMsg').hidden = false;
 }
 
-const styleOf = idx => skin.styles.find(s => s.id === skin.surfaces[idx]);
+const styleOf = p => skin.styles.find(s => s.id === skin.surfaces[p.key]);
+const areaOf = list => list.reduce((a, p) => a + p.area, 0);
 
-function paint(wall) {
-  const st = styleOf(wall.index);
-  wall.mesh.material = st ? hatchMaterial(st.hatch, mainView.renderer) : plain;
+function paint(p) {
+  const st = styleOf(p);
+  p.mesh.material = st ? hatchMaterial(st.hatch, mainView.renderer) : plain;
 }
 
-// Floor lines + windows follow the floors and the styles
-function redraw() {
+// One surface per wall per floor; rebuilt whenever the floors change
+function rebuildPanels() {
+  disposePanels(panelGroup);
+  panels = buildPanels(massing, loadFloorSet(info.id));
+  panelGroup = createPanelGroup(massing, panels);
+  scene.add(panelGroup);
+  const migrated = expandWallKeys(skin.surfaces, panels);
+  if (JSON.stringify(migrated) !== JSON.stringify(skin.surfaces)) {
+    skin.surfaces = migrated;
+    save();
+  }
+  panels.forEach(paint);
+  setOverlay(hover, null);
+}
+
+// Floor lines follow the floors
+function redraw(floorsChanged = false) {
   if (!massing) return;
   const set = loadFloorSet(info.id);
-  for (const g of [floorLines, windows]) {
-    if (g) {
-      scene.remove(g);
-      disposeGroup(g);
-    }
+  if (floorsChanged) {
+    rebuildPanels();
+    renderStyles();
+  }
+  if (floorLines) {
+    scene.remove(floorLines);
+    disposeGroup(floorLines);
   }
   floorLines = createFloorLines(floorLineGroups(set, massing));
-  layout = windowLayout(massing, set, skin);
-  windows = createWindows(layout);
-  windows.visible = $('showWin').checked;
-  scene.add(floorLines, windows);
+  scene.add(floorLines);
   renderSummary();
 }
 
@@ -108,20 +125,17 @@ function save() {
 
 function renderStyles() {
   const rows = skin.styles.map(st => {
-    const area = massing.walls.filter(w => skin.surfaces[w.index] === st.id).reduce((a, w) => a + w.area, 0);
+    const area = areaOf(panels.filter(p => skin.surfaces[p.key] === st.id));
     const row = document.createElement('div');
     row.className = 'sk-style' + (st.id === active ? ' active' : '');
     row.innerHTML = `
-      <button type="button" class="sk-sw" title="Paint with ${esc(st.name)}"></button>
+      <button type="button" class="sk-sw" title="Apply ${esc(st.name)}"></button>
       <div class="sk-main">
-        <input class="sk-name" value="${esc(st.name)}" aria-label="Style name">
+        <input class="sk-name" value="${esc(st.name)}" aria-label="Name">
         <small>${area ? fmtInt(area) + ' SF of wall' : 'Not on any wall yet'}</small>
       </div>
-      <label class="f-field sk-wwr">WINDOWS
-        <span class="f-unit"><input type="number" min="0" max="90" step="5" value="${st.wwr}" aria-label="Window to wall ratio"> %</span>
-      </label>
-      <select class="sk-hatch" aria-label="Hatch">${HATCHES.map(h => `<option value="${h.id}" ${h.id === st.hatch ? 'selected' : ''}>${h.label}</option>`).join('')}</select>
-      <button type="button" class="link sk-del" title="Delete style">Delete</button>`;
+      <select class="sk-hatch" aria-label="Color">${HATCHES.map(h => `<option value="${h.id}" ${h.id === st.hatch ? 'selected' : ''}>${h.label}</option>`).join('')}</select>
+      <button type="button" class="link sk-del" title="Delete">Delete</button>`;
     row.querySelector('.sk-sw').append(hatchSwatch(st.hatch, 40));
     row.addEventListener('click', e => {
       if (e.target.closest('input, select, .sk-del')) return;
@@ -133,16 +147,10 @@ function renderStyles() {
       save();
       renderStyles();
     });
-    row.querySelector('.sk-wwr input').addEventListener('change', e => {
-      st.wwr = Math.max(0, Math.min(90, Math.round(+e.target.value || 0)));
-      save();
-      redraw();
-      renderStyles();
-    });
     row.querySelector('.sk-hatch').addEventListener('change', e => {
       st.hatch = e.target.value;
       save();
-      massing.walls.forEach(paint);
+      panels.forEach(paint);
       renderStyles();
     });
     row.querySelector('.sk-del').addEventListener('click', () => {
@@ -150,7 +158,7 @@ function renderStyles() {
       for (const k of Object.keys(skin.surfaces)) if (skin.surfaces[k] === st.id) delete skin.surfaces[k];
       if (active === st.id) active = skin.styles[0]?.id ?? 0;
       save();
-      massing.walls.forEach(paint);
+      panels.forEach(paint);
       redraw();
       renderStyles();
     });
@@ -160,8 +168,8 @@ function renderStyles() {
   $('eraser').classList.toggle('on', active === 0);
   const st = skin.styles.find(s => s.id === active);
   $('brush').innerHTML = '';
-  if (st) $('brush').append(hatchSwatch(st.hatch, 18), document.createTextNode(' Painting: ' + st.name));
-  else $('brush').textContent = active === 0 ? 'Eraser: click walls to clear them' : 'Add a style to start';
+  if (st) $('brush').append(hatchSwatch(st.hatch, 18), document.createTextNode(' Applying: ' + st.name));
+  else $('brush').textContent = active === 0 ? 'Eraser: click surfaces to clear them' : 'Add a preliminary assembly to start';
 }
 
 $('addStyle').addEventListener('click', () => {
@@ -176,7 +184,7 @@ $('eraser').addEventListener('click', () => {
 });
 $('applyAll').addEventListener('click', () => {
   if (!massing || !active) return;
-  massing.walls.forEach(w => (skin.surfaces[w.index] = active));
+  panels.forEach(p => (skin.surfaces[p.key] = active));
   changed();
 });
 $('clearAll').addEventListener('click', () => {
@@ -184,53 +192,55 @@ $('clearAll').addEventListener('click', () => {
   skin.surfaces = {};
   changed();
 });
-$('showWin').addEventListener('change', () => windows && (windows.visible = $('showWin').checked));
 
 function changed() {
   save();
-  massing.walls.forEach(paint);
+  panels.forEach(paint);
   redraw();
   renderStyles();
 }
 
 function renderSummary() {
   const total = massing.wallArea;
-  const styled = massing.walls.filter(w => styleOf(w.index)).reduce((a, w) => a + w.area, 0);
-  const rows = skin.styles.map(st => {
-    const walls = layout.walls.filter(l => skin.surfaces[l.wall.index] === st.id);
-    const wa = massing.walls.filter(w => skin.surfaces[w.index] === st.id).reduce((a, w) => a + w.area, 0);
-    const ga = walls.reduce((a, l) => a + l.rects.reduce((b, r) => b + (r.u1 - r.u0) * (r.y1 - r.y0), 0), 0);
-    return wa ? `<div class="i-row"><span>${esc(st.name)}<small>asked ${st.wwr}%</small></span><span>${Math.round((ga / wa) * 100)}% drawn</span></div>` : '';
-  }).join('');
-  $('winSum').innerHTML = rows +
-    `<div class="i-row"><span><b>Whole facade</b><small>${fmtInt(layout.area)} SF of windows</small></span><span><b>${total ? Math.round((layout.area / total) * 100) : 0}%</b></span></div>`;
-  $('status').textContent = `${info.name} · ${fmtInt(total)} SF facade · ${Math.round((styled / total) * 100) || 0}% styled · window-to-wall ${total ? Math.round((layout.area / total) * 100) : 0}%`;
+  const styled = areaOf(panels.filter(styleOf));
+  $('status').textContent = `${info.name} · ${fmtInt(total)} SF facade · ${Math.round((styled / total) * 100) || 0}% with a preliminary assembly`;
 }
 
 // ---------- Viewer clicks ----------
 
+// What a click takes depends on the SELECT mode: one wall on one floor, a wall on every floor,
+// a whole floor, a whole elevation, or everything. Hover previews the set.
 function wire(view) {
   let down = null;
-  const wallAt = e => {
-    const s = view.pick(e, massing?.surfaces.map(x => x.mesh) ?? [])?.userData.surface;
-    return s?.kind === 'wall' ? s : null;
+  const panelAt = e => {
+    if (!massing) return null;
+    const roofs = massing.surfaces.filter(s => s.kind !== 'wall').map(s => s.mesh);
+    return view.pick(e, [...panels.map(p => p.mesh), ...roofs])?.userData.panel ?? null;
   };
   view.canvas.addEventListener('pointerdown', e => (down = { x: e.clientX, y: e.clientY }));
   view.canvas.addEventListener('pointermove', e => {
     if (!massing || e.buttons) return;
-    const s = wallAt(e);
-    hover.visible = !!s;
-    if (s) hover.geometry = s.geometry;
-    view.canvas.style.cursor = s ? 'pointer' : '';
+    const p = panelAt(e);
+    const set = p ? pickSet(panels, p, getPickMode()) : null;
+    setOverlay(hover, set);
+    $('pickInfo').textContent = p ? describeSet(set, p, getPickMode()) : '';
+    view.canvas.style.cursor = p ? 'pointer' : '';
   });
-  view.canvas.addEventListener('pointerleave', () => (hover.visible = false));
+  view.canvas.addEventListener('pointerleave', () => {
+    setOverlay(hover, null);
+    $('pickInfo').textContent = '';
+  });
   view.canvas.addEventListener('pointerup', e => {
     if (!down || e.button !== 0 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
-    const s = wallAt(e);
-    if (!s) return;
-    if (e.altKey || active === 0) delete skin.surfaces[s.index];
-    else if (active) skin.surfaces[s.index] = skin.surfaces[s.index] === active ? undefined : active;
-    if (skin.surfaces[s.index] === undefined) delete skin.surfaces[s.index];
+    const p = panelAt(e);
+    if (!p) return;
+    const set = pickSet(panels, p, getPickMode());
+    // Clicking a set that already has the active style everywhere takes it off again
+    const erase = e.altKey || active === 0 || (active && set.every(q => skin.surfaces[q.key] === active));
+    for (const q of set) {
+      if (erase) delete skin.surfaces[q.key];
+      else if (active) skin.surfaces[q.key] = active;
+    }
     changed();
   });
   view.canvas.addEventListener('dblclick', () => view.reset());

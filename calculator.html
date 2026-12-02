@@ -35,13 +35,14 @@
           </div>
           <button id="applyAll" class="link" title="Apply the selected assembly to every facade surface">Apply to all</button>
           <button id="clearAll" class="link">Clear</button>
+          <div class="pick-bar"><div class="pick-modes" id="pickModes"></div><span class="pick-info" id="pickInfo"></span></div>
         </div>
         <div class="viewer-legend">
           <span><i class="key key-existing"></i>Existing facade to remain</span>
-          <span id="floorKey" hidden><i class="key key-floor"></i>Floor lines · <span id="floorCount"></span> · <a class="link" id="floorEdit" href="skin.html">Edit floors, styles, windows</a></span>
-          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Windows</label>
+          <span id="floorKey" hidden><i class="key key-floor"></i>Floor lines · <span id="floorCount"></span> · <a class="link" id="floorEdit" href="skin.html">Edit floors and preliminary assemblies</a></span>
+          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Glazing</label>
         </div>
-        <div class="viewer-hint">Click: apply · Shift+click: inspect · Alt+click: remove · Double-click: reset view</div>
+        <div class="viewer-hint">Click: apply to what SELECT says · Shift+click: inspect · Alt+click: remove · Double-click: reset view</div>
         <div class="viewer-status" id="status"></div>
         <div class="viewer-empty" id="emptyMsg" hidden></div>
         <div class="viewer viewer-mini" id="viewMini"><span class="viewer-label">Rear</span></div>
@@ -60,8 +61,14 @@
       </section>
 
       <section class="side-block">
-        <h2 class="label">Facade styles from the Skin viewer</h2>
+        <h2 class="label">Preliminary wall assemblies from the Skin viewer</h2>
         <div class="st-apply" id="styleApply"></div>
+      </section>
+
+      <section class="side-block">
+        <h2 class="label">Glazing</h2>
+        <p class="f-note">Glazing % per preliminary wall assembly places windows on its surfaces, one row per floor, lined up with the floors. It is an approximate diagram.</p>
+        <div class="sk-sum gl-list" id="glazing"></div>
       </section>
 
       <section class="side-block">

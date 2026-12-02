@@ -32,9 +32,9 @@
           <span class="sk-brush" id="brush"></span>
           <button id="applyAll" class="link">Apply to all walls</button>
           <button id="clearAll" class="link">Clear</button>
-          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Windows</label>
+          <div class="pick-bar"><div class="pick-modes" id="pickModes"></div><span class="pick-info" id="pickInfo"></span></div>
         </div>
-        <div class="viewer-hint">Click a wall: paint the active style · Alt+click: remove · Drag: orbit · Double-click: reset view</div>
+        <div class="viewer-hint">Click: apply the active assembly on what SELECT says · Click again: take it off · Alt+click: remove · Drag: orbit · Double-click: reset view</div>
         <div class="viewer-status" id="status"></div>
         <div class="viewer-empty" id="emptyMsg" hidden></div>
         <div class="viewer viewer-mini" id="viewMini"><span class="viewer-label">Rear</span></div>
@@ -78,20 +78,15 @@
       </section>
 
       <section class="side-block">
-        <h2 class="m-col-head"><span class="num">02</span> Facade styles</h2>
-        <p class="f-note sk-lead">Pick a style, then click walls to hatch them. Styles mark where the facade changes before any assembly is chosen.</p>
+        <h2 class="m-col-head"><span class="num">02</span> Preliminary wall assemblies application</h2>
+        <p class="f-note sk-lead">Pick one, then click the massing to color surfaces with it. They mark where the wall changes before you choose real assemblies.</p>
         <div class="sk-styles" id="styles"></div>
         <div class="sk-add">
-          <button type="button" class="btn muted" id="addStyle">+ Add style</button>
+          <button type="button" class="btn muted" id="addStyle">+ Add assembly</button>
           <button type="button" class="link" id="eraser">Eraser</button>
         </div>
       </section>
 
-      <section class="side-block">
-        <h2 class="m-col-head"><span class="num">03</span> Windows</h2>
-        <p class="f-note sk-lead">Each style's window ratio places windows on its walls, one row per floor. It is an approximate diagram.</p>
-        <div class="sk-sum" id="winSum"></div>
-      </section>
     </aside>
   </main>
 

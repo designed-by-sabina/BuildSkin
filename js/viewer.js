@@ -10,7 +10,7 @@ export const INK = 0x1c1c1c;
 const PAPER = 0xffffff;
 const EDGE_PX = 1; // interior edges, CSS px
 const SILHOUETTE_PX = 2.25; // outer contour, CSS px
-const MASK_LAYER = 1; // objects on this layer get the heavy silhouette
+export const MASK_LAYER = 1; // objects on this layer get the heavy silhouette
 
 export const VIEW_DIRS = {
   front: new THREE.Vector3(1, 0.85, 1).normalize(),

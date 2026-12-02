@@ -13,9 +13,11 @@ import { getSelection, onSelectionChange } from './selection.js';
 import { loadSite, saveSite } from './site.js';
 import { floorsKey } from './floors-data.js';
 import { listUserAssemblies, saveUserAssembly } from './catalog.js';
+import { buildPanels, createPanelGroup, expandWallKeys, mountPickModes, getPickMode, pickSet, describeSet, setOverlay } from './panels.js';
 
 // Page 6, Apply & results: the Skin viewer again, now with assemblies. The selected assemblies
-// (page 4) are on the right; apply them wall by wall or to every wall of a facade style.
+// (page 4) are on the right; apply them to one wall on one floor, a whole floor, an elevation,
+// everything (the SELECT modes, see panels.js), or to every surface of a facade style.
 // Everything is kept in the browser as it changes, so the user can go back to earlier pages and return.
 
 const PER_PAGE = 6;
@@ -32,8 +34,9 @@ const state = {
   selected: null, // assembly chosen in the library
   massingInfo: null,
   massing: null,
-  assignments: new Map(), // surface index -> assembly id
-  picked: null, // surface last clicked in the viewer
+  assignments: new Map(), // panel key 'wall:floor' -> assembly id
+  panels: [], // walls cut at the floor levels
+  picked: null, // panel last clicked in the viewer
   totals: null,
   stale: true,
 };
@@ -188,7 +191,7 @@ function renderSelected() {
 function renderStyleApply() {
   if (!skin || !state.massing) return;
   const rows = skin.styles.map(st => {
-    const walls = state.massing.walls.filter(w => skin.surfaces[w.index] === st.id);
+    const walls = state.panels.filter(p => skin.surfaces[p.key] === st.id);
     if (!walls.length) return null;
     const b = document.createElement('button');
     b.className = 'st-btn';
@@ -197,7 +200,7 @@ function renderStyleApply() {
     b.append(hatchSwatch(st.hatch, 28));
     const t = document.createElement('span');
     t.innerHTML = `<b></b><small></small>`;
-    t.querySelector('b').textContent = `${st.name} · ${walls.length} wall${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
+    t.querySelector('b').textContent = `${st.name} · ${walls.length} surface${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
     t.querySelector('small').textContent = 'Apply: ' + what;
     b.append(t);
     b.onclick = () => {
@@ -208,7 +211,7 @@ function renderStyleApply() {
     return b;
   }).filter(Boolean);
   if (!rows.length) {
-    $('styleApply').innerHTML = `<p class="explore-empty">No facade styles painted yet. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Paint them on the Skin viewer</a> to apply an assembly to a whole style at once.</p>`;
+    $('styleApply').innerHTML = `<p class="explore-empty">No preliminary wall assemblies applied yet. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Set them on the Skin viewer</a> to apply an assembly to all of their surfaces at once.</p>`;
     return;
   }
   $('styleApply').replaceChildren(...rows);
@@ -261,7 +264,7 @@ function renderMix() {
       <div class="mix-meta">Click walls to mark them; click again to unmark. Excluded from assembly totals.</div>`;
   } else if (state.selected) {
     const a = state.selected;
-    const area = entriesWhere(s => state.assignments.get(s.index) === a.id).reduce((s, e) => s + e.area, 0);
+    const area = entriesWhere(s => state.assignments.get(s.key) === a.id).reduce((s, e) => s + e.area, 0);
     d.innerHTML = `<div class="mix-name"></div>
       <div class="mix-meta">${a.depth_in} in deep · ${a.r_label} · ${area ? fmtInt(area) + ' SF applied' : 'not applied yet'}</div>
       <a class="cta" href="#">Open detail →</a>`;
@@ -321,9 +324,11 @@ async function loadCurrentMassing() {
   $('back').href = 'suggest.html' + mq;
   $('addMore').href = 'suggest.html' + mq;
   skin = loadSkin(info.id);
-  windowsGroup = createWindows(windowLayout(state.massing, floorSet, skin));
-  windowsGroup.visible = $('showWin').checked;
-  scene.add(windowsGroup);
+  state.panels = buildPanels(state.massing, floorSet);
+  scene.add(createPanelGroup(state.massing, state.panels));
+  skin.surfaces = expandWallKeys(skin.surfaces, state.panels);
+  state.scene = scene;
+  drawGlazing();
   state.hover = overlay(0.08);
   state.pickMark = overlay(0.2);
   scene.add(state.hover, state.pickMark);
@@ -332,13 +337,70 @@ async function loadCurrentMassing() {
 
   const saved = storageGet(projectKey());
   if (saved?.assignments) {
-    for (const [i, id] of Object.entries(saved.assignments)) {
-      if ((id === EXISTING || state.byId.has(id)) && state.massing.surfaces[i]?.kind === 'wall') state.assignments.set(+i, id);
+    // older saves are keyed by whole wall; those spread to every floor of the wall
+    const keys = new Set(state.panels.map(p => p.key));
+    for (const [k, id] of Object.entries(expandWallKeys(saved.assignments, state.panels))) {
+      if ((id === EXISTING || state.byId.has(id)) && keys.has(k)) state.assignments.set(k, id);
     }
     calculate();
   }
-  state.massing.walls.forEach(paint);
+  state.panels.forEach(paint);
+  mountPickModes($('pickModes'), () => setOverlay(state.hover, null));
   renderStyleApply();
+}
+
+// ---------- Glazing (window-to-wall ratio per preliminary wall assembly) ----------
+
+function drawGlazing() {
+  if (windowsGroup) {
+    state.scene.remove(windowsGroup);
+    windowsGroup.traverse(o => o.geometry?.dispose());
+  }
+  const layout = windowLayout(state.panels, skin);
+  windowsGroup = createWindows(layout);
+  windowsGroup.visible = $('showWin').checked;
+  state.scene.add(windowsGroup);
+  renderGlazing(layout);
+}
+
+function renderGlazing(layout) {
+  const rects = layout.walls.flatMap(l => l.rects);
+  const total = state.massing.wallArea;
+  const rows = skin.styles.map(st => {
+    const wa = state.panels.filter(p => skin.surfaces[p.key] === st.id).reduce((a, p) => a + p.area, 0);
+    if (!wa) return null;
+    const ga = rects.filter(r => r.styleId === st.id).reduce((a, r) => a + r.area, 0);
+    const row = document.createElement('div');
+    row.className = 'gl-row';
+    row.append(hatchSwatch(st.hatch, 22));
+    const name = document.createElement('span');
+    name.innerHTML = '<b></b><small></small>';
+    name.querySelector('b').textContent = st.name;
+    name.querySelector('small').textContent = fmtInt(wa) + ' SF of wall';
+    const field = document.createElement('label');
+    field.className = 'f-unit';
+    field.innerHTML = `<input type="number" min="0" max="90" step="5" aria-label="Glazing percent"> %`;
+    const input = field.querySelector('input');
+    input.value = st.wwr;
+    input.onchange = () => {
+      st.wwr = Math.max(0, Math.min(90, Math.round(+input.value || 0)));
+      saveSkin(state.massingInfo.id, skin);
+      drawGlazing();
+    };
+    const drawn = document.createElement('span');
+    drawn.className = 'gl-drawn';
+    drawn.textContent = Math.round((ga / wa) * 100) + '% drawn';
+    row.append(name, field, drawn);
+    return row;
+  }).filter(Boolean);
+  const sum = document.createElement('div');
+  sum.className = 'i-row';
+  sum.innerHTML = `<span><b>Whole facade</b><small>${fmtInt(layout.area)} SF of glazing</small></span><span><b>${total ? Math.round((layout.area / total) * 100) : 0}%</b></span>`;
+  if (!rows.length) {
+    $('glazing').innerHTML = `<p class="explore-empty">Glazing is set per preliminary wall assembly. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Apply them on the Skin viewer</a> first.</p>`;
+    return;
+  }
+  $('glazing').replaceChildren(...rows, sum);
 }
 
 function showEmpty(msg) {
@@ -379,38 +441,45 @@ function materialFor(a) {
   return materials.get(a.id);
 }
 
-// Assembly pattern where one is applied; otherwise the facade style's hatch from the Skin viewer
+// Assembly pattern where one is applied; otherwise the preliminary assembly's pastel color from the Skin viewer
 function paint(s) {
-  const id = state.assignments.get(s.index);
+  const id = state.assignments.get(s.key);
   if (id) return (s.mesh.material = materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)));
-  const st = skin?.styles.find(x => x.id === skin.surfaces[s.index]);
+  const st = skin?.styles.find(x => x.id === skin.surfaces[s.key]);
   s.mesh.material = st ? hatchMaterial(st.hatch, mainView.renderer) : defaultWall;
 }
 
+// A click takes the set the SELECT mode names (one wall on one floor … all surfaces); hover previews it
 function wireViewer(view) {
   let down = null;
-  const meshes = () => state.massing?.surfaces.map(s => s.mesh) ?? [];
-  const wallAt = e => {
-    const s = view.pick(e, meshes())?.userData.surface;
-    return s?.kind === 'wall' ? s : null;
+  const panelAt = e => {
+    if (!state.massing) return null;
+    const roofs = state.massing.surfaces.filter(s => s.kind !== 'wall').map(s => s.mesh);
+    return view.pick(e, [...state.panels.map(p => p.mesh), ...roofs])?.userData.panel ?? null;
   };
   view.canvas.addEventListener('pointerdown', e => (down = { x: e.clientX, y: e.clientY }));
   view.canvas.addEventListener('pointermove', e => {
     if (!state.massing || e.buttons) return;
-    const s = wallAt(e);
-    mark(state.hover, s);
-    view.canvas.style.cursor = s ? 'pointer' : '';
+    const p = panelAt(e);
+    const set = p ? pickSet(state.panels, p, e.shiftKey ? 'one' : getPickMode()) : null;
+    setOverlay(state.hover, set);
+    $('pickInfo').textContent = p ? describeSet(set, p, e.shiftKey ? 'one' : getPickMode()) : '';
+    view.canvas.style.cursor = p ? 'pointer' : '';
   });
-  view.canvas.addEventListener('pointerleave', () => mark(state.hover, null));
+  view.canvas.addEventListener('pointerleave', () => {
+    setOverlay(state.hover, null);
+    $('pickInfo').textContent = '';
+  });
   view.canvas.addEventListener('pointerup', e => {
     if (!down || e.button !== 0 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
-    const s = wallAt(e);
-    if (!s) return;
-    if (e.altKey) assign([s], null);
-    else if (!e.shiftKey && state.mode === 'existing') assign([s], state.assignments.get(s.index) === EXISTING ? null : EXISTING);
-    else if (!e.shiftKey && state.selected) assign([s], state.selected.id);
-    state.picked = s;
-    mark(state.pickMark, s);
+    const p = panelAt(e);
+    if (!p) return;
+    const set = pickSet(state.panels, p, getPickMode());
+    if (e.altKey) assign(set, null);
+    else if (!e.shiftKey && state.mode === 'existing') assign(set, set.every(q => state.assignments.get(q.key) === EXISTING) ? null : EXISTING);
+    else if (!e.shiftKey && state.selected) assign(set, state.selected.id);
+    state.picked = p;
+    mark(state.pickMark, p);
     refresh();
   });
   view.canvas.addEventListener('dblclick', () => view.reset());
@@ -418,8 +487,8 @@ function wireViewer(view) {
 
 function assign(surfaces, id) {
   for (const s of surfaces) {
-    if (id) state.assignments.set(s.index, id);
-    else state.assignments.delete(s.index);
+    if (id) state.assignments.set(s.key, id);
+    else state.assignments.delete(s.key);
     paint(s);
   }
   state.stale = true;
@@ -438,19 +507,19 @@ function autosave() {
 
 function entriesWhere(pred) {
   if (!state.massing) return [];
-  return state.massing.walls
-    .filter(s => state.byId.has(state.assignments.get(s.index)) && pred(s))
-    .map(s => ({ surface: s, area: s.area, a: state.byId.get(state.assignments.get(s.index)) }));
+  return state.panels
+    .filter(s => state.byId.has(state.assignments.get(s.key)) && pred(s))
+    .map(s => ({ surface: s, area: s.area, a: state.byId.get(state.assignments.get(s.key)) }));
 }
 
 function existingArea() {
-  return state.massing?.walls.filter(s => state.assignments.get(s.index) === EXISTING).reduce((t, s) => t + s.area, 0) ?? 0;
+  return state.panels.filter(s => state.assignments.get(s.key) === EXISTING).reduce((t, s) => t + s.area, 0);
 }
 
 function calculate() {
   state.totals = summarize(entriesWhere(() => true), {
     facadeArea: state.massing?.wallArea ?? 0,
-    walls: state.massing?.walls ?? [],
+    walls: state.panels,
     existingArea: existingArea(),
   });
   state.stale = false;
@@ -459,7 +528,7 @@ function calculate() {
 
 function refresh() {
   const sel = state.selected;
-  const selected = sel ? summarize(entriesWhere(s => state.assignments.get(s.index) === sel.id), { fallback: sel }) : {};
+  const selected = sel ? summarize(entriesWhere(s => state.assignments.get(s.key) === sel.id), { fallback: sel }) : {};
   const p = state.picked;
   fillTable($('bigTable'), [selected, state.totals ?? {}]);
   $('bigTable').classList.toggle('stale', state.stale && !!state.totals);
@@ -472,7 +541,7 @@ function refresh() {
   $('status').textContent =
     `${state.massingInfo.name} · ${fmtInt(m.wallArea)} SF facade · ${pct(done)} assigned` +
     (ex ? ` · ${pct(ex)} existing to remain` : '') +
-    (p ? ` · surface ${p.index} (${p.orientation})` : '');
+    (p ? ` · wall ${p.wall.index} (${p.orientation}), floor ${p.floor}: ${state.byId.get(state.assignments.get(p.key))?.name ?? (state.assignments.get(p.key) === EXISTING ? 'existing to remain' : 'no assembly')}` : '');
 }
 
 function buildTable(el, headers) {
@@ -527,7 +596,7 @@ function projectKey() {
 function projectData() {
   return {
     app: 'buildskin',
-    version: 2,
+    version: 3, // assignments keyed 'wall:floor' (version 2: whole wall)
     savedAt: new Date().toISOString(),
     massing: { id: state.massingInfo.id, name: state.massingInfo.name, units: state.massingInfo.units, up: state.massingInfo.up },
     assignments: Object.fromEntries(state.assignments),
@@ -605,11 +674,11 @@ function wireActions() {
   };
   $('showWin').onchange = () => windowsGroup && (windowsGroup.visible = $('showWin').checked);
   $('applyAll').onclick = () => {
-    if (state.massing && state.selected) assign(state.massing.walls, state.selected.id);
+    if (state.massing && state.selected) assign(state.panels, state.selected.id);
     refresh();
   };
   $('clearAll').onclick = () => {
-    if (state.massing) assign(state.massing.walls, null);
+    if (state.massing) assign(state.panels, null);
     refresh();
   };
   document.querySelectorAll('.seg [data-mode]').forEach(b => (b.onclick = () => setMode(b.dataset.mode)));
@@ -631,16 +700,16 @@ function wireActions() {
 
 function scheduleCsv() {
   const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v);
-  const rows = [['Surface', 'Orientation', 'Area (SF)', 'Assembly ID', 'Assembly', 'Cladding', 'Structure', 'Depth (in)', 'U-factor (BTU/h·SF·°F)', 'U verified', 'UA (BTU/h·°F)', 'R-value', 'Heat capacity (BTU/SF·°F)', 'SHGC', 'VT', 'WWR', 'Double skin']];
-  for (const s of state.massing.walls) {
-    const id = state.assignments.get(s.index);
+  const rows = [['Wall', 'Floor', 'Orientation', 'Area (SF)', 'Assembly ID', 'Assembly', 'Cladding', 'Structure', 'Depth (in)', 'U-factor (BTU/h·SF·°F)', 'U verified', 'UA (BTU/h·°F)', 'R-value', 'Heat capacity (BTU/SF·°F)', 'SHGC', 'VT', 'WWR', 'Double skin']];
+  for (const s of state.panels) {
+    const id = state.assignments.get(s.key);
     const a = state.byId.get(id);
     if (id === EXISTING) {
-      rows.push([s.index, s.orientation, s.area.toFixed(1), '', 'EXISTING TO REMAIN']);
+      rows.push([s.wall.index, s.floor, s.orientation, s.area.toFixed(1), '', 'EXISTING TO REMAIN']);
       continue;
     }
-    rows.push([s.index, s.orientation, s.area.toFixed(1), ...(a ? [a.id, a.name, a.cladding, a.structure, a.depth_in, a.u_factor?.toFixed(4) ?? '', a.u_verified ? 'yes' : 'NO', a.u_factor != null ? (a.u_factor * s.area).toFixed(1) : '', a.r_label, a.heat_capacity ?? '', a.shgc ?? '', a.vt ?? '', a.wwr, a.double_skin ? 'yes' : 'no'] : ['', 'UNASSIGNED'])]);
+    rows.push([s.wall.index, s.floor, s.orientation, s.area.toFixed(1), ...(a ? [a.id, a.name, a.cladding, a.structure, a.depth_in, a.u_factor?.toFixed(4) ?? '', a.u_verified ? 'yes' : 'NO', a.u_factor != null ? (a.u_factor * s.area).toFixed(1) : '', a.r_label, a.heat_capacity ?? '', a.shgc ?? '', a.vt ?? '', a.wwr, a.double_skin ? 'yes' : 'no'] : ['', 'UNASSIGNED'])]);
   }
-  rows.push([], ['TOTAL', 'Category', 'Value', 'Unit / target'], ...ALL_ROWS.map(r => [r.label, r.cat, state.totals[r.key] ?? '', r.unit]));
+  rows.push([], ['TOTAL', '', 'Category', 'Value', 'Unit / target'], ...ALL_ROWS.map(r => [r.label, '', r.cat, state.totals[r.key] ?? '', r.unit]));
   return rows.map(r => r.map(q).join(',')).join('\n');
 }

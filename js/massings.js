@@ -42,12 +42,13 @@ export async function getMassing(id) {
   return rec ? { ...rec, source: 'upload' } : null;
 }
 
+// file: a File (.obj), or { name, text, units } (a converted .3dm)
 export async function saveUpload(file) {
   const rec = {
     id: 'local:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-    name: file.name.replace(/\.obj$/i, ''),
-    text: await file.text(),
-    units: 'ft',
+    name: file.name.replace(/\.(obj|3dm)$/i, ''),
+    text: typeof file.text === 'string' ? file.text : await file.text(),
+    units: file.units ?? 'ft',
     up: 'y',
     created: Date.now(),
   };

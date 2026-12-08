@@ -1,4 +1,4 @@
-// Floor surfaces ("panels"): every wall of the massing cut at the floor levels set on the Skin viewer,
+// Floor surfaces ("panels"): every wall of the massing cut at the floor levels set on Surfaces,
 // so a facade style or an assembly can go on one floor of one wall. Keys are "wall:floor" (floor
 // numbered from 1 within its stack). Older saves keyed by the whole wall ("12") are expanded to every
 // floor of that wall when they load.

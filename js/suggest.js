@@ -5,6 +5,7 @@
 // the project selection, which page 6 applies to the massing.
 import { mountNav, storageGet, storageSet } from './common.js';
 import { suggest, strategyFor, FACING_NAME } from './suggest-engine.js';
+import { DS, DS_ERRORS } from './dataset.js';
 import { buildMassing } from './massing-core.js';
 import { getMassing, listMassings, loadMassingText } from './massings.js';
 import { loadSite, zoneName } from './site.js';
@@ -19,13 +20,13 @@ const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const SUGGEST_KEY = 'buildskin:suggestions';
 const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-mountNav($('nav'), 2);
+mountNav($('nav'), 3);
 const params = new URLSearchParams(location.search);
 const massingId = params.get('m') ?? getCurrentMassingId();
 const mq = massingId ? 'm=' + encodeURIComponent(massingId) : '';
 if (massingId) {
   $('back').href = 'skin.html?' + mq;
-  $('siteEdit').href = 'massing.html?' + mq + '#location';
+  $('siteEdit').href = 'climate.html';
   $('continue').href = 'calculator.html?' + mq;
 }
 
@@ -34,7 +35,7 @@ let picks = [];
 // Wall area by compass orientation, from the massing: [{ id: 'N', area, count }], largest first
 let facings = [];
 let facing = storageGet('buildskin:facing', null); // null = whole building
-const site = loadSite(); // set on Project input: { name, region, lat, lon, zone, moisture, label, ... }
+const site = loadSite(); // set on the Climate Zone page: { name, region, lat, lon, zone, moisture, label, ... }
 
 // Page 5 windows: one named window each, so clicking again brings the same window forward
 const openWindow = (view, extra = '') => {
@@ -48,12 +49,12 @@ init();
 
 async function init() {
   lib = new Map((await loadAssemblies()).assemblies.map(a => [a.id, a]));
-  // Stories from the floors set on the Skin viewer
+  // Stories from the floors set on the Surfaces page
   const set = loadFloorSet(massingId);
   const counts = [set.all?.count, ...Object.values(set.volumes ?? {}).map(v => v?.count)].filter(Boolean);
   const stories = counts.length ? Math.max(...counts) : storageGet('buildskin:stories', null);
   if (stories) $('stories').value = stories;
-  $('stories').title = counts.length ? `From the floors on the Skin viewer: ${Math.max(...counts)}` : 'Set the floors on the Skin viewer, or type it here';
+  $('stories').title = counts.length ? `From the floors on the Surfaces page: ${Math.max(...counts)}` : 'Set the floors on the Surfaces page, or type it here';
   $('glazed').checked = !!storageGet('buildskin:includeGlazed', false);
   showSite();
   await loadFacings();
@@ -200,7 +201,11 @@ function renderCards() {
   $('strategy').hidden = !strat;
   const where = site.name ? `${site.name}, zone ${site.label}` : `zone ${site.label}`;
   if (!picks.length) {
-    $('cards').innerHTML = `<p class="s-empty">Nothing in the dataset fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary instead.</p>`;
+    // empty because the dataset did not load (e.g. data/Dataset not uploaded with the site) vs nothing fits
+    const missing = !DS.assemblies.length || !DS.profiles.length;
+    $('cards').innerHTML = missing
+      ? `<p class="s-empty">The assembly dataset did not load, so there is nothing to suggest. ${DS_ERRORS.map(e => `${esc(e.path)}: ${esc(e.problem)}`).join(' · ') || 'data/Dataset/data/assemblies.json or climate_profiles.json is empty'}. Check that the data/Dataset folder is published with the site.</p>`
+      : `<p class="s-empty">Nothing in the dataset fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary instead.</p>`;
     return;
   }
   const cmp = compareRows(picks);

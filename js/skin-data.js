@@ -10,6 +10,11 @@ import { lineMaterial, LineSegments2, LineSegmentsGeometry, baseMaterial } from 
 
 export const skinKey = massingId => 'buildskin:skin:' + massingId;
 
+// Glazing % per compass orientation (Apply & results), per massing: { N: 30, S: 40, … }
+export const glazingKey = massingId => 'buildskin:glazing:' + massingId;
+export const loadGlazing = massingId => storageGet(glazingKey(massingId), {}) ?? {};
+export const saveGlazing = (massingId, g) => storageSet(glazingKey(massingId), g);
+
 // Blueprint hatches (blue lines on white) in the order new preliminary assemblies get them.
 // Saves from the pastel version (peach, taupe, …) and the first hatch version both load.
 export const HATCHES = [

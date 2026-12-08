@@ -19,7 +19,7 @@
       <ul class="cv-grid" id="grid" aria-label="Wall materials and assemblies"></ul>
       <div class="cv-foot">
         <p class="cv-tag">Facade assemblies for early design, from a massing to the wall that wraps it</p>
-        <a class="cv-start" href="massing.html">Start a project →</a>
+        <a class="cv-start" href="climate.html">Start a project →</a>
       </div>
     </div>
   </main>
@@ -54,7 +54,7 @@
     ];
     document.getElementById('grid').innerHTML = ORDER.map(id => id
       ? `<li class="cv-cell" data-icon="${id}" data-role="${ICONS[id].role}">${iconSVG(id, { title: false, plain: true })}<span class="cv-cap">${ICONS[id].label}</span></li>`
-      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="massing.html">Build<br>Skin</a></h1></li>'
+      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="climate.html">Build<br>Skin</a></h1></li>'
     ).join('');
   </script>
 </body>

@@ -9,11 +9,19 @@
 import { storageGet, storageSet } from './common.js';
 
 export const DS_BASE = 'data/Dataset/';
+// Files that could not be loaded, so pages can say why they are empty: [{ path, problem }]
+export const DS_ERRORS = [];
 const get = async f => {
+  const path = DS_BASE + 'data/' + f;
   try {
-    const r = await fetch(DS_BASE + 'data/' + f);
-    return r.ok ? await r.json() : [];
-  } catch {
+    const r = await fetch(path);
+    if (!r.ok) {
+      DS_ERRORS.push({ path, problem: `HTTP ${r.status}` });
+      return [];
+    }
+    return await r.json();
+  } catch (e) {
+    DS_ERRORS.push({ path, problem: e?.message ?? 'could not be read' });
     return [];
   }
 };

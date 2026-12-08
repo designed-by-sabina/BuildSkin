@@ -19,7 +19,7 @@ const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const fmtIn = t => (t == null ? '—' : `${+t.toFixed(3)}"`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-mountNav($('nav'), 2);
+mountNav($('nav'), 3);
 const params = new URLSearchParams(location.search);
 const massingId = params.get('m') ?? getCurrentMassingId();
 const mq = massingId ? '?m=' + encodeURIComponent(massingId) : '';

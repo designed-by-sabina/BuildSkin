@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BuildSkin · Project input</title>
+  <title>BuildSkin · Massing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -18,71 +18,23 @@
     }
   </script>
 </head>
-<body class="page-massing">
-  <header class="app-head">
-    <a class="brand" href="index.html">BuildSkin</a>
-    <span class="crumb">Massing and building location</span>
-    <nav class="page-nav" id="nav"></nav>
-  </header>
-  <div class="frame">
-    <h1 class="title m-title">Project input</h1>
-
-    <div class="m-split">
-      <section class="m-col">
-        <h2 class="m-col-head"><span class="num">01</span> Pick from the library</h2>
-        <div class="massing-grid" id="libGrid"></div>
-      </section>
-
-      <section class="m-col">
-        <h2 class="m-col-head"><span class="num">02</span> Or drop your own</h2>
-        <label class="dropzone" id="drop">
-          <input type="file" id="fileInput" accept=".obj" multiple hidden>
-          <span>Drop an .obj massing here<br>or click to browse</span>
-          <small>Closed, planar massing · no interior faces · set units and up-axis below · Rhino .3dm: convert with tools/3dm_to_obj.py</small>
-        </label>
-        <div class="massing-grid" id="uploadGrid"></div>
-      </section>
-    </div>
-
-    <div class="pi-loc">
-      <section aria-label="Building location">
-        <h2 class="m-col-head" id="location"><span class="num">03</span> Building location</h2>
-        <form class="s-search" id="locForm">
-          <label class="search">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5"/></svg>
-            <input id="locInput" type="search" placeholder="Address, city or ZIP code" autocomplete="off">
-          </label>
-          <button class="btn muted" type="submit">Find</button>
-        </form>
-        <div class="s-results" id="locResults"></div>
-
-        <div class="cz" id="cz" hidden>
-          <p class="s-place" id="place"></p>
-          <div class="cz-result">
-            <span class="cz-label">CLIMATE ZONE</span>
-            <span class="cz-value" id="czValue"></span>
-            <span class="cz-name" id="czName"></span>
-          </div>
-          <p class="f-note cz-src" id="czSource"></p>
-          <button type="button" class="link" id="czEdit">Set the zone by hand</button>
-          <div class="s-zone" id="czOverride" hidden>
-            <select id="zone" aria-label="Thermal climate zone"></select>
-            <select id="moist" aria-label="Moisture regime">
-              <option value="A">A · humid</option>
-              <option value="B">B · dry</option>
-              <option value="C">C · marine</option>
-            </select>
-          </div>
-        </div>
-        <p class="f-note" id="locNote">US addresses get the code zone for their county. Elsewhere the zone is computed from weather data.</p>
-      </section>
-    </div>
-
-    <footer class="m-foot">
-      <span id="selName"></span>
-      <button class="cta" id="continue">Continue to the skin viewer →</button>
-    </footer>
-  </div>
+<body class="sh-page page-massing">
+  <header class="sh-head" id="head"></header>
+  <main class="sh-split">
+    <section class="sh-col">
+      <h1 class="sh-h">Massing</h1>
+      <h2 class="sh-sub">Drop an .obj or .3dm</h2>
+      <label class="sh-drop" id="drop">
+        <input type="file" id="fileInput" accept=".obj,.3dm" hidden>
+        <span id="dropMsg"></span>
+      </label>
+    </section>
+    <section class="sh-col">
+      <h1 class="sh-h" aria-hidden="true">&nbsp;</h1>
+      <h2 class="sh-sub">Pick from the Library</h2>
+      <div class="sh-tiles" id="libGrid"></div>
+    </section>
+  </main>
   <script type="module" src="js/massing.js"></script>
 </body>
 </html>

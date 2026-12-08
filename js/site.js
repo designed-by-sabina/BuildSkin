@@ -126,7 +126,7 @@ export async function zoneFor(place) {
 }
 
 export const zoneName = (zone, moisture) =>
-  [ZONE_NAMES[zone], zone >= 7 ? '' : MOISTURE_NAMES[moisture]].filter(Boolean).join(', ').toLowerCase();
+  [ZONE_NAMES[zone], zone >= 7 ? '' : MOISTURE_NAMES[moisture]].filter(Boolean).join(' ').toLowerCase();
 
 // One-line source for the result, shown under the zone
 export function zoneSource(z) {

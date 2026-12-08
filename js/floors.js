@@ -1,4 +1,4 @@
-// Number of floors and floor-to-floor heights for the selected massing (on the Skin viewer).
+// Number of floors and floor-to-floor heights for the selected massing (on the Surfaces page).
 // Saved per massing (see floors-data.js). Heights are never changed: the top floor of each
 // stack takes whatever height is left. Optionally each volume of the massing gets its own floors.
 import { storageSet } from './common.js';
@@ -28,7 +28,7 @@ export function showFloors(mInfo, mBuilt, cb = () => {}) {
   $('floorsForm').hidden = !mBuilt;
   $('floorsMsg').hidden = !!mBuilt;
   if (!mBuilt) {
-    $('floorsMsg').textContent = mInfo ? `Could not read ${mInfo.name}.` : 'Pick or drop a massing on Project input first.';
+    $('floorsMsg').textContent = mInfo ? `Could not read ${mInfo.name}.` : 'Pick or drop a massing on the Massing page first.';
     info = massing = null;
     return cb('');
   }
@@ -37,8 +37,7 @@ export function showFloors(mInfo, mBuilt, cb = () => {}) {
   massing = mBuilt;
   set = loadFloorSet(info.id);
   const nv = massing.volumes.length;
-  $('volBox').hidden = nv < 2;
-  $('volCount').textContent = `· ${nv} volumes in this massing`;
+  $('volCount').textContent = nv < 2 ? '' : `· ${nv} volumes in this massing`;
   $('perVol').checked = set.perVolume;
   restack();
   storageSet(floorsKey(info.id), set); // so the next steps see the floors even if nothing was edited

@@ -1,7 +1,8 @@
 // The cover (index.html) has no tab: the BuildSkin wordmark links back to it.
 export const PAGES = [
-  { href: 'massing.html', label: 'Project input' },
-  { href: 'skin.html', label: 'Skin viewer' },
+  { href: 'climate.html', label: 'Climate Zone' },
+  { href: 'massing.html', label: 'Massing' },
+  { href: 'skin.html', label: 'Surfaces' },
   { href: 'suggest.html', label: 'Assemblies' },
   { href: 'calculator.html', label: 'Apply & results' },
 ];

@@ -842,3 +842,54 @@ input::placeholder { color: var(--dim); }
 .ax-face.on { color: var(--blue); background: var(--white); border-color: var(--white); font-weight: 500; }
 .ax-face.on small { color: var(--blue); }
 .ax-fwhy { font-weight: 500; -webkit-line-clamp: 2; }
+
+/* ======================================================================
+   Step pages after Sabina's sketches (Dec 8): Climate Zone, Massing, Surfaces.
+   Context top left, "Build Skin" + assembly icon top right (back to the cover),
+   two columns split by one vertical line. Nothing else on the page.
+   ====================================================================== */
+.sh-page { min-height: 100vh; display: flex; flex-direction: column; }
+.sh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 28px var(--gutter) 0; }
+.sh-ctx { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 17px; }
+.sh-ctx a:hover, .sh-brand:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.sh-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; line-height: 1.05; }
+.sh-icon { width: 42px; height: 46px; fill: var(--blue); stroke: currentColor; stroke-width: .75; stroke-linejoin: round; }
+.sh-icon path { vector-effect: non-scaling-stroke; }
+.sh-split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; width: min(1240px, 100%); margin: 0 auto; padding: 40px var(--gutter) 12vh; }
+.sh-col { min-width: 0; padding-right: clamp(24px, 4vw, 64px); border-right: 1.5px solid var(--white); }
+.sh-col + .sh-col { border-right: 0; padding: 0 0 0 clamp(24px, 4vw, 64px); }
+.sh-col[hidden] { display: block; visibility: hidden; }
+.sh-h { margin: 0 0 18px; font-size: clamp(30px, 3vw, 46px); font-weight: 300; line-height: 1.1; letter-spacing: -0.01em; }
+.sh-sub { margin: 0 0 18px; font-size: clamp(17px, 1.4vw, 21px); font-weight: 400; }
+
+/* Climate Zone */
+.sh-search { display: flex; align-items: center; gap: 10px; border-bottom: 1.5px solid var(--white); max-width: 460px; }
+.sh-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; font-size: 18px; }
+.sh-search button svg { width: 18px; height: 18px; fill: none; stroke: var(--white); stroke-width: 1.5; display: block; }
+.page-climate .s-results { max-width: 460px; }
+.sh-place { margin: 22px 0 0; font-size: 20px; }
+.sh-place b { font-weight: 500; }
+.sh-zone { display: inline-block; margin-bottom: 18px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 400; }
+.sh-zone:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.sh-src { margin: 0; max-width: 52ch; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* Massing */
+.sh-drop { display: grid; place-items: center; height: clamp(110px, 12vw, 150px); padding: 12px; border: 1.5px solid var(--white); cursor: pointer; text-align: center; font-size: 13.5px; color: var(--muted); }
+.sh-drop:hover, .sh-drop.over { background: rgba(255, 255, 255, .08); }
+.sh-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 24px); }
+.sh-tile { aspect-ratio: 1; border: 1.5px solid var(--white); background: var(--white); overflow: hidden; display: grid; place-items: center; }
+.sh-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sh-tile:hover { box-shadow: 0 0 0 3px var(--white); }
+.sh-tile.empty { background: none; }
+
+/* Surfaces */
+.sh-surf { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-content: stretch; width: min(1600px, 100%); padding-bottom: 40px; }
+.sh-view { height: clamp(380px, calc(100vh - 220px), 860px); }
+.sh-surf .sh-col + .sh-col { display: flex; flex-direction: column; gap: 14px; }
+.sh-surf .sh-h { margin-bottom: 4px; }
+.sh-next { margin-top: auto; align-self: flex-end; font-size: 16px; font-weight: 500; }
+.sh-next:hover { text-decoration: underline; text-underline-offset: .2em; }
+.f-check input:disabled + * , .f-check:has(input:disabled) { opacity: .6; }
+.gl-row.gl-elev { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* "Climate Zone _ Massing _" as in the sketches: an underscore after each link */
+.sh-ctx a::after { content: '_'; margin-left: .3em; }

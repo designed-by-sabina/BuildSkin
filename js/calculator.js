@@ -10,7 +10,7 @@ import { assemblySVG } from './axon.js';
 import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
-import { loadSkin, saveSkin, skinKey, hatchMaterial, hatchSwatch, windowLayout, createWindows } from './skin-data.js';
+import { loadGlazing, saveGlazing, glazingKey, windowLayout, createWindows } from './skin-data.js';
 import { PAPER_HEX, INK_HEX } from './palette.js';
 import { getSelection, onSelectionChange } from './selection.js';
 import { loadSite, saveSite } from './site.js';
@@ -18,9 +18,9 @@ import { floorsKey } from './floors-data.js';
 import { listUserAssemblies, saveUserAssembly } from './catalog.js';
 import { buildPanels, createPanelGroup, expandWallKeys, mountPickModes, getPickMode, pickSet, describeSet, setOverlay } from './panels.js';
 
-// Page 6, Apply & results: the Skin viewer again, now with assemblies. The selected assemblies
-// (page 4) are on the right; apply them to one wall on one floor, a whole floor, an elevation,
-// everything (the SELECT modes, see panels.js), or to every surface of a facade style.
+// Apply & results: the massing again, now with assemblies. The selected assemblies (Assemblies
+// page) are on the right; apply them to one wall on one floor, a whole floor, an elevation, or
+// everything (the SELECT modes, see panels.js). Glazing % is set per elevation.
 // Everything is kept in the browser as it changes, so the user can go back to earlier pages and return.
 
 const PER_PAGE = 6;
@@ -50,8 +50,8 @@ if (!SECTIONS.some(s => s.id === tab)) tab = SECTIONS[0].id;
 
 // Metric rows and the area-weighted summary live in metrics.js (grouped like the characteristics tables).
 
-mountNav($('nav'), 3);
-let skin = null;
+mountNav($('nav'), 4);
+let glazing = {}; // glazing % per compass orientation: { N: 30, S: 40, … }
 let windowsGroup = null;
 const mainView = new Viewer($('viewMain'), { view: 'front' });
 const miniView = new Viewer($('viewMini'), { view: 'back', silhouette: 1.5 });
@@ -74,7 +74,6 @@ async function init() {
     state.assemblies = data.assemblies;
     state.byId = new Map(data.assemblies.map(a => [a.id, a]));
     renderSelected();
-    renderStyleApply();
   });
   wireViewer(mainView);
   wireViewer(miniView);
@@ -163,7 +162,6 @@ function select(a) {
   renderLibrary();
   renderSelected();
   renderMix();
-  renderStyleApply();
   refresh();
 }
 
@@ -188,46 +186,6 @@ function renderSelected() {
     cell.ondblclick = () => openDetail(a);
     return cell;
   }));
-}
-
-// One row per preliminary wall assembly from the Skin viewer, with a menu of the selected
-// assemblies: picking one applies it to every surface of that preliminary assembly in one step.
-function renderStyleApply() {
-  if (!skin || !state.massing) return;
-  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const sel = getSelection().filter(id => state.byId.has(id));
-  const rows = skin.styles.map(st => {
-    const walls = state.panels.filter(p => skin.surfaces[p.key] === st.id);
-    if (!walls.length) return null;
-    const used = [...new Set(walls.map(p => state.assignments.get(p.key) ?? ''))];
-    const cur = used.length === 1 ? used[0] : 'mixed';
-    const ids = [...new Set([...sel, ...used.filter(id => id && id !== EXISTING && state.byId.has(id))])];
-    const row = document.createElement('div');
-    row.className = 'st-row';
-    row.append(hatchSwatch(st.hatch, 28));
-    const t = document.createElement('span');
-    t.innerHTML = `<b></b><small></small>`;
-    t.querySelector('b').textContent = st.name;
-    t.querySelector('small').textContent = `${walls.length} surface${walls.length > 1 ? 's' : ''} · ${fmtInt(walls.reduce((x, w) => x + w.area, 0))} SF`;
-    const pick = document.createElement('select');
-    pick.setAttribute('aria-label', 'Assembly for ' + st.name);
-    pick.innerHTML = (cur === 'mixed' ? '<option value="mixed" selected disabled>Mixed (set per surface)</option>' : '') +
-      `<option value="">${cur === '' ? 'Choose an assembly…' : 'No assembly'}</option>` +
-      ids.map(id => `<option value="${esc(id)}">${esc(state.byId.get(id).name)}</option>`).join('') +
-      `<option value="${EXISTING}">Existing to remain</option>`;
-    if (cur !== 'mixed') pick.value = cur;
-    pick.onchange = () => {
-      assign(walls, pick.value || null);
-      refresh();
-    };
-    row.append(t, pick);
-    return row;
-  }).filter(Boolean);
-  if (!rows.length) {
-    $('styleApply').innerHTML = `<p class="explore-empty">No preliminary wall assemblies applied yet. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Set them on the Skin viewer</a> to apply an assembly to all of their surfaces at once.</p>`;
-    return;
-  }
-  $('styleApply').replaceChildren(...rows);
 }
 
 function openDetail(a) {
@@ -327,7 +285,6 @@ function setMode(mode) {
   });
   $('viewMain').classList.toggle('mode-existing', mode === 'existing');
   renderMix();
-  renderStyleApply();
 }
 
 $('pager').addEventListener('input', e => {
@@ -364,10 +321,9 @@ async function loadCurrentMassing() {
   $('floorEdit').href = 'skin.html' + mq;
   $('back').href = 'suggest.html' + mq;
   $('addMore').href = 'suggest.html' + mq;
-  skin = loadSkin(info.id);
+  glazing = loadGlazing(info.id);
   state.panels = buildPanels(state.massing, floorSet);
   scene.add(createPanelGroup(state.massing, state.panels));
-  skin.surfaces = expandWallKeys(skin.surfaces, state.panels);
   state.scene = scene;
   drawGlazing();
   state.hover = overlay(0.08);
@@ -387,17 +343,26 @@ async function loadCurrentMassing() {
   }
   state.panels.forEach(paint);
   mountPickModes($('pickModes'), () => setOverlay(state.hover, null));
-  renderStyleApply();
 }
 
-// ---------- Glazing (window-to-wall ratio per preliminary wall assembly) ----------
+// ---------- Glazing (window-to-wall ratio per elevation) ----------
+
+const ORIENTS = [['N', 'North'], ['NE', 'Northeast'], ['E', 'East'], ['SE', 'Southeast'], ['S', 'South'], ['SW', 'Southwest'], ['W', 'West'], ['NW', 'Northwest']];
+
+// windowLayout() takes "styles" with a ratio and the style of each surface: here one per orientation
+function glazingSkin() {
+  return {
+    styles: ORIENTS.map(([id]) => ({ id, wwr: glazing[id] ?? 0 })),
+    surfaces: Object.fromEntries(state.panels.map(p => [p.key, p.orientation])),
+  };
+}
 
 function drawGlazing() {
   if (windowsGroup) {
     state.scene.remove(windowsGroup);
     windowsGroup.traverse(o => o.geometry?.dispose());
   }
-  const layout = windowLayout(state.panels, skin);
+  const layout = windowLayout(state.panels, glazingSkin());
   windowsGroup = createWindows(layout, { real: true });
   windowsGroup.visible = $('showWin').checked;
   state.scene.add(windowsGroup);
@@ -407,25 +372,24 @@ function drawGlazing() {
 function renderGlazing(layout) {
   const rects = layout.walls.flatMap(l => l.rects);
   const total = state.massing.wallArea;
-  const rows = skin.styles.map(st => {
-    const wa = state.panels.filter(p => skin.surfaces[p.key] === st.id).reduce((a, p) => a + p.area, 0);
+  const rows = ORIENTS.map(([id, label]) => {
+    const wa = state.panels.filter(p => p.orientation === id).reduce((a, p) => a + p.area, 0);
     if (!wa) return null;
-    const ga = rects.filter(r => r.styleId === st.id).reduce((a, r) => a + r.area, 0);
+    const ga = rects.filter(r => r.styleId === id).reduce((a, r) => a + r.area, 0);
     const row = document.createElement('div');
-    row.className = 'gl-row';
-    row.append(hatchSwatch(st.hatch, 22));
+    row.className = 'gl-row gl-elev';
     const name = document.createElement('span');
     name.innerHTML = '<b></b><small></small>';
-    name.querySelector('b').textContent = st.name;
+    name.querySelector('b').textContent = label;
     name.querySelector('small').textContent = fmtInt(wa) + ' SF of wall';
     const field = document.createElement('label');
     field.className = 'f-unit';
-    field.innerHTML = `<input type="number" min="0" max="90" step="5" aria-label="Glazing percent"> %`;
+    field.innerHTML = `<input type="number" min="0" max="90" step="5" aria-label="Glazing percent, ${label}"> %`;
     const input = field.querySelector('input');
-    input.value = st.wwr;
+    input.value = glazing[id] ?? 0;
     input.onchange = () => {
-      st.wwr = Math.max(0, Math.min(90, Math.round(+input.value || 0)));
-      saveSkin(state.massingInfo.id, skin);
+      glazing[id] = Math.max(0, Math.min(90, Math.round(+input.value || 0)));
+      saveGlazing(state.massingInfo.id, glazing);
       drawGlazing();
     };
     const drawn = document.createElement('span');
@@ -437,10 +401,6 @@ function renderGlazing(layout) {
   const sum = document.createElement('div');
   sum.className = 'i-row';
   sum.innerHTML = `<span><b>Whole facade</b><small>${fmtInt(layout.area)} SF of glazing</small></span><span><b>${total ? Math.round((layout.area / total) * 100) : 0}%</b></span>`;
-  if (!rows.length) {
-    $('glazing').innerHTML = `<p class="explore-empty">Glazing is set per preliminary wall assembly. <a class="link" href="skin.html?m=${encodeURIComponent(state.massingInfo.id)}">Apply them on the Skin viewer</a> first.</p>`;
-    return;
-  }
   $('glazing').replaceChildren(...rows, sum);
 }
 
@@ -501,12 +461,10 @@ function materialFor(a) {
   return materials.get(key);
 }
 
-// The assembly's real finish (blue duotone) where one is applied; otherwise the preliminary assembly's hatch
+// The assembly's real finish where one is applied; otherwise the plain wall
 function paint(s) {
   const id = state.assignments.get(s.key);
-  if (id) return (s.mesh.material = materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)));
-  const st = skin?.styles.find(x => x.id === skin.surfaces[s.key]);
-  s.mesh.material = st ? hatchMaterial(st.hatch, mainView.renderer) : defaultWall;
+  s.mesh.material = id ? materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)) : defaultWall;
 }
 
 // A click takes the set the SELECT mode names (one wall on one floor … all surfaces); hover previews it
@@ -553,7 +511,6 @@ function assign(surfaces, id) {
   }
   state.stale = true;
   renderMix();
-  renderStyleApply();
   autosave();
 }
 
@@ -665,14 +622,14 @@ function projectData() {
   };
 }
 
-// Whole project for the file: site, floors, facade styles, selection and the assemblies it uses
+// Whole project for the file: site, floors, glazing, selection and the assemblies it uses
 function projectFile() {
   const used = new Set([...getSelection(), ...state.assignments.values()]);
   return {
     ...projectData(),
     site: loadSite(),
     floors: storageGet(floorsKey(state.massingInfo.id)),
-    skin: storageGet(skinKey(state.massingInfo.id)),
+    glazing: storageGet(glazingKey(state.massingInfo.id)),
     selection: getSelection(),
     finishVariants: chosenVariants(),
     userAssemblies: listUserAssemblies().filter(a => used.has(a.id)),
@@ -688,12 +645,12 @@ async function openProject(file) {
   }
   if (data?.app !== 'buildskin' || !data.massing?.id) return ($('saveNote').textContent = 'That file is not a BuildSkin project.');
   const info = await getMassing(data.massing.id);
-  if (!info) return ($('saveNote').textContent = `This project uses the massing “${data.massing.name}”, which is not in this browser. Drop its .obj on Project input first, then open the file again.`);
+  if (!info) return ($('saveNote').textContent = `This project uses the massing “${data.massing.name}”, which is not in this browser. Drop its .obj or .3dm on the Massing page first, then open the file again.`);
   const id = info.id;
   (data.userAssemblies ?? []).forEach(saveUserAssembly);
   if (data.site) saveSite(data.site);
   if (data.floors) storageSet(floorsKey(id), data.floors);
-  if (data.skin) saveSkin(id, data.skin);
+  if (data.glazing) saveGlazing(id, data.glazing);
   if (data.selection) storageSet('buildskin:selection', data.selection);
   if (data.finishVariants) storageSet('buildskin:finishVariants', data.finishVariants);
   storageSet('facade:project:' + id, { ...data, massing: { ...data.massing, id } });

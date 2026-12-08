@@ -1,5 +1,8 @@
 // Exploded isometric drawing of a wall assembly, built from its layer list (exterior → interior).
-// Style: white faces, thin interior edges, heavy outer contour per layer, material linework on the faces.
+// Style (Sabina, Dec 8: the old cover's exploded axon): white faces, thin interior edges, heavy outer
+// contour per layer, dashed outlines for air layers, studs as extruded boxes, material linework on
+// the faces. Only the exterior layer is realistic: it shows the same finish, in the same colors and
+// texture, as the massing on Apply & results (dataset.js lookForLayers, from data/Dataset).
 //
 // Model axes (inches): x along the wall, y through the wall (exterior y=0 → interior), z up.
 // Seen from the exterior, above and to the left, so each layer shows its exterior face, left end and top.
@@ -8,7 +11,11 @@ const C = Math.cos(Math.PI / 6);
 const S = 0.5;
 const P = (x, y, z) => [(x - y) * C, -((x + y) * S + z)];
 
+import { lookForLayers } from './dataset.js';
+
 const MEMBRANE_T = 0.35; // drawn thickness for zero-thickness layers
+const IN_PER_MM = 1 / 25.4;
+let patternSeq = 0;
 
 // Which linework a layer gets, from its name/function. Display only.
 export function layerKind(l) {
@@ -37,6 +44,10 @@ export function assemblyAxon(layers, opts = {}) {
   const opacity = opts.opacity ?? {};
   const out = [];
   const anchors = [];
+  // the exterior layer and its realistic finish (opts.finish: a look from dataset.js; null = none)
+  let ext = layers.findIndex(l => l.is_cladding);
+  if (ext < 0) ext = layers.findIndex(l => layerKind(l) !== 'air');
+  const look = opts.finish !== undefined ? opts.finish : lookForLayers(layers);
 
   let y = 0;
   const slabs = layers.map((l, i) => {
@@ -47,7 +58,7 @@ export function assemblyAxon(layers, opts = {}) {
   });
 
   // painter's order: interior (far) first
-  for (const s of [...slabs].reverse()) out.push(drawSlab(s, w, h, k, opacity[s.i] ?? 1));
+  for (const s of [...slabs].reverse()) out.push(drawSlab(s, w, h, k, opacity[s.i] ?? 1, s.i === ext ? look : null));
   for (const s of slabs) anchors.push({ index: s.i, at: P(w * 0.93, (s.y0 + s.y1) / 2, h) });
 
   // bounds of everything drawn
@@ -108,7 +119,14 @@ function clip(u0, v0, u1, v1, W, H) {
   return [u0 + t0 * du, v0 + t0 * dv, u0 + t1 * du, v0 + t1 * dv];
 }
 
-function drawSlab(s, w, h, k, alpha) {
+// Darker / lighter version of a hex color, for the cut faces of the realistic layer
+function shade(hex, f) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function drawSlab(s, w, h, k, alpha, look = null) {
   const { y0, y1, kind } = s;
   const t = y1 - y0;
   // stroke widths in screen px (the SVG uses non-scaling strokes)
@@ -160,6 +178,19 @@ function drawSlab(s, w, h, k, alpha) {
 
   // solid layer: faces
   const fill = `fill="#fff" stroke="none"`;
+  if (look && kind !== 'stud') {
+    // realistic exterior layer: the finish tile repeated at real size on the exterior face
+    // (face coordinates: u along the wall, v up; image y runs down), finish color on the cut faces
+    const id = 'axf' + ++patternSeq;
+    const pw = look.w_mm * IN_PER_MM, ph = look.h_mm * IN_PER_MM;
+    const m = [C, -S, 0, 1, -y0 * C, -y0 * S].map(v => +v.toFixed(4)).join(' ');
+    g.push(`<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${pw.toFixed(3)}" height="${ph.toFixed(3)}" patternTransform="matrix(${m})"><rect width="${pw.toFixed(3)}" height="${ph.toFixed(3)}" fill="${look.color}"/>${look.src ? `<image href="${esc(look.src)}" width="${pw.toFixed(3)}" height="${ph.toFixed(3)}" preserveAspectRatio="none"/>` : ''}</pattern></defs>`);
+    g.push(poly(left, `fill="${shade(look.color, 0.78)}" stroke="none"`), poly(top, `fill="${shade(look.color, 0.9)}" stroke="none"`), poly(front, `fill="url(#${id})" stroke="none"`));
+    g.push(`<path d="${seg(P(0, y0, h), P(w, y0, h))}${seg(P(0, y0, h), P(0, y1, h))}${seg(P(0, y0, h), P(0, y0, 0))}" fill="none" stroke="currentColor" stroke-width="${mid}"/>`);
+    g.push(poly(sil, `fill="none" stroke="currentColor" stroke-width="${heavy}" stroke-linejoin="round"`));
+    g.push('</g>');
+    return g.join('');
+  }
   g.push(poly(left, fill), poly(top, fill), poly(front, fill));
 
   switch (kind) {

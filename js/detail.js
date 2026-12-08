@@ -326,6 +326,6 @@ function renderTriad() {
       ${nodes.map(box).join('')}
     </svg>
     <div class="scale"><span>Better</span><i></i><span>Worse</span></div>
-    <p class="muted-note">Ranked against the ${library.length} assembl${library.length === 1 ? 'y' : 'ies'} in the library. Cost and embodied carbon are not in the data yet, and efficiency needs a verified effective U.</p>`;
+    <p class="muted-note">Ranked against the ${library.length} assembl${library.length === 1 ? 'y' : 'ies'} in the library. ${A.ds ? 'Cost and embodied carbon are synthetic values from the BuildSkin dataset (data/Dataset).' : 'Cost and embodied carbon are not in the data for this assembly.'} Efficiency needs a verified effective U.</p>`;
 }
 

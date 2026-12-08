@@ -1,0 +1,51 @@
+[
+  {
+    "id": "FR-CONC-4",
+    "source_id": "NYC-BC722-CONC",
+    "rating_hours": 4,
+    "scope": "solid siliceous concrete wall thickness criterion",
+    "minimum_equivalent_thickness_mm": 177.8,
+    "conditions": "Flat solid cast-in-place or precast wall, all applicable section and table requirements; not a tested BuildSkin assembly.",
+    "status": "documented_conditional_reference_not_assembly_rating"
+  },
+  {
+    "id": "FR-CLAY-4",
+    "source_id": "NYC-BC722-CLAY",
+    "rating_hours": 4,
+    "scope": "solid clay/shale masonry thickness criterion",
+    "minimum_equivalent_thickness_mm": 152.4,
+    "conditions": "Equivalent thickness and applicable footnotes, embedded members and finishes; not a tested BuildSkin assembly.",
+    "status": "documented_conditional_reference_not_assembly_rating"
+  },
+  {
+    "id": "FR-CMU-1",
+    "source_id": "NYC-BC722-CMU",
+    "rating_hours": 1,
+    "scope": "gravel aggregate CMU thickness criterion",
+    "minimum_equivalent_thickness_mm": 71.12,
+    "conditions": "Net equivalent thickness and aggregate verified; not gross thickness.",
+    "status": "documented_conditional_reference_not_assembly_rating"
+  },
+  {
+    "id": "FR-STRAW-1",
+    "source_id": "NYS-RC-BJ107",
+    "rating_hours": 1,
+    "scope": "nonloadbearing clay-plastered strawbale wall",
+    "minimum_bale_thickness_mm": 457,
+    "minimum_dry_bale_density_kg_m3": 116,
+    "minimum_plaster_each_face_mm": 25,
+    "conditions": "§BJ107.1.1: full construction, plaster composition, bond, gaps and application requirements; current BuildSkin straw infill is NOT this wall.",
+    "status": "documented_conditional_reference_not_assembly_rating"
+  },
+  {
+    "id": "FR-STRAW-2",
+    "source_id": "NYS-RC-BJ107",
+    "rating_hours": 2,
+    "scope": "nonloadbearing cement-plastered strawbale wall",
+    "minimum_bale_thickness_mm": 356,
+    "minimum_dry_bale_density_kg_m3": 116,
+    "minimum_plaster_each_face_mm": 25,
+    "conditions": "§BJ107.1.2: full construction, prescribed mesh, ties, bond, gaps and plaster application requirements; current BuildSkin straw infill is NOT this wall.",
+    "status": "documented_conditional_reference_not_assembly_rating"
+  }
+]

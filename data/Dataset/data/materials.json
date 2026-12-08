@@ -1,0 +1,1841 @@
+[
+  {
+    "id": "hemp",
+    "name": "Hemp fiber",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.041,
+    "density_kg_m3": 40.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.7,
+    "material_cost_USD_kg": 2.5,
+    "color": "#b6a47a",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.518,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "straw",
+    "name": "Straw bale",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.06,
+    "density_kg_m3": 100.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.15,
+    "material_cost_USD_kg": 0.3,
+    "color": "#d6b65e",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 2.404,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "woodfiber",
+    "name": "Wood fiber",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.043,
+    "density_kg_m3": 110.0,
+    "cp_J_kgK": 2100.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.6,
+    "material_cost_USD_kg": 1.5,
+    "color": "#c5a477",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.354,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "cork",
+    "name": "Expanded cork",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.041,
+    "density_kg_m3": 120.0,
+    "cp_J_kgK": 1800.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.5,
+    "material_cost_USD_kg": 3.0,
+    "color": "#a77b4d",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.518,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "textile",
+    "name": "Recycled textile",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.04,
+    "density_kg_m3": 35.0,
+    "cp_J_kgK": 1400.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.8,
+    "material_cost_USD_kg": 2.0,
+    "color": "#9d8b99",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.606,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "denim",
+    "name": "Recycled denim",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.039,
+    "density_kg_m3": 40.0,
+    "cp_J_kgK": 1400.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.8,
+    "material_cost_USD_kg": 2.0,
+    "color": "#728ba8",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.698,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "cellulose",
+    "name": "Cellulose",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.04,
+    "density_kg_m3": 55.0,
+    "cp_J_kgK": 1800.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 1.0,
+    "color": "#bcb7a5",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.606,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Cellulose loose fill or sprayed",
+        "minimum": 3.1,
+        "maximum": 4,
+        "analysis": 3.5,
+        "derived_k_W_mK": 0.04121
+      }
+    ]
+  },
+  {
+    "id": "wool",
+    "name": "Sheep wool",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.04,
+    "density_kg_m3": 30.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 2.0,
+    "material_cost_USD_kg": 5.0,
+    "color": "#eee1c7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.606,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "flax",
+    "name": "Flax fiber",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.04,
+    "density_kg_m3": 35.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.8,
+    "material_cost_USD_kg": 3.0,
+    "color": "#c3b083",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.606,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "grass",
+    "name": "Grass fiber",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.042,
+    "density_kg_m3": 45.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.5,
+    "material_cost_USD_kg": 2.0,
+    "color": "#b4b17a",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.434,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "coir",
+    "name": "Coconut fiber",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.047,
+    "density_kg_m3": 70.0,
+    "cp_J_kgK": 1600.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.7,
+    "material_cost_USD_kg": 2.0,
+    "color": "#9d7654",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.069,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "pet",
+    "name": "Recycled PET",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.04,
+    "density_kg_m3": 35.0,
+    "cp_J_kgK": 1200.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.5,
+    "material_cost_USD_kg": 2.0,
+    "color": "#b5c6c5",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.606,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "foamglass",
+    "name": "Foam glass",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.049,
+    "density_kg_m3": 120.0,
+    "cp_J_kgK": 850.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.4,
+    "material_cost_USD_kg": 3.0,
+    "color": "#777b7b",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 2.943,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Foam glass board 120 kg/m³",
+        "minimum": 3.4,
+        "maximum": 4,
+        "analysis": 3.4,
+        "derived_k_W_mK": 0.04242
+      }
+    ]
+  },
+  {
+    "id": "mycelium",
+    "name": "Mycelium",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.06,
+    "density_kg_m3": 100.0,
+    "cp_J_kgK": 1500.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.5,
+    "material_cost_USD_kg": 5.0,
+    "color": "#d8cbb4",
+    "moisture_sensitivity": "high",
+    "availability": "experimental",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 2.404,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "mineral",
+    "name": "Mineral wool",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.037,
+    "density_kg_m3": 90.0,
+    "cp_J_kgK": 850.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.2,
+    "material_cost_USD_kg": 1.7,
+    "color": "#d8cb86",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 3.898,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "High density mineral/glass fiber batts",
+        "minimum": 3.7,
+        "maximum": 4.3,
+        "analysis": 4.1,
+        "derived_k_W_mK": 0.03518
+      }
+    ]
+  },
+  {
+    "id": "fiberglass",
+    "name": "Fiberglass",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.036,
+    "density_kg_m3": 25.0,
+    "cp_J_kgK": 840.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.5,
+    "material_cost_USD_kg": 2.0,
+    "color": "#e8c5b6",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 4.006,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Glass fibers normal batts",
+        "minimum": 2.9,
+        "maximum": 3.8,
+        "analysis": 3.2,
+        "derived_k_W_mK": 0.04507
+      }
+    ]
+  },
+  {
+    "id": "perlite",
+    "name": "Expanded perlite",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.052,
+    "density_kg_m3": 90.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.6,
+    "material_cost_USD_kg": 1.5,
+    "color": "#e5e1d7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "INPUT1",
+      "SYN"
+    ],
+    "R_US_per_inch": 2.774,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Perlite loose fill",
+        "minimum": 2.4,
+        "maximum": 3.7,
+        "analysis": 2.7,
+        "derived_k_W_mK": 0.05342
+      }
+    ]
+  },
+  {
+    "id": "eps",
+    "name": "EPS",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.036,
+    "density_kg_m3": 20.0,
+    "cp_J_kgK": 1300.0,
+    "gwp_A1_A3_kgCO2e_kg": 3.5,
+    "material_cost_USD_kg": 3.0,
+    "color": "#f0eee7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 4.006,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "EPS board",
+        "minimum": 3.6,
+        "maximum": 4.2,
+        "analysis": 3.8,
+        "derived_k_W_mK": 0.03795
+      }
+    ]
+  },
+  {
+    "id": "xps",
+    "name": "XPS",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.032,
+    "density_kg_m3": 32.0,
+    "cp_J_kgK": 1400.0,
+    "gwp_A1_A3_kgCO2e_kg": 5.0,
+    "material_cost_USD_kg": 4.0,
+    "color": "#a7c8db",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 4.507,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "XPS board",
+        "minimum": 4.5,
+        "maximum": 5,
+        "analysis": 5,
+        "derived_k_W_mK": 0.02885
+      }
+    ]
+  },
+  {
+    "id": "pir",
+    "name": "Polyiso",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.026,
+    "density_kg_m3": 32.0,
+    "cp_J_kgK": 1400.0,
+    "gwp_A1_A3_kgCO2e_kg": 4.0,
+    "material_cost_USD_kg": 4.0,
+    "color": "#e6d8a8",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 5.547,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Polyiso board",
+        "minimum": 5,
+        "maximum": 6,
+        "analysis": 6,
+        "derived_k_W_mK": 0.02404
+      }
+    ]
+  },
+  {
+    "id": "aerogel",
+    "name": "Aerogel blanket",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.018,
+    "density_kg_m3": 150.0,
+    "cp_J_kgK": 1000.0,
+    "gwp_A1_A3_kgCO2e_kg": 8.0,
+    "material_cost_USD_kg": 25.0,
+    "color": "#ddd9d0",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 8.013,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-1",
+        "parameter": "R_US_per_inch",
+        "description": "Silica aerogel blanket",
+        "minimum": 8,
+        "maximum": 10,
+        "analysis": 9,
+        "derived_k_W_mK": 0.01603
+      }
+    ]
+  },
+  {
+    "id": "brick",
+    "name": "Fired clay brick",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.72,
+    "density_kg_m3": 1800.0,
+    "cp_J_kgK": 840.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.24,
+    "material_cost_USD_kg": 0.35,
+    "color": "#a65b43",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 0.2,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Red brick",
+        "analysis": 0.45,
+        "derived_solar_absorptance": 0.55
+      }
+    ]
+  },
+  {
+    "id": "rebrick",
+    "name": "Reclaimed brick",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.72,
+    "density_kg_m3": 1800.0,
+    "cp_J_kgK": 840.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.05,
+    "material_cost_USD_kg": 0.55,
+    "color": "#98634e",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.2,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "solidbrick",
+    "name": "Solid brick masonry incl mortar",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.8,
+    "density_kg_m3": 1850.0,
+    "cp_J_kgK": 840.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.24,
+    "material_cost_USD_kg": 0.4,
+    "color": "#a65b43",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 0.18,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "clayblock",
+    "name": "Insulating hollow clay block",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.16,
+    "density_kg_m3": 750.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 0.65,
+    "color": "#c27b58",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 0.901,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "cmu",
+    "name": "CMU effective solid-equivalent",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.65,
+    "density_kg_m3": 1300.0,
+    "cp_J_kgK": 880.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.15,
+    "material_cost_USD_kg": 0.3,
+    "color": "#aaa9a1",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.222,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "concrete",
+    "name": "Reinforced concrete incl rebar allowance",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 1.8,
+    "density_kg_m3": 2400.0,
+    "cp_J_kgK": 880.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.18,
+    "material_cost_USD_kg": 0.22,
+    "color": "#a9aaa7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.08,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Gray unweathered concrete",
+        "analysis": 0.35,
+        "derived_solar_absorptance": 0.65
+      }
+    ]
+  },
+  {
+    "id": "lowconcrete",
+    "name": "Reduced cement reinforced concrete",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 1.8,
+    "density_kg_m3": 2400.0,
+    "cp_J_kgK": 880.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.11,
+    "material_cost_USD_kg": 0.25,
+    "color": "#b7b9b3",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.08,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "aac",
+    "name": "AAC block",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.13,
+    "density_kg_m3": 500.0,
+    "cp_J_kgK": 1000.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.3,
+    "material_cost_USD_kg": 0.6,
+    "color": "#deddd1",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 1.109,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "limestone",
+    "name": "Limestone",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 1.5,
+    "density_kg_m3": 2300.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.12,
+    "material_cost_USD_kg": 0.9,
+    "color": "#d5c5a7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.096,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "granite",
+    "name": "Granite",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 2.8,
+    "density_kg_m3": 2700.0,
+    "cp_J_kgK": 790.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.18,
+    "material_cost_USD_kg": 1.1,
+    "color": "#99999a",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.052,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "slate",
+    "name": "Slate",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 2.0,
+    "density_kg_m3": 2700.0,
+    "cp_J_kgK": 800.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.15,
+    "material_cost_USD_kg": 1.3,
+    "color": "#606b70",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.072,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "sandstone",
+    "name": "Sandstone",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 1.7,
+    "density_kg_m3": 2200.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.12,
+    "material_cost_USD_kg": 0.8,
+    "color": "#c9ae89",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.085,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "marble",
+    "name": "Marble",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 2.5,
+    "density_kg_m3": 2700.0,
+    "cp_J_kgK": 880.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.2,
+    "material_cost_USD_kg": 1.5,
+    "color": "#e4e0da",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.058,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "White marble",
+        "analysis": 0.55,
+        "derived_solar_absorptance": 0.45
+      }
+    ]
+  },
+  {
+    "id": "terracotta",
+    "name": "Terracotta panel",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.8,
+    "density_kg_m3": 1900.0,
+    "cp_J_kgK": 850.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 1.0,
+    "color": "#bd7956",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 0.18,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Red clay tiles",
+        "analysis": 0.3,
+        "derived_solar_absorptance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "fiber cement",
+    "name": "Fiber cement panel",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.35,
+    "density_kg_m3": 1500.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.5,
+    "material_cost_USD_kg": 1.1,
+    "color": "#b7b9b5",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.412,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "gfrc",
+    "name": "GFRC panel",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 1.0,
+    "density_kg_m3": 1900.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.4,
+    "material_cost_USD_kg": 1.4,
+    "color": "#c1c0b8",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.144,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "aluminum",
+    "name": "Aluminum sheet",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 160.0,
+    "density_kg_m3": 2700.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 9.0,
+    "material_cost_USD_kg": 5.0,
+    "color": "#aebbc2",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.001,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Polished aluminum new",
+        "analysis": 0.85,
+        "derived_solar_absorptance": 0.15
+      }
+    ]
+  },
+  {
+    "id": "steel",
+    "name": "Steel sheet",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 50.0,
+    "density_kg_m3": 7850.0,
+    "cp_J_kgK": 500.0,
+    "gwp_A1_A3_kgCO2e_kg": 2.2,
+    "material_cost_USD_kg": 2.0,
+    "color": "#808a90",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.003,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Galvanized steel new",
+        "analysis": 0.35,
+        "derived_solar_absorptance": 0.65
+      },
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Galvanized steel weathered",
+        "analysis": 0.2,
+        "derived_solar_absorptance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "zinc",
+    "name": "Zinc sheet",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 110.0,
+    "density_kg_m3": 7140.0,
+    "cp_J_kgK": 390.0,
+    "gwp_A1_A3_kgCO2e_kg": 3.0,
+    "material_cost_USD_kg": 5.0,
+    "color": "#89949a",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.001,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "copper",
+    "name": "Copper sheet",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 380.0,
+    "density_kg_m3": 8960.0,
+    "cp_J_kgK": 385.0,
+    "gwp_A1_A3_kgCO2e_kg": 4.0,
+    "material_cost_USD_kg": 9.0,
+    "color": "#a87550",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.0,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Polished copper or brass new",
+        "analysis": 0.7,
+        "derived_solar_absorptance": 0.3
+      },
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Copper/brass weathered",
+        "analysis": 0.35,
+        "derived_solar_absorptance": 0.65
+      }
+    ]
+  },
+  {
+    "id": "timber",
+    "name": "Timber siding",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.13,
+    "density_kg_m3": 500.0,
+    "cp_J_kgK": 1600.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 1.8,
+    "color": "#a78158",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 1.109,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": [
+      {
+        "source_id": "AD3-T3-2",
+        "parameter": "solar_reflectance",
+        "description": "Unpainted pine new",
+        "analysis": 0.1,
+        "derived_solar_absorptance": 0.9
+      }
+    ]
+  },
+  {
+    "id": "bamboo",
+    "name": "Engineered bamboo cladding",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.18,
+    "density_kg_m3": 700.0,
+    "cp_J_kgK": 1600.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.8,
+    "material_cost_USD_kg": 2.5,
+    "color": "#b49a65",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.801,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "clt",
+    "name": "CLT",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.13,
+    "density_kg_m3": 480.0,
+    "cp_J_kgK": 1600.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 1.3,
+    "color": "#c7a77b",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 1.109,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "stud",
+    "name": "Wood stud",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.13,
+    "density_kg_m3": 480.0,
+    "cp_J_kgK": 1600.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 1.0,
+    "color": "#c7a77b",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 1.109,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "steelstud",
+    "name": "Steel framing effective path",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 1.2,
+    "density_kg_m3": 300.0,
+    "cp_J_kgK": 500.0,
+    "gwp_A1_A3_kgCO2e_kg": 2.2,
+    "material_cost_USD_kg": 2.0,
+    "color": "#939da4",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.12,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "osb",
+    "name": "OSB sheathing",
+    "roles": [
+      "sheathing"
+    ],
+    "k_W_mK": 0.13,
+    "density_kg_m3": 620.0,
+    "cp_J_kgK": 1700.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.6,
+    "material_cost_USD_kg": 0.8,
+    "color": "#b49b74",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 1.109,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "gypsum",
+    "name": "Gypsum board",
+    "roles": [
+      "interior"
+    ],
+    "k_W_mK": 0.25,
+    "density_kg_m3": 800.0,
+    "cp_J_kgK": 1090.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.25,
+    "material_cost_USD_kg": 0.5,
+    "color": "#e5e0d5",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.577,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "wrb",
+    "name": "WRB membrane",
+    "roles": [
+      "membrane"
+    ],
+    "k_W_mK": 0.2,
+    "density_kg_m3": 950.0,
+    "cp_J_kgK": 1500.0,
+    "gwp_A1_A3_kgCO2e_kg": 3.0,
+    "material_cost_USD_kg": 4.0,
+    "color": "#759a9c",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.721,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "lime",
+    "name": "Lime plaster",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.7,
+    "density_kg_m3": 1600.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.2,
+    "material_cost_USD_kg": 0.5,
+    "color": "#e2d8c3",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.206,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "stucco",
+    "name": "Cement stucco",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.8,
+    "density_kg_m3": 1800.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.25,
+    "material_cost_USD_kg": 0.4,
+    "color": "#d3c9b7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.18,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "earth",
+    "name": "Rammed earth",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.9,
+    "density_kg_m3": 1900.0,
+    "cp_J_kgK": 1000.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.06,
+    "material_cost_USD_kg": 0.15,
+    "color": "#b48b65",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.16,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "adobe",
+    "name": "Adobe",
+    "roles": [
+      "structure"
+    ],
+    "k_W_mK": 0.6,
+    "density_kg_m3": 1600.0,
+    "cp_J_kgK": 1000.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.06,
+    "material_cost_USD_kg": 0.2,
+    "color": "#ba9270",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 0.24,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "hempcrete",
+    "name": "Hemp lime infill",
+    "roles": [
+      "insulation"
+    ],
+    "k_W_mK": 0.09,
+    "density_kg_m3": 350.0,
+    "cp_J_kgK": 1500.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.35,
+    "material_cost_USD_kg": 0.6,
+    "color": "#c9bb91",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN",
+      "INPUT2"
+    ],
+    "R_US_per_inch": 1.603,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "mud",
+    "name": "Earthen plaster",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.7,
+    "density_kg_m3": 1600.0,
+    "cp_J_kgK": 1000.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.05,
+    "material_cost_USD_kg": 0.25,
+    "color": "#bca184",
+    "moisture_sensitivity": "high",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.206,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "hpl",
+    "name": "HPL panel",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 0.3,
+    "density_kg_m3": 1400.0,
+    "cp_J_kgK": 1400.0,
+    "gwp_A1_A3_kgCO2e_kg": 2.5,
+    "material_cost_USD_kg": 3.0,
+    "color": "#8d8275",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.481,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "porcelain",
+    "name": "Porcelain panel",
+    "roles": [
+      "finish"
+    ],
+    "k_W_mK": 1.2,
+    "density_kg_m3": 2300.0,
+    "cp_J_kgK": 850.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.7,
+    "material_cost_USD_kg": 1.5,
+    "color": "#e2ded4",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.12,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "glass",
+    "name": "Float glass",
+    "roles": [
+      "glazing"
+    ],
+    "k_W_mK": 1.0,
+    "density_kg_m3": 2500.0,
+    "cp_J_kgK": 750.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.2,
+    "material_cost_USD_kg": 1.5,
+    "color": "#a8d1df",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.144,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "lowiron",
+    "name": "Low iron glass",
+    "roles": [
+      "glazing"
+    ],
+    "k_W_mK": 1.0,
+    "density_kg_m3": 2500.0,
+    "cp_J_kgK": 750.0,
+    "gwp_A1_A3_kgCO2e_kg": 1.3,
+    "material_cost_USD_kg": 2.0,
+    "color": "#c0e1e7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.144,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "pvglass",
+    "name": "PV laminated glass",
+    "roles": [
+      "glazing"
+    ],
+    "k_W_mK": 1.0,
+    "density_kg_m3": 2500.0,
+    "cp_J_kgK": 750.0,
+    "gwp_A1_A3_kgCO2e_kg": 4.0,
+    "material_cost_USD_kg": 8.0,
+    "color": "#526c83",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.144,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  },
+  {
+    "id": "mortar",
+    "name": "Masonry mortar",
+    "roles": [
+      "mortar"
+    ],
+    "k_W_mK": 0.8,
+    "density_kg_m3": 1800.0,
+    "cp_J_kgK": 900.0,
+    "gwp_A1_A3_kgCO2e_kg": 0.2,
+    "material_cost_USD_kg": 0.3,
+    "color": "#c6b9a7",
+    "moisture_sensitivity": "normal",
+    "availability": "commercial",
+    "data_quality": "synthetic_estimate",
+    "fire_rating_min": null,
+    "source_ids": [
+      "SYN"
+    ],
+    "R_US_per_inch": 0.18,
+    "fire_rating": "to be verified",
+    "fire_rating_status": "material_not_an_assembly",
+    "fire_rating_estimate_hours": null,
+    "fire_rating_basis": "Hourly rating applies to an exact construction, not the generic material. Verify product reaction-to-fire separately.",
+    "reaction_to_fire_status": "to be verified",
+    "fallback_references": []
+  }
+]

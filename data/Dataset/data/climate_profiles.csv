@@ -1,0 +1,20 @@
+id,thermal_zone,moisture,opaque_U_target,glazing_U_target,equator_SHGC_target,pole_SHGC_target,design_priority,data_quality,energy_code_reference,code_limits_verified,AEDG_targets_verified,climate_moisture_review
+0A,0,A,0.55,2.5,0.22,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+0B,0,B,0.55,2.5,0.22,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+1A,1,A,0.5,2.5,0.23,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+1B,1,B,0.5,2.5,0.23,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+2A,2,A,0.45,2.3,0.25,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+2B,2,B,0.45,2.3,0.25,0.4,cooling and solar control,heuristic_not_code,IECC24,False,False,to be verified
+3A,3,A,0.35,2,0.28,0.4,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+3B,3,B,0.35,2,0.28,0.4,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+3C,3,C,0.35,2,0.28,0.4,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+4A,4,A,0.3,1.8,0.35,0.5,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+4B,4,B,0.3,1.8,0.35,0.5,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+4C,4,C,0.3,1.8,0.35,0.5,mixed seasonal balance,heuristic_not_code,IECC24,False,False,to be verified
+5A,5,A,0.25,1.6,0.42,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+5B,5,B,0.25,1.6,0.42,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+5C,5,C,0.25,1.6,0.42,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+6A,6,A,0.2,1.4,0.48,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+6B,6,B,0.2,1.4,0.48,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+7,7,,0.17,1.2,0.5,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified
+8,8,,0.14,1.0,0.5,0.5,heat retention,heuristic_not_code,IECC24,False,False,to be verified

@@ -1,0 +1,34 @@
+{
+  "variant_count": 900,
+  "families": {
+    "Glass": 120,
+    "Brick & masonry": 160,
+    "Concrete": 100,
+    "Natural stone": 100,
+    "Metal": 100,
+    "Timber & bamboo": 80,
+    "Terracotta & ceramics": 80,
+    "Earth & bio-based": 60,
+    "Manufactured cladding": 60,
+    "Innovative & adaptive": 40
+  },
+  "assets": {
+    "massing_svg": 900,
+    "realistic_webp": 900,
+    "axon_svg": 900
+  },
+  "parent_assemblies_retained": 115,
+  "materials_retained": 61,
+  "variants_with_candidate_parent": 822,
+  "variants_without_parent": 78,
+  "checks": [
+    "all IDs unique",
+    "all material and assembly references resolve",
+    "asset filenames exist",
+    "all SVG XML parses",
+    "physical SVG viewBox matches record",
+    "all WEBP files readable and dimensionally consistent",
+    "all optical source IDs resolve"
+  ],
+  "limits": "Structural details, climate compliance and product-specific data not validated."
+}

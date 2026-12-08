@@ -172,6 +172,8 @@ input, select { font: inherit; color: var(--fg); }
 .mix-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
 .mix-meta { color: var(--muted); font-size: 13px; }
 .mix-detail .cta { margin-top: 4px; font-size: 14px; }
+.mix-fin { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.mix-fin select { color: var(--blue); background: var(--white); border: 1px solid var(--white); width: 100%; max-width: 100%; font: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; padding: 4px 6px; }
 
 /* Explore other assemblies */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -831,6 +833,8 @@ input::placeholder { color: var(--dim); }
 /* Assemblies page: suggestions per wall orientation */
 .ax-facings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ax-facings[hidden] { display: none; }
+.ax-strategy { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.ax-strategy[hidden] { display: none; }
 .ax-facings .ax-k { margin-right: 6px; }
 .ax-face { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border: 1px solid var(--dim); color: var(--muted); font-size: 13.5px; }
 .ax-face small { font-size: 11.5px; color: var(--dim); }

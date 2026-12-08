@@ -9,6 +9,7 @@ import {
   listUserAssemblies, saveUserAssembly, deleteUserAssembly, toLibraryAssembly,
 } from './catalog.js';
 import { assemblySVG } from './axon.js';
+import { loadAssemblies } from './assemblies.js';
 import { iconFor } from './icons.js';
 import { getCurrentMassingId } from './massings.js';
 import { selectConfig, selectedIdFor, onSelectionChange } from './selection.js';
@@ -49,8 +50,9 @@ init();
 
 async function init() {
   state.cat = await loadCatalog();
-  state.library = (await (await fetch('data/assemblies.json')).json()).assemblies;
-  const sug = storageGet('buildskin:suggestions', null)?.items ?? [];
+  state.library = (await loadAssemblies()).assemblies.filter(a => a.category !== 'custom');
+  // suggestions from the dataset are library assemblies (id); older ones were slot configs (config)
+  const sug = (storageGet('buildskin:suggestions', null)?.items ?? []).filter(it => it.config);
   if (params.has('s') && sug[+params.get('s')]) {
     state.src = 'suggested';
     load(sug[+params.get('s')].config, `Suggestion ${+params.get('s') + 1}`);
@@ -125,10 +127,20 @@ function renderPicker() {
   let items = [];
   if (state.src === 'suggested') {
     const sug = storageGet('buildskin:suggestions', null);
-    items = (sug?.items ?? []).map((it, i) => ({
-      key: 's' + i, title: cat.typeById.get(it.config.type).name, sub: `Suggestion ${i + 1}`,
-      layers: layersOf(cat, it.config), act: () => load(it.config, `Suggestion ${i + 1}`),
-    }));
+    const byId = new Map(state.library.map(a => [a.id, a]));
+    items = (sug?.items ?? []).map((it, i) => {
+      if (it.config) {
+        return {
+          key: 's' + i, title: cat.typeById.get(it.config.type).name, sub: `Suggestion ${i + 1}`,
+          layers: layersOf(cat, it.config), act: () => load(it.config, `Suggestion ${i + 1}`),
+        };
+      }
+      const a = byId.get(it.id);
+      return a && {
+        key: 's' + i, title: a.name, sub: `Suggestion ${i + 1} · dataset assembly · opens the detail page`,
+        layers: a.layers, href: `assembly.html?id=${encodeURIComponent(a.id)}${massingId ? '&m=' + encodeURIComponent(massingId) : ''}`,
+      };
+    }).filter(Boolean);
     if (!items.length) return empty(`No suggestions yet. <a class="link" href="suggest.html${mq}">Set the building location</a> to get up to three.`);
   } else if (state.src === 'types') {
     let fam = null;
@@ -146,7 +158,7 @@ function renderPicker() {
     if (!items.length) return empty('Nothing saved yet. Customize an assembly and press SAVE TO MY ASSEMBLIES.');
   } else {
     items = state.library.map(a => ({
-      key: 'l' + a.id, title: a.name, sub: 'Modeled assembly · opens the detail page',
+      key: 'l' + a.id, title: a.name, sub: (a.ds ? 'Dataset assembly' : 'Modeled assembly') + ' · opens the detail page',
       layers: a.layers, href: `assembly.html?id=${encodeURIComponent(a.id)}${massingId ? '&m=' + encodeURIComponent(massingId) : ''}`,
     }));
   }

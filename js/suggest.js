@@ -1,11 +1,10 @@
-// Page 4, Assemblies: up to three suggestions per wall orientation (north, south, … read from the
+// Page 4, Assemblies: up to three suggestions from Sabina's dataset (suggest-engine.js) per wall orientation (north, south, … read from the
 // massing, model north = -Z), or for the whole building, left to right, each with why it
 // works and how it compares with the others; the custom builder and the full vocabulary are links
 // that open in their own windows (page 5). Anything can be added to
 // the project selection, which page 6 applies to the massing.
 import { mountNav, storageGet, storageSet } from './common.js';
-import { loadCatalog, caption, layersOf } from './catalog.js';
-import { suggest, FACING_NAME } from './suggest-engine.js';
+import { suggest, strategyFor, FACING_NAME } from './suggest-engine.js';
 import { buildMassing } from './massing-core.js';
 import { getMassing, listMassings, loadMassingText } from './massings.js';
 import { loadSite, zoneName } from './site.js';
@@ -13,7 +12,7 @@ import { assemblySVG } from './axon.js';
 import { loadFloorSet } from './floors-data.js';
 import { getCurrentMassingId } from './massings.js';
 import { loadAssemblies } from './assemblies.js';
-import { getSelection, removeFromSelection, selectConfig, selectedIdFor, onSelectionChange } from './selection.js';
+import { getSelection, removeFromSelection, addToSelection, isSelected, onSelectionChange } from './selection.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -30,7 +29,7 @@ if (massingId) {
   $('continue').href = 'calculator.html?' + mq;
 }
 
-let cat = null;
+let lib = null; // library assemblies by id (dataset + Revit + mine), see assemblies.js
 let picks = [];
 // Wall area by compass orientation, from the massing: [{ id: 'N', area, count }], largest first
 let facings = [];
@@ -48,7 +47,7 @@ $('openBuilder').addEventListener('click', () => openWindow('custom'));
 init();
 
 async function init() {
-  cat = await loadCatalog();
+  lib = new Map((await loadAssemblies()).assemblies.map(a => [a.id, a]));
   // Stories from the floors set on the Skin viewer
   const set = loadFloorSet(massingId);
   const counts = [set.all?.count, ...Object.values(set.volumes ?? {}).map(v => v?.count)].filter(Boolean);
@@ -140,38 +139,30 @@ function renderFacings() {
 // ---------- Suggestions (left) ----------
 
 function run() {
-  if (!cat || !site) return;
+  if (!lib || !site) return;
   const stories = +$('stories').value > 0 ? Math.round(+$('stories').value) : null;
-  picks = suggest(cat, site, { stories, includeGlazed: $('glazed').checked, facing });
+  picks = suggest(site, { stories, includeGlazed: $('glazed').checked, facing }).filter(p => lib.has(p.id));
   storageSet(SUGGEST_KEY, {
     at: new Date().toISOString(),
     site: { name: site.name, label: site.label },
     stories,
     facing,
-    items: picks.map(p => ({ config: p.config, reasons: p.reasons })),
+    items: picks.map(p => ({ id: p.id, score: p.score, reasons: p.reasons })),
   });
   renderCards();
 }
 
-// How each suggestion compares with the others shown. Only what the data supports:
-// thickness and nominal R from the layers; embodied carbon ranked by material type (no EPD numbers
-// in the catalog yet); travel from the nearest plant where the catalog lists plants; cost not in the data.
+// How each suggestion compares with the others shown, using the dataset's own (synthetic) numbers:
+// thickness, U, embodied carbon A1-A3, material and labor cost. Nothing is estimated here.
 function compareRows(picks) {
   const n = picks.length;
-  const facts = picks.map(p => {
-    const layers = p.layers ?? layersOf(cat, p.config);
-    const depth = layers.reduce((a, l) => a + (l.thickness_in ?? 0), 0);
-    const far = Math.max(0, ...(p.notes?.distances ?? []).map(d => d.km));
-    return {
-      depth,
-      depthSure: layers.every(l => l.thickness_in != null),
-      r: p.notes?.r ?? null,
-      rSure: !(p.notes?.unknownInsul?.length),
-      carbon: p.parts?.carbon ?? null,
-      travel: p.parts?.distance ?? null,
-      far: far || null,
-    };
-  });
+  const facts = picks.map(p => ({
+    depth: p.a.thickness_mm / 25.4,
+    u: p.a.whole_system_U_W_m2K,
+    gwp: p.a.gwp_A1_A3_kgCO2e_m2,
+    mat: p.a.material_cost_USD_sf,
+    lab: p.a.labor_cost_USD_sf,
+  }));
   const rank = (i, key, { low, high, mid = 'In between' }) => {
     const vals = facts.map(f => f[key]).filter(v => v != null);
     const v = facts[i][key];
@@ -183,25 +174,18 @@ function compareRows(picks) {
     return { text: mid, best: false };
   };
   const of = n === 3 ? 'of the three' : 'of the two';
-  const others = (i, fmt, key) => picks.map((_, j) => j).filter(j => j !== i && facts[j][key] != null).map(j => fmt(facts[j][key])).join(', ');
-  return picks.map((_, i) => {
+  const syn = 'Synthetic dataset value (data/Dataset), not a product or tested figure';
+  const lowBest = { low: { text: `Lowest ${of}`, best: true }, high: { text: `Highest ${of}`, best: false } };
+  return picks.map((p, i) => {
     const f = facts[i];
-    const rows = [];
-    const inch = v => (Math.round(v * 4) / 4).toString().replace(/\.0+$/, '') + ' in';
-    const tD = rank(i, 'depth', { low: { text: `Thinnest ${of}`, best: true }, high: { text: `Thickest ${of}`, best: false } });
-    rows.push(['Thickness', `${f.depthSure ? '' : '≈ '}${inch(f.depth)}`, tD, n > 1 ? 'others ' + others(i, inch, 'depth') : '']);
-    if (f.r != null) {
-      // ranked only when every suggestion's insulation R is sourced; otherwise the numbers are not comparable
-      const allSure = facts.every(x => x.rSure);
-      const tR = allSure ? rank(i, 'r', { low: { text: `Least insulating ${of}`, best: false }, high: { text: `Most insulating ${of}`, best: true } }) : null;
-      rows.push(['Thermal (R)', `R-${f.r.toFixed(1)}${f.rSure ? '' : '+'}`, tR, (n > 1 ? 'others ' + others(i, v => 'R-' + v.toFixed(1), 'r') : '') + (f.rSure ? (allSure ? '' : ' · not ranked: another suggestion has insulation without a sourced R') : ' · not ranked: some insulation R not sourced yet')]);
-    }
-    const tC = rank(i, 'carbon', { low: { text: `Likely highest ${of}`, best: false }, high: { text: `Likely lowest ${of}`, best: true } });
-    rows.push(['Embodied carbon', tC ? '' : '—', tC, 'Ranked by material type (plant-based, mineral, metal, plastic). No EPD figures yet.']);
-    const tT = rank(i, 'travel', { low: { text: `Travels farthest ${of}`, best: false }, high: { text: `Travels least ${of}`, best: true } });
-    rows.push(['Material travel', f.far ? `Up to ${f.far.toLocaleString('en-US')} km` : '', tT, f.far ? 'to the nearest listed plant' : 'Plant locations not listed for these materials']);
-    rows.push(['Cost', 'No data yet', null, 'Cost per SF is not in the catalog yet']);
-    return rows;
+    const inch = v => (Math.round(v * 4) / 4).toString() + ' in';
+    return [
+      ['Thickness', inch(f.depth), rank(i, 'depth', { low: { text: `Thinnest ${of}`, best: true }, high: { text: `Thickest ${of}`, best: false } }), `${p.a.thickness_mm} mm`],
+      ['Thermal (U)', `U-${(f.u / 5.678).toFixed(3)} · R-${p.a.R_US}`, rank(i, 'u', { low: { text: `Most insulating ${of}`, best: true }, high: { text: `Least insulating ${of}`, best: false } }), `${f.u} W/m²K whole-system (U = 1.12/R). ${syn}`],
+      ['Embodied carbon', `${f.gwp} kg CO₂e/m²`, rank(i, 'gwp', lowBest), `A1-A3 only. ${syn}`],
+      ['Material cost', `$${f.mat.toFixed(2)}/SF`, rank(i, 'mat', lowBest), syn],
+      ['Labor cost', `$${f.lab.toFixed(2)}/SF`, rank(i, 'lab', lowBest), syn],
+    ];
   });
 }
 
@@ -210,48 +194,53 @@ function cmpHTML(rows) {
 }
 
 function renderCards() {
-  if (!cat || !site) return;
+  if (!lib || !site) return;
+  const strat = strategyFor(site, facing);
+  $('strategy').textContent = strat ?? '';
+  $('strategy').hidden = !strat;
   const where = site.name ? `${site.name}, zone ${site.label}` : `zone ${site.label}`;
   if (!picks.length) {
-    $('cards').innerHTML = `<p class="s-empty">Nothing in the catalog fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary instead.</p>`;
+    $('cards').innerHTML = `<p class="s-empty">Nothing in the dataset fits ${esc(where)} well enough to suggest. Explore the wall assembly vocabulary instead.</p>`;
     return;
   }
   const cmp = compareRows(picks);
   $('cards').innerHTML = picks.map((p, i) => {
-    const type = cat.typeById.get(p.config.type);
+    const a = lib.get(p.id);
     const r = p.reasons;
-    const on = !!selectedIdFor(p.config);
+    const on = isSelected(p.id);
     // lead with a reason the other suggestions don't share
     const lead = r.why.find(w => !picks.every(q => q.reasons.why.includes(w))) ?? r.why[0] ?? '';
     return `<article class="ax-card${on ? ' on' : ''}">
       <div class="ax-card-head"><span class="ax-k">${facing ? FACING_NAME[facing].toUpperCase() + ' WALLS · ' : ''}SUGGESTION ${i + 1}</span>${on ? '<span class="ax-badge">Selected</span>' : ''}</div>
-      <h2 class="ax-name">${esc(type.name)}</h2>
-      <div class="ax-draw">${assemblySVG(p.layers ?? layersOf(cat, p.config), { w: 24, h: 34, gap: 6, title: type.name })}</div>
+      <h2 class="ax-name">${esc(a.name)}</h2>
+      <div class="ax-draw">${assemblySVG(a.layers, { w: 24, h: 34, gap: 6, title: a.name })}</div>
       ${r.facing ? `<p class="ax-why ax-fwhy">${esc(r.facing)}</p>` : ''}
       <p class="ax-why">${esc(lead)}</p>
       ${cmpHTML(cmp[i])}
       <details class="ax-more">
         <summary>Layers and notes</summary>
-        <p>${esc(capitalize(caption(cat, p.config)))}</p>
+        <p>${esc(capitalize(a.description))}</p>
         ${r.why.length > 1 ? `<ul>${r.why.filter(w => w !== lead).map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
         ${r.caution.length ? `<ul class="s-caution">${r.caution.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
-        <p class="s-ref">Assembly type after ${esc(r.ref)}</p>
+        <p class="s-ref">${esc(p.id)} · ${esc(r.ref)}</p>
       </details>
       <div class="ax-acts">
         <button type="button" class="btn ${on ? 'muted' : 'primary'}" data-add="${i}">${on ? '✓ Selected' : 'Add to selection'}</button>
-        <button type="button" class="ax-link" data-custom="${i}">Customize ↗</button>
+        <button type="button" class="ax-link" data-detail="${i}">Details ↗</button>
       </div>
     </article>`;
   }).join('');
   $('cards').querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
-    const p = picks[+b.dataset.add];
-    const id = selectedIdFor(p.config);
-    if (id) removeFromSelection(id);
-    else selectConfig(cat, p.config, cat.typeById.get(p.config.type).name);
+    const id = picks[+b.dataset.add].id;
+    if (isSelected(id)) removeFromSelection(id);
+    else addToSelection(id);
     renderCards();
     renderTray();
   }));
-  $('cards').querySelectorAll('[data-custom]').forEach(b => b.addEventListener('click', () => openWindow('custom', '&s=' + b.dataset.custom)));
+  $('cards').querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => {
+    const w = window.open(`assembly.html?id=${encodeURIComponent(picks[+b.dataset.detail].id)}${mq ? '&' + mq : ''}`, 'buildskin-detail');
+    w?.focus();
+  }));
 }
 
 // ---------- Selection tray ----------

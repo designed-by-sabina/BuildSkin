@@ -4,7 +4,8 @@ import { buildMassing } from './massing-core.js';
 import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './viewer.js';
 import { loadFloorSet, floorStacks, floorLineGroups } from './floors-data.js';
 import { patternCanvas, drawSwatch } from './patterns.js';
-import { finishOf, finishCanvas, finishSwatch } from './finish.js';
+import { finishSwatch, lookFor, repeatFt } from './finish.js';
+import { loadTile, variantsFor, setVariant, chosenVariants, baseFinishFor, defaultLookFor } from './dataset.js';
 import { assemblySVG } from './axon.js';
 import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
@@ -281,8 +282,10 @@ function renderMix() {
     const area = entriesWhere(s => state.assignments.get(s.key) === a.id).reduce((s, e) => s + e.area, 0);
     d.innerHTML = `<div class="mix-name"></div>
       <div class="mix-meta">${a.depth_in} in deep · ${a.r_label} · ${area ? fmtInt(area) + ' SF applied' : 'not applied yet'}</div>
+      <label class="mix-fin"><span>Exterior finish</span><select aria-label="Exterior finish"></select></label>
       <a class="cta" href="#">Open detail →</a>`;
     d.querySelector('.mix-name').textContent = a.name;
+    finishPicker(d.querySelector('.mix-fin select'), a);
     d.querySelector('.cta').onclick = e => {
       e.preventDefault();
       openDetail(a);
@@ -290,6 +293,30 @@ function renderMix() {
   } else {
     d.innerHTML = '<div class="mix-meta">Pick an assembly below, then click walls on the model.</div>';
   }
+}
+
+// Exterior finish of the selected assembly: the dataset's default look, or a variant from the
+// dataset's façade variant atlas (same material, linked to this assembly first). A visual choice:
+// variants don't change the assembly's numbers (VARIANT_ATLAS.md).
+function finishPicker(sel, a) {
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const base = baseFinishFor(a);
+  const { linked, same } = variantsFor(a.id, base?.material_id);
+  const opt = v => `<option value="${v.id}">${esc(v.name)} · ${v.module_width_mm}×${v.module_height_mm} mm</option>`;
+  const chosen = chosenVariants()[a.id] ?? '';
+  const def = defaultLookFor(a);
+  sel.innerHTML = `<option value="">Dataset default${def ? ' · ' + esc(def.name) : ''}</option>` +
+    (linked.length ? `<optgroup label="Variants for this assembly">${linked.map(opt).join('')}</optgroup>` : '') +
+    (same.length ? `<optgroup label="Other ${esc(base?.material_id ?? '')} variants">${same.map(opt).join('')}</optgroup>` : '');
+  sel.value = chosen;
+  sel.disabled = !linked.length && !same.length;
+  sel.onchange = () => {
+    setVariant(a.id, sel.value || null);
+    state.panels.forEach(paint);
+    renderMix();
+    renderSelected();
+    renderLibrary();
+  };
 }
 
 function setMode(mode) {
@@ -440,21 +467,38 @@ const materials = new Map();
 const defaultWall = baseMaterial();
 const EXISTING_LOOK = { id: EXISTING, pattern: { type: 'existing', w: 6, h: 6 } };
 
+function texture(canvas, w, h) {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1 / w, 1 / h);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = mainView.renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+// The real exterior finish from the dataset (finish.js / dataset.js), in its own colors; shows the
+// finish color until the texture tile has loaded. "Existing to remain" keeps its diagram pattern.
 function materialFor(a) {
-  if (!materials.has(a.id)) {
-    // the real exterior finish (finish.js); "existing to remain" keeps its diagram pattern
-    const f = a.id === EXISTING ? { canvas: patternCanvas(a.pattern.type), w: a.pattern.w, h: a.pattern.h } : (({ kind, w, h }) => ({ canvas: finishCanvas(kind), w, h }))(finishOf(a));
-    const tex = new THREE.CanvasTexture(f.canvas);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1 / f.w, 1 / f.h);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = mainView.renderer.capabilities.getMaxAnisotropy();
+  const look = a.id === EXISTING ? null : lookFor(a);
+  const key = a.id + '|' + (look?.key ?? '');
+  if (!materials.has(key)) {
     const m = baseMaterial();
-    m.color.set(0xffffff);
-    m.map = tex;
-    materials.set(a.id, m);
+    if (a.id === EXISTING) {
+      m.color.set(0xffffff);
+      m.map = texture(patternCanvas(a.pattern.type), a.pattern.w, a.pattern.h);
+    } else {
+      m.color.set(look?.color ?? '#d9d9d6');
+      const { w, h } = repeatFt(look);
+      loadTile(look).then(tile => {
+        if (!tile) return;
+        m.map = texture(tile, w, h);
+        m.color.set(0xffffff);
+        m.needsUpdate = true;
+      });
+    }
+    materials.set(key, m);
   }
-  return materials.get(a.id);
+  return materials.get(key);
 }
 
 // The assembly's real finish (blue duotone) where one is applied; otherwise the preliminary assembly's hatch
@@ -630,6 +674,7 @@ function projectFile() {
     floors: storageGet(floorsKey(state.massingInfo.id)),
     skin: storageGet(skinKey(state.massingInfo.id)),
     selection: getSelection(),
+    finishVariants: chosenVariants(),
     userAssemblies: listUserAssemblies().filter(a => used.has(a.id)),
   };
 }
@@ -650,6 +695,7 @@ async function openProject(file) {
   if (data.floors) storageSet(floorsKey(id), data.floors);
   if (data.skin) saveSkin(id, data.skin);
   if (data.selection) storageSet('buildskin:selection', data.selection);
+  if (data.finishVariants) storageSet('buildskin:finishVariants', data.finishVariants);
   storageSet('facade:project:' + id, { ...data, massing: { ...data.massing, id } });
   location.href = 'calculator.html?m=' + encodeURIComponent(id);
 }

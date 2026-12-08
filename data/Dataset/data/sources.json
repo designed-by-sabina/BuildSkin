@@ -1,0 +1,228 @@
+[
+  {
+    "id": "SYN",
+    "title": "Synthetic engineering assumptions; not EPD or tested values"
+  },
+  {
+    "id": "INPUT1",
+    "title": "Building Data Set.pdf, supplied by user"
+  },
+  {
+    "id": "INPUT2",
+    "title": "Untitled document.pdf, supplied by user"
+  },
+  {
+    "id": "LBNL",
+    "title": "International Glazing Database reference for future validation",
+    "url": "https://windows.lbl.gov/what-international-glazing-database-igdb"
+  },
+  {
+    "id": "NYC",
+    "title": "2025 NYC ECC C301.1 climate zone 4A",
+    "url": "https://www.nyc.gov/assets/buildings/apps/pdf_viewer/viewer.html?file=2025nycecc_c3.pdf&section=energy_code_2025"
+  },
+  {
+    "id": "IBC",
+    "title": "2022 NYC BC Chapter 14, historical edition; weather protection and exterior walls",
+    "url": "https://codes.iccsafe.org/content/NYNYCBC2022P1/chapter-14-exterior-walls"
+  },
+  {
+    "id": "LEED",
+    "title": "LEED v5 BD+C bird-safe design guidance",
+    "url": "https://www.usgbc.org/sites/default/files/2026-03/Bird-Safe%20Design%20LEED%20v5%20BDC_Jan2026-1.pdf"
+  },
+  {
+    "id": "REF-LIST",
+    "title": "Facade Calculator Reference List (Sabina, Nov 4 2026)",
+    "url": null,
+    "notes": "User-provided, pp. 1\u20139; unresolved references and fallback tables distinguished below."
+  },
+  {
+    "id": "TE",
+    "title": "Thermal Envelope catalogue",
+    "url": null,
+    "notes": "Reference list p.1; exact catalogue URL and detail data to verify."
+  },
+  {
+    "id": "IBC13",
+    "title": "IBC 2027 Chapter 13 Energy Efficiency",
+    "url": null,
+    "notes": "Reference list; edition and adoption to verify; do not use as adopted code."
+  },
+  {
+    "id": "IBC14",
+    "title": "IBC 2027 Chapter 14 Exterior Walls",
+    "url": null,
+    "notes": "Reference list; edition and section numbers to verify."
+  },
+  {
+    "id": "IECC24",
+    "title": "2024 IECC commercial C402 and residential R402",
+    "url": null,
+    "notes": "Reference list; exact final tables and jurisdiction amendments to verify before importing thresholds."
+  },
+  {
+    "id": "AEDG-OFF",
+    "title": "ASHRAE 50% AEDG: Small to Medium Office",
+    "url": "https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download",
+    "notes": "Official guide download; numeric envelope tables not transcribed."
+  },
+  {
+    "id": "AEDG-RET",
+    "title": "ASHRAE 50% AEDG: Medium to Big Box Retail",
+    "url": "https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download",
+    "notes": "Official guide download; numeric envelope tables not transcribed."
+  },
+  {
+    "id": "AEDG-K12",
+    "title": "ASHRAE 50% AEDG: K\u201312 Schools",
+    "url": "https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download",
+    "notes": "Official guide download; numeric envelope tables not transcribed."
+  },
+  {
+    "id": "LEED-OPT",
+    "title": "LEED v4.1 reference LEED-OPT",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-21",
+    "title": "LEED v4.1 reference LEED-21",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-26",
+    "title": "LEED v4.1 reference LEED-26",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-15",
+    "title": "LEED v4.1 reference LEED-15",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-20",
+    "title": "LEED v4.1 reference LEED-20",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-SSpc154",
+    "title": "LEED v4.1 reference LEED-SSpc154",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-IN182",
+    "title": "LEED v4.1 reference LEED-IN182",
+    "url": null,
+    "notes": "User reference list pp.2\u20134; exact credit title, version, applicability and thresholds to verify."
+  },
+  {
+    "id": "LEED-EA104",
+    "title": "USGBC LEED v4.1 BD+C EA104 sample form",
+    "url": "https://leedonline-api.usgbc.org/Credit/sampleForm/v4_1.bNc/V02/EA104",
+    "notes": "Official form confirms two distinct UA thresholds for zones 3\u20138; zones 1\u20132 mass threshold differs from user notes; confirm project-specific rating system."
+  },
+  {
+    "id": "AD3",
+    "title": "Architectural Detailing 3rd edition (Allen and Rand)",
+    "url": null,
+    "notes": "User-transcribed fallback tables, not directly checked against book."
+  },
+  {
+    "id": "AD3-T3-1",
+    "title": "Insulation R per inch",
+    "url": null,
+    "notes": "User reference list pp. 5\u20136; fallback values only."
+  },
+  {
+    "id": "AD3-MG1",
+    "title": "Multiple glazing thermal resistance",
+    "url": null,
+    "notes": "User reference list pp. 6; fallback values only."
+  },
+  {
+    "id": "AD3-T3-2",
+    "title": "Solar reflectance",
+    "url": null,
+    "notes": "User reference list pp. 7\u20138; fallback values only."
+  },
+  {
+    "id": "AD3-T3-3",
+    "title": "SHGC and shading coefficients",
+    "url": null,
+    "notes": "User reference list pp. 8\u20139; fallback values only."
+  },
+  {
+    "id": "MBHS",
+    "title": "Manual of Biogenic House Sections (Lewis, Tsurumaki, Lewis)",
+    "url": null,
+    "notes": "Reference list p.5; specific details not transcribed."
+  },
+  {
+    "id": "IAT",
+    "title": "Introduction to Architectural Technology (Silver, McLean)",
+    "url": null,
+    "notes": "Reference list p.5; general background."
+  },
+  {
+    "id": "NYC-BC703",
+    "title": "NYC Building Code \u00a7703 fire-resistance ratings and tests",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-168962",
+    "notes": "ASTM E119, UL 263 or permitted alternatives; confirm adopted edition."
+  },
+  {
+    "id": "NYC-BC722-CONC",
+    "title": "NYC Building Code Table 722.2.1.1, cast-in-place or precast concrete walls",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170279",
+    "notes": "Equivalent solid concrete thickness, depends on aggregate type."
+  },
+  {
+    "id": "NYC-BC722-CLAY",
+    "title": "NYC Building Code Table 722.4.1(1), clay masonry",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170513",
+    "notes": "Equivalent thickness and footnotes; not gross nominal thickness."
+  },
+  {
+    "id": "NYC-BC722-CMU",
+    "title": "NYC Building Code Table 722.3.2, concrete masonry walls",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170480",
+    "notes": "Equivalent thickness and aggregate type required."
+  },
+  {
+    "id": "CMHA",
+    "title": "CMHA CMU-TEC-001 fire resistance",
+    "url": "https://www.cmha.org/resource/cmu-tec-001/",
+    "notes": "CMU ratings depend on aggregate and equivalent thickness."
+  },
+  {
+    "id": "NYS-RC-BJ107",
+    "title": "2024 Residential Code of New York State Appendix BJ \u00a7BJ107.1.1 and \u00a7BJ107.1.2",
+    "url": "https://dos.ny.gov/2024-residential-code-new-york-state-2024-rcnys",
+    "notes": "Code-prescribed nonloadbearing strawbale wall configurations; not commercial building approval."
+  },
+  {
+    "id": "PILK-ATS116",
+    "title": "Pilkington ATS-116 Glass and energy, p. 2, comparison of 6 mm tinted substrates",
+    "url": "https://www.pilkington.com/-/media/pilkington/site-content/usa/window-manufacturers/technical-bulletins/ats-116---glass-and-energy.pdf"
+  },
+  {
+    "id": "GUARD-SNX",
+    "title": "Guardian SNX 62/27 comparison table, 6-12.7-6 mm, 90% argon, coating surface 2",
+    "url": "https://www.guardianglass.com/us/en/our-glass/sunguard-snx-62-27"
+  },
+  {
+    "id": "CRRC-WALL",
+    "title": "Cool Roof Rating Council solar reflective wall guidance; measured ratings required",
+    "url": "https://coolroofs.org/resources/what-is-a-solar-reflective-wall"
+  },
+  {
+    "id": "BIA-TN10",
+    "title": "Brick Industry Association Technical Note 10: dimensioning and estimating brick masonry",
+    "url": "https://www.gobrick.com/resources/technical-notes/post/10-dimensioning-and-estimating-brick-masonry"
+  }
+]

@@ -1,0 +1,41 @@
+id,title,url,notes
+SYN,Synthetic engineering assumptions; not EPD or tested values,,
+INPUT1,"Building Data Set.pdf, supplied by user",,
+INPUT2,"Untitled document.pdf, supplied by user",,
+LBNL,International Glazing Database reference for future validation,https://windows.lbl.gov/what-international-glazing-database-igdb,
+NYC,2025 NYC ECC C301.1 climate zone 4A,https://www.nyc.gov/assets/buildings/apps/pdf_viewer/viewer.html?file=2025nycecc_c3.pdf&section=energy_code_2025,
+IBC,"2022 NYC BC Chapter 14, historical edition; weather protection and exterior walls",https://codes.iccsafe.org/content/NYNYCBC2022P1/chapter-14-exterior-walls,
+LEED,LEED v5 BD+C bird-safe design guidance,https://www.usgbc.org/sites/default/files/2026-03/Bird-Safe%20Design%20LEED%20v5%20BDC_Jan2026-1.pdf,
+REF-LIST,"Facade Calculator Reference List (Sabina, Nov 4 2026)",,"User-provided, pp. 1–9; unresolved references and fallback tables distinguished below."
+TE,Thermal Envelope catalogue,,Reference list p.1; exact catalogue URL and detail data to verify.
+IBC13,IBC 2027 Chapter 13 Energy Efficiency,,Reference list; edition and adoption to verify; do not use as adopted code.
+IBC14,IBC 2027 Chapter 14 Exterior Walls,,Reference list; edition and section numbers to verify.
+IECC24,2024 IECC commercial C402 and residential R402,,Reference list; exact final tables and jurisdiction amendments to verify before importing thresholds.
+AEDG-OFF,ASHRAE 50% AEDG: Small to Medium Office,https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download,Official guide download; numeric envelope tables not transcribed.
+AEDG-RET,ASHRAE 50% AEDG: Medium to Big Box Retail,https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download,Official guide download; numeric envelope tables not transcribed.
+AEDG-K12,ASHRAE 50% AEDG: K–12 Schools,https://www.ashrae.org/technical-resources/topics-and-initiatives/advanced-energy-design-guides-aedg/50-percent-aedg-free-download,Official guide download; numeric envelope tables not transcribed.
+LEED-OPT,LEED v4.1 reference LEED-OPT,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-21,LEED v4.1 reference LEED-21,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-26,LEED v4.1 reference LEED-26,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-15,LEED v4.1 reference LEED-15,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-20,LEED v4.1 reference LEED-20,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-SSpc154,LEED v4.1 reference LEED-SSpc154,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-IN182,LEED v4.1 reference LEED-IN182,,"User reference list pp.2–4; exact credit title, version, applicability and thresholds to verify."
+LEED-EA104,USGBC LEED v4.1 BD+C EA104 sample form,https://leedonline-api.usgbc.org/Credit/sampleForm/v4_1.bNc/V02/EA104,Official form confirms two distinct UA thresholds for zones 3–8; zones 1–2 mass threshold differs from user notes; confirm project-specific rating system.
+AD3,Architectural Detailing 3rd edition (Allen and Rand),,"User-transcribed fallback tables, not directly checked against book."
+AD3-T3-1,Insulation R per inch,,User reference list pp. 5–6; fallback values only.
+AD3-MG1,Multiple glazing thermal resistance,,User reference list pp. 6; fallback values only.
+AD3-T3-2,Solar reflectance,,User reference list pp. 7–8; fallback values only.
+AD3-T3-3,SHGC and shading coefficients,,User reference list pp. 8–9; fallback values only.
+MBHS,"Manual of Biogenic House Sections (Lewis, Tsurumaki, Lewis)",,Reference list p.5; specific details not transcribed.
+IAT,"Introduction to Architectural Technology (Silver, McLean)",,Reference list p.5; general background.
+NYC-BC703,NYC Building Code §703 fire-resistance ratings and tests,https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-168962,"ASTM E119, UL 263 or permitted alternatives; confirm adopted edition."
+NYC-BC722-CONC,"NYC Building Code Table 722.2.1.1, cast-in-place or precast concrete walls",https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170279,"Equivalent solid concrete thickness, depends on aggregate type."
+NYC-BC722-CLAY,"NYC Building Code Table 722.4.1(1), clay masonry",https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170513,Equivalent thickness and footnotes; not gross nominal thickness.
+NYC-BC722-CMU,"NYC Building Code Table 722.3.2, concrete masonry walls",https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-170480,Equivalent thickness and aggregate type required.
+CMHA,CMHA CMU-TEC-001 fire resistance,https://www.cmha.org/resource/cmu-tec-001/,CMU ratings depend on aggregate and equivalent thickness.
+NYS-RC-BJ107,2024 Residential Code of New York State Appendix BJ §BJ107.1.1 and §BJ107.1.2,https://dos.ny.gov/2024-residential-code-new-york-state-2024-rcnys,Code-prescribed nonloadbearing strawbale wall configurations; not commercial building approval.
+PILK-ATS116,"Pilkington ATS-116 Glass and energy, p. 2, comparison of 6 mm tinted substrates",https://www.pilkington.com/-/media/pilkington/site-content/usa/window-manufacturers/technical-bulletins/ats-116---glass-and-energy.pdf,
+GUARD-SNX,"Guardian SNX 62/27 comparison table, 6-12.7-6 mm, 90% argon, coating surface 2",https://www.guardianglass.com/us/en/our-glass/sunguard-snx-62-27,
+CRRC-WALL,Cool Roof Rating Council solar reflective wall guidance; measured ratings required,https://coolroofs.org/resources/what-is-a-solar-reflective-wall,
+BIA-TN10,Brick Industry Association Technical Note 10: dimensioning and estimating brick masonry,https://www.gobrick.com/resources/technical-notes/post/10-dimensioning-and-estimating-brick-masonry,

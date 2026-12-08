@@ -1,0 +1,58 @@
+[
+  {
+    "id": "LEED-EA104-Z1-2",
+    "source_id": "LEED-EA104",
+    "climate_zones": [
+      1,
+      2
+    ],
+    "strategies": [
+      {
+        "metric": "mass_wall_and_floor_area_fraction",
+        "comparison": ">",
+        "threshold": 0.5,
+        "scope": "both fractions; user reference list says .70; verify exact warehouse credit"
+      },
+      {
+        "metric": "UA_reduction",
+        "threshold": 0.25
+      },
+      {
+        "metric": "SHGC_reduction_with_shading",
+        "threshold": 0.5
+      }
+    ],
+    "minimum_strategies": 2,
+    "points": 1,
+    "status": "reference_only; project-specific applicability unverified"
+  },
+  {
+    "id": "LEED-EA104-Z3-8",
+    "source_id": "LEED-EA104",
+    "climate_zones": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "strategies": [
+      {
+        "metric": "UA_reduction",
+        "threshold": 0.25
+      },
+      {
+        "metric": "UA_reduction",
+        "threshold": 0.5
+      },
+      {
+        "metric": "measured_air_infiltration_reduction",
+        "threshold": 0.25
+      }
+    ],
+    "minimum_strategies": 2,
+    "points": 1,
+    "status": "reference_only; official form lists both UA thresholds; no automatic double counting without project-specific verification"
+  }
+]

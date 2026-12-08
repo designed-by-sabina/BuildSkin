@@ -4,14 +4,18 @@ BuildSkin tests schematic facade designs. You apply wall assemblies to surfaces 
 
 The aim is an assembly vocabulary that encourages envelope solutions that are both distinctive and efficient.
 
+## Look
+
+Blueprint style, two colors only: the cover blue `#043A7A` (RGB 4 58 122, from Cover.ai) and white. Pages are blue with white text and linework; previews, drawings and data panels are white with blue linework (window list near the end of `css/style.css` flips the color variables; 3D paper and ink colors in `js/palette.js`). The cover has no frames: just white line drawings on blue. Fira Sans throughout. Preliminary wall assemblies are blue hatches; applied finishes are blue/white duotones of the finish textures (`js/palette.js`). Materials are mini detail drawings in `js/icons.js` (drawing, dimensions, leader, label, detail number; `iconFor(materialName)`, `{ plain: true }` for the bare line icon); every cover square carries `data-icon` and `data-role` (material or assembly) for the planned animation of materials flying into assemblies.
+
 ## Pages
 
 | Page | File | What it does |
 | --- | --- | --- |
-| 1 Cover | `index.html` | Blank placeholder, to be designed. No tab: the BuildSkin wordmark on every page links here |
+| 1 Cover | `index.html` | Blueprint grid of 31 white line drawings of materials and assemblies, no frames or annotations (after Cover.ai), the Build Skin wordmark in row 3. No tab: the BuildSkin wordmark on every page links here |
 | 2 Project input | `massing.html` | Pick a sample massing or drop `.obj` files (units / up-axis), and the building location → climate zone, shown under the input |
 | 3 Skin viewer | `skin.html` | Floors and floor heights; paint facade styles (Style 1, 2, … each a hatch) on the walls before any assembly is chosen; a window-to-wall ratio per style places windows on its walls, one row per floor (approximate diagram). Saved per massing in the browser (`buildskin:skin:<massing>`) |
-| 4 Assemblies | `suggest.html` | Left: up to three suggestions for the site, with the reasons. Right: the full vocabulary and the custom builder, one above the other; each opens in its own window. Anything can be added to the project selection (`buildskin:selection`) |
+| 4 Assemblies | `suggest.html` | Up to three suggestions for the site, per wall orientation (tabs for each compass direction the massing's walls face, by area, plus Whole building; model north = -Z). Orientation shifts the ranking by sun exposure: shaded walls lean on insulation and suit glazing, sunny walls reward thermal mass, east/west glazing is ranked down (low sun). The vocabulary and the custom builder open in their own windows. Anything can be added to the project selection (`buildskin:selection`) |
 | 5 Vocabulary / custom builder | `build.html?view=vocab` / `?view=custom` | Opened as a window from page 4. Pick a type, suggestion, saved or library assembly and customize it slot by slot; ADD TO PROJECT SELECTION |
 | 6 Apply & results | `calculator.html` | The skin viewer again, with the selected assemblies on the right: apply wall by wall, or to every wall of a facade style; mark existing to remain; windows and floor lines from page 3. Results in four tabs. Changes are kept in the browser as you go; Save project downloads everything (site, floors, styles, selection, assignments) and Open loads it back; Export CSV and Export image |
 | Assembly detail | `assembly.html?id=…` | Detail scale: exploded axon of one assembly, environmental impact, customizable insulation / exterior opacity (what-if, browser only), impact · cost · efficiency |

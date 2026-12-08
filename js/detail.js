@@ -5,6 +5,7 @@ import { mountNav, storageGet, storageSet, customKey } from './common.js';
 import { loadAssemblies, layerR } from './assemblies.js';
 import { assemblyAxon, layerKind } from './axon.js';
 import { SECTIONS, NO_DATA, summarize } from './metrics.js';
+import { tintCSS } from './palette.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -298,7 +299,8 @@ function score(key) {
   return hi > lo ? (v - lo) / (hi - lo) : 0.5;
 }
 
-const scoreColor = t => `hsl(${Math.round(130 * (1 - t))} 62% 46%)`;
+// Better = solid blueprint blue, worse = a pale tint of it
+const scoreColor = t => tintCSS(1 - 0.8 * t);
 
 function renderTriad() {
   const nodes = [
@@ -310,7 +312,7 @@ function renderTriad() {
   const box = n => {
     const w = n.label.length * 7.4 + 26;
     const fill = n.t == null ? 'url(#nodata)' : scoreColor(n.t);
-    return `<g class="node${n.t == null ? ' none' : ''}">
+    return `<g class="node${n.t == null ? ' none' : n.t > 0.5 ? ' pale' : ''}">
       <rect x="${n.x - w / 2}" y="${n.y - 15}" width="${w}" height="30" fill="${fill}"/>
       <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle">${n.label}</text>
       ${n.t == null ? `<text class="nd" x="${n.x}" y="${n.y + 30}" text-anchor="middle">no data</text>` : ''}
@@ -318,8 +320,8 @@ function renderTriad() {
   };
   const [a, b, c] = nodes;
   $('triad').innerHTML = `
-    <svg class="triad" viewBox="0 0 260 190" role="img" aria-label="Impact, cost and efficiency, coloured green to red">
-      <defs><pattern id="nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e2e2e2" stroke-width="1.5"/></pattern></defs>
+    <svg class="triad" viewBox="0 0 260 190" role="img" aria-label="Impact, cost and efficiency, solid blue for better, pale for worse">
+      <defs><pattern id="nodata" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="${tintCSS(0.25)}" stroke-width="1.5"/></pattern></defs>
       <path class="edge" d="M${a.x},${a.y + 15} L${b.x},${b.y - 15} M${a.x},${a.y + 15} L${c.x},${c.y - 15} M${b.x + 23},${b.y} L${c.x - 50},${c.y}"/>
       ${nodes.map(box).join('')}
     </svg>

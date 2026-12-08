@@ -5,9 +5,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { PAPER_HEX, INK_HEX, INK_CSS, tint } from './palette.js';
 
-export const INK = 0x1c1c1c;
-const PAPER = 0xffffff;
+export const INK = INK_HEX; // blueprint blue linework
+const PAPER = PAPER_HEX; // on white paper
+// The silhouette shader and the clear color write their values straight to the screen (no color-space
+// conversion), so give them the sRGB numbers as they are.
+const rawColor = hex => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 const EDGE_PX = 1; // interior edges, CSS px
 const SILHOUETTE_PX = 2.25; // outer contour, CSS px
 export const MASK_LAYER = 1; // objects on this layer get the heavy silhouette
@@ -42,7 +46,7 @@ export function lineMaterial(color = INK, width = EDGE_PX) {
   return m;
 }
 export { LineSegments2, LineSegmentsGeometry };
-const FLOOR_MAT = new LineMaterial({ color: 0x8a8a8a, linewidth: 0.75 });
+const FLOOR_MAT = new LineMaterial({ color: tint(0.5), linewidth: 0.75 });
 lineMaterials.add(FLOOR_MAT);
 const INK_MAT = new THREE.MeshBasicMaterial({ color: INK, side: THREE.DoubleSide });
 
@@ -138,7 +142,7 @@ function letterTexture(ch) {
   const font = "500 92px 'Fira Sans', 'Helvetica Neue', Arial, sans-serif";
   const draw = () => {
     ctx.clearRect(0, 0, 128, 128);
-    ctx.fillStyle = '#1c1c1c';
+    ctx.fillStyle = INK_CSS;
     ctx.font = font;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -191,8 +195,8 @@ function inkFor(renderer) {
       tMask: { value: rt.texture },
       texel: { value: new THREE.Vector2() },
       radius: { value: 2 },
-      ink: { value: new THREE.Color(INK) },
-      paper: { value: new THREE.Color(PAPER) },
+      ink: { value: rawColor(INK) },
+      paper: { value: rawColor(PAPER) },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
@@ -247,7 +251,7 @@ export function inkRender(renderer, scene, camera, silhouettePx = SILHOUETTE_PX)
   // 2. dilated silhouette on paper
   st.mat.uniforms.texel.value.set(1 / size.x, 1 / size.y);
   st.mat.uniforms.radius.value = silhouettePx * pr;
-  renderer.setClearColor(PAPER, 1);
+  renderer.setClearColor(rawColor(PAPER), 1);
   renderer.clear();
   renderer.render(st.scene, QUAD_CAM);
 
@@ -343,7 +347,7 @@ export const ELEVATIONS = [
   { id: 'S', label: 'South', dir: new THREE.Vector3(0, 0, 1) },
   { id: 'W', label: 'West', dir: new THREE.Vector3(-1, 0, 0) },
 ];
-const HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({ color: 0xececec, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const HIGHLIGHT_MAT = new THREE.MeshBasicMaterial({ color: tint(0.12), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
 export class ElevationRenderer {
   constructor(massing) {

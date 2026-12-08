@@ -1,5 +1,12 @@
 // Procedural line-drawing patterns. One 256px tile = one facade module (pattern.w × pattern.h ft).
-// Tiles are drawn light-on-dark, then inverted to dark lines on white to match the page.
+// Tiles are drawn light-on-dark, inverted to dark lines on white, then recolored blue on white.
+function invertTile(ctx) {
+  ctx.globalCompositeOperation = 'difference';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, S, S);
+  ctx.globalCompositeOperation = 'source-over';
+}
+import { duotone } from './palette.js';
 const S = 256;
 const cache = new Map();
 
@@ -9,17 +16,11 @@ export function patternCanvas(type) {
     c.width = c.height = S;
     const ctx = c.getContext('2d');
     drawPattern(ctx, type);
-    invert(ctx);
+    invertTile(ctx);
+    duotone(c); // dark lines on white -> blue lines on white
     cache.set(type, c);
   }
   return cache.get(type);
-}
-
-function invert(ctx) {
-  ctx.globalCompositeOperation = 'difference';
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, S, S);
-  ctx.globalCompositeOperation = 'source-over';
 }
 
 function drawPattern(ctx, type) {

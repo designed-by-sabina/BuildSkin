@@ -1,4 +1,4 @@
-// Page 3, Skin viewer: floors, and preliminary wall assemblies (pastel fills) applied to floor surfaces.
+// Page 3, Skin viewer: floors, and preliminary wall assemblies (blue hatches) applied to floor surfaces.
 // Glazing (window-to-wall ratio per preliminary assembly) is set on Apply & results.
 import * as THREE from 'three';
 import { mountNav, fmtInt } from './common.js';
@@ -134,7 +134,7 @@ function renderStyles() {
         <input class="sk-name" value="${esc(st.name)}" aria-label="Name">
         <small>${area ? fmtInt(area) + ' SF of wall' : 'Not on any wall yet'}</small>
       </div>
-      <select class="sk-hatch" aria-label="Color">${HATCHES.map(h => `<option value="${h.id}" ${h.id === st.hatch ? 'selected' : ''}>${h.label}</option>`).join('')}</select>
+      <select class="sk-hatch" aria-label="Hatch">${HATCHES.map(h => `<option value="${h.id}" ${h.id === st.hatch ? 'selected' : ''}>${h.label}</option>`).join('')}</select>
       <button type="button" class="link sk-del" title="Delete">Delete</button>`;
     row.querySelector('.sk-sw').append(hatchSwatch(st.hatch, 40));
     row.addEventListener('click', e => {

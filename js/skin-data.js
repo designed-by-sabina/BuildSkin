@@ -1,28 +1,63 @@
 // The "skin" of a massing before any assembly is chosen (Skin viewer, page 3):
-// - preliminary wall assemblies (Assembly 1, 2, …), each drawn in its own pastel color with a window-to-wall ratio
+// - preliminary wall assemblies (Assembly 1, 2, …), each drawn with its own blue hatch and a window-to-wall ratio
 // - which wall surface has which style
 // - windows, generated from the ratio and lined up with the floors
 // Saved per massing in the browser: { styles: [{ id, name, hatch, wwr }], surfaces: { ['wall:floor']: styleId } }
 import * as THREE from 'three';
 import { storageGet, storageSet } from './common.js';
+import { PAPER, INK_CSS, INK_HEX, tint } from './palette.js';
 import { lineMaterial, LineSegments2, LineSegmentsGeometry, baseMaterial } from './viewer.js';
 
 export const skinKey = massingId => 'buildskin:skin:' + massingId;
 
-// Pastel fills in the order new preliminary assemblies get them. The field is still called "hatch"
-// so earlier saves load; their hatch ids map onto these colors.
+// Blueprint hatches (blue lines on white) in the order new preliminary assemblies get them.
+// Saves from the pastel version (peach, taupe, …) and the first hatch version both load.
 export const HATCHES = [
-  { id: 'peach', label: 'Peach', color: '#F7C9A9' },
-  { id: 'taupe', label: 'Light brownish grey', color: '#CFC2B6' },
-  { id: 'sage', label: 'Sage', color: '#C9DABF' },
-  { id: 'sky', label: 'Powder blue', color: '#C0D6E8' },
-  { id: 'lavender', label: 'Lavender', color: '#D8CDE8' },
-  { id: 'butter', label: 'Butter', color: '#F4E4A8' },
-  { id: 'blush', label: 'Blush', color: '#F0C6CF' },
-  { id: 'mint', label: 'Mint', color: '#BFE4D7' },
+  { id: 'diag', label: 'Diagonal' },
+  { id: 'horiz', label: 'Horizontal' },
+  { id: 'cross', label: 'Crosshatch' },
+  { id: 'vert', label: 'Vertical' },
+  { id: 'dots', label: 'Dots' },
+  { id: 'diag2', label: 'Reverse diagonal' },
+  { id: 'grid', label: 'Grid' },
+  { id: 'brick', label: 'Brick bond' },
 ];
-const OLD_HATCH = { diag: 'peach', horiz: 'taupe', cross: 'sage', vert: 'sky', dots: 'lavender', diag2: 'butter', grid: 'blush', brick: 'mint' };
-const colorOf = id => (HATCHES.find(h => h.id === (OLD_HATCH[id] ?? id)) ?? HATCHES[0]).color;
+const OLD_HATCH = { peach: 'diag', taupe: 'horiz', sage: 'cross', sky: 'vert', lavender: 'dots', butter: 'diag2', blush: 'grid', mint: 'brick' };
+const hatchId = id => (HATCHES.find(h => h.id === (OLD_HATCH[id] ?? id)) ?? HATCHES[0]).id;
+
+// One hatch tile, px square, blue lines on white. The pattern repeats seamlessly.
+function drawHatch(ctx, id, px) {
+  const u = px / 8; // line spacing unit
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, px, px);
+  ctx.strokeStyle = ctx.fillStyle = INK_CSS;
+  ctx.lineWidth = Math.max(1, px / 48);
+  const seg = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+  const diag = flip => { for (let k = -px; k <= px; k += px / 4) flip ? seg(k, 0, k + px, px) : seg(k, px, k + px, 0); };
+  switch (id) {
+    case 'diag': diag(false); break;
+    case 'diag2': diag(true); break;
+    case 'cross': diag(false); diag(true); break;
+    case 'horiz': for (let y = u; y <= px; y += 2 * u) seg(0, y, px, y); break;
+    case 'vert': for (let x = u; x <= px; x += 2 * u) seg(x, 0, x, px); break;
+    case 'grid': for (let k = u; k <= px; k += 2 * u) { seg(0, k, px, k); seg(k, 0, k, px); } break;
+    case 'dots':
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+        ctx.beginPath();
+        ctx.arc((x + 0.5 + (y % 2) * 0.5) * 2 * u, (y + 0.5) * 2 * u, u * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        if (y % 2 && x === 3) { ctx.beginPath(); ctx.arc(0, (y + 0.5) * 2 * u, u * 0.32, 0, Math.PI * 2); ctx.fill(); }
+      }
+      break;
+    case 'brick':
+      for (let r = 0; r < 4; r++) {
+        const y = r * 2 * u;
+        seg(0, y, px, y);
+        for (let x = (r % 2) * 2 * u; x < px; x += 4 * u) seg(x, y, x, y + 2 * u);
+      }
+      break;
+  }
+}
 
 export function newStyle(skin) {
   const n = skin.styles.reduce((m, s) => Math.max(m, s.id), 0) + 1;
@@ -51,26 +86,39 @@ export const saveSkin = (massingId, skin) => storageSet(skinKey(massingId), skin
 
 // ---------- Fills ----------
 
-// Flat swatch for chips and legends
+// Hatch swatch for chips and legends
 export function hatchSwatch(id, size = 44) {
   const c = document.createElement('canvas');
   c.width = c.height = size * 2;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = colorOf(id);
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 32;
+  drawHatch(tile.getContext('2d'), hatchId(id), 32);
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat');
   ctx.fillRect(0, 0, size * 2, size * 2);
   c.style.width = c.style.height = size + 'px';
   return c;
 }
 
+// Hatch on the massing: one tile = HATCH_FT feet (panel UVs are in feet, see panels.js)
+const HATCH_FT = 8;
 const hatchMats = new Map();
-export function hatchMaterial(id) {
-  const color = colorOf(id);
-  if (!hatchMats.has(color)) {
+export function hatchMaterial(id, renderer) {
+  const h = hatchId(id);
+  if (!hatchMats.has(h)) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    drawHatch(c.getContext('2d'), h, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1 / HATCH_FT, 1 / HATCH_FT);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (renderer) tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const m = baseMaterial();
-    m.color.set(color);
-    hatchMats.set(color, m);
+    m.map = tex;
+    hatchMats.set(h, m);
   }
-  return hatchMats.get(color);
+  return hatchMats.get(h);
 }
 
 // ---------- Windows ----------
@@ -156,9 +204,9 @@ export function windowLayout(panels, skin) {
 }
 
 const glassMat = color => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const GLASS = glassMat(0xd9d9d9);
-const GLASS_REAL = glassMat(0x6f8a99); // tinted glass, for the finished facade
-const FRAME = lineMaterial(0x1c1c1c, 1);
+const GLASS = glassMat(tint(0.18)); // pale blue glass on white
+const GLASS_REAL = glassMat(tint(0.6));
+const FRAME = lineMaterial(INK_HEX, 1);
 
 // Window panes (light grey) with ink outlines, set just proud of the wall
 export function createWindows(layout, { real = false } = {}) {

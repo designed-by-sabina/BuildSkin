@@ -11,6 +11,10 @@
 //              favored, specialty/imported materials penalized
 //   fit      - moisture regime (rainscreen gap in humid/marine climates, mass and stucco in dry ones)
 //              and building height (combustible framing excluded above 4 stories)
+//   facing   - with opts.facing (N, NE, E, … the compass orientation of a group of walls): how much sun
+//              the wall gets shifts the balance. Shaded (north in the northern hemisphere) walls lean
+//              harder on insulation and suit glazing (even daylight); sunny walls reward thermal mass;
+//              east and west walls take low-angle sun that is hard to shade, so glazing there is ranked down.
 // These are ranking rules of thumb, not compliance checks. The reasons shown to the user say
 // what drove each pick in plain terms.
 import { layersOf, nominalR, defaultConfig } from './catalog.js';
@@ -28,6 +32,19 @@ const rEnough = zone => 8 + 4 * zone;
 const ciThicknesses = zone => (zone <= 2 ? [1] : zone <= 4 ? [1.5, 2] : zone <= 6 ? [2, 3] : [3, 4]);
 
 const ORIGIN = { biogenic: 1, mineral: 0.35, glass: 0.2, petrochemical: 0, metal: 0 };
+// Share of direct sun a wall facing this way gets over a year, northern hemisphere (rule of thumb).
+// LOW_SUN: how much of it comes in low (morning/afternoon), which overhangs can't stop.
+const SUN = { S: 1, SE: 0.8, SW: 0.85, E: 0.55, W: 0.65, NE: 0.2, NW: 0.25, N: 0 };
+const LOW_SUN = { E: 1, W: 1, NE: 0.5, NW: 0.6, SE: 0.5, SW: 0.6, S: 0, N: 0 };
+const MIRROR = { N: 'S', NE: 'SE', E: 'E', SE: 'NE', S: 'N', SW: 'NW', W: 'W', NW: 'SW' };
+// Exposure of a facing for a site (south of the equator the sunny side is north)
+export function exposure(facing, site) {
+  if (!facing || SUN[facing] == null) return null;
+  const f = site?.lat != null && site.lat < 0 ? MIRROR[facing] : facing;
+  return { facing, sun: SUN[f], low: LOW_SUN[f] };
+}
+export const FACING_NAME = { N: 'north', NE: 'northeast', E: 'east', SE: 'southeast', S: 'south', SW: 'southwest', W: 'west', NW: 'northwest' };
+
 const ROLE = { finish: 1, ci: 1, cavity: 1, structure: 1.2, sheathing: 0.5, gap: 0.1, wrb: 0.1, interior: 0.3 };
 
 export function suggest(cat, site, opts = {}) {
@@ -47,11 +64,12 @@ export function suggest(cat, site, opts = {}) {
   results.sort((a, b) => b.total - a.total);
   // Keep the picks varied: one per family (framed, masonry, concrete, glazed) first, then allow
   // a second from a family if fewer than three qualify. When glazed systems are asked for, the
-  // best glazed one always gets a place.
+  // best glazed one gets a place,
   const ok = results.filter(r => r.total >= MIN_SCORE);
   const famOf = r => cat.typeById.get(r.config.type).family;
   const picked = [];
-  const glazed = opts.includeGlazed ? ok.find(r => famOf(r) === 'Glazed') : null;
+  // (not on east or west walls, where low sun makes glazing a poor fit: it competes like any other type)
+  const glazed = opts.includeGlazed ? ok.find(r => famOf(r) === 'Glazed' && r.notes.glazedFacing !== 'low') : null;
   if (glazed) picked.push(glazed);
   for (const cap of [1, 2]) {
     for (const r of ok) {
@@ -62,7 +80,7 @@ export function suggest(cat, site, opts = {}) {
     }
   }
   picked.sort((a, b) => b.total - a.total);
-  return picked.map(r => ({ ...r, reasons: reasons(cat, r, site, stories) }));
+  return picked.map(r => ({ ...r, reasons: reasons(cat, r, site, stories, opts) }));
 }
 
 // Every combination worth trying for a type, sized for the zone
@@ -135,9 +153,17 @@ function scoreConfig(cat, config, site, opts) {
   const hasInsul = layers.some(l => l.kind === 'insulation' || l.cavityFill || l.kind === 'sip');
   let rFrac = Math.min(1, r / rEnough(z));
   if (unknownInsul.length) rFrac = Math.max(rFrac, 0.3); // unsourced R: credit the presence of insulation, no more
-  let thermal = ZONE_WEIGHT[z] * rFrac + (1 - ZONE_WEIGHT[z]) * (hasInsul ? 0.6 : 0.3);
+  const ex = exposure(opts.facing, site);
+  // shaded walls in heating climates lean harder on insulation; sunny ones a little less
+  let zw = ZONE_WEIGHT[z];
+  if (ex && z >= 4) zw = Math.min(1, Math.max(0, zw + (ex.sun < 0.3 ? 0.2 : ex.sun > 0.7 ? -0.1 : 0)));
+  let thermal = zw * rFrac + (1 - zw) * (hasInsul ? 0.6 : 0.3);
   const mass = layers.some(l => cat.byId.get(l.id)?.mass);
   if (mass && (z <= 2 || site.moisture === 'B')) { thermal += 0.15; notes.mass = true; }
+  // mass on a sunny wall stores the day's gain and gives it back later (time lag)
+  if (mass && ex && ex.sun >= 0.55 && z <= 5) { thermal += z <= 4 || site.moisture === 'B' ? 0.3 : 0.15; notes.massSun = true; }
+  // a shaded wall gains nothing from mass in a heating climate
+  if (mass && ex && ex.sun < 0.3 && z >= 4) thermal -= 0.1;
   const steel = layers.some(l => l.id === 'metal-stud');
   const ci = layers.some(l => l.slot === 'ci');
   if (steel && !ci && z >= 3) { thermal -= 0.25; notes.steelNoCi = true; }
@@ -188,15 +214,22 @@ function scoreConfig(cat, config, site, opts) {
   if ((site.moisture === 'A' || site.moisture === 'C') && !gap && type.family !== 'Glazed') fit -= 0.1;
   if (site.moisture === 'B' && (mass || layers.some(l => /^stucco/.test(l.id)))) fit += 0.25;
   if (opts.includeGlazed && type.family === 'Glazed') fit += 0.2;
+  if (ex && type.family === 'Glazed') {
+    if (ex.sun < 0.3) { fit += 0.5; notes.glazedFacing = 'shade'; } // even daylight, little glare or overheating
+    else if (ex.low >= 0.9) { fit -= z <= 3 ? 0.8 : 0.6; notes.glazedFacing = 'low'; } // low sun, hard to shade
+    else if (ex.sun > 0.7) { fit += 0.2; notes.glazedFacing = 'sun'; } // shade with overhangs
+  }
 
   const total = W.thermal * thermal + W.carbon * carbon + W.distance * distance + W.fit * fit;
   return { config, layers, total, parts: { thermal, carbon, distance, fit }, notes };
 }
 
 // Plain-language reasons for a pick (no scoring jargon)
-function reasons(cat, r, site, stories) {
+function reasons(cat, r, site, stories, opts = {}) {
   const out = [];
   const caution = [];
+  const ex = exposure(opts.facing, site);
+  const face = ex ? `${FACING_NAME[ex.facing]}-facing walls` : '';
   const { layers, notes, config } = r;
   const type = cat.typeById.get(config.type);
   const zoneText = `climate zone ${site.label} (${[ZONE_NAMES[site.zone], MOISTURE_NAMES[site.moisture]].filter(Boolean).join(', ')})`;
@@ -207,6 +240,19 @@ function reasons(cat, r, site, stories) {
   if (ci) out.push(`${ci.thickness_in}" of ${short(ci.name)} ${ciInside ? 'on the inside face of the masonry' : 'outside the structure'} for ${zoneText}.`);
   else if (site.zone <= 2) out.push(`Little insulation is needed in ${zoneText}, so the wall stays simple.`);
   if (notes.r > 0) out.push(`Nominal R-${notes.r.toFixed(1)} from the layers with sourced values (no thermal bridging counted).`);
+  const facingWhy = [];
+  if (ex) {
+    const out = facingWhy;
+    const isGlazed = type.family === 'Glazed';
+    if (ex.sun < 0.3) out.push(isGlazed
+      ? `${cap(face)} get almost no direct sun, so glazing here gives even daylight without glare or overheating.`
+      : `${cap(face)} get almost no direct sun${site.zone >= 4 ? ', so this pick leans on insulation' : ''}.`);
+    else if (notes.massSun) out.push(`On ${face}, the masonry or concrete soaks up the day's sun and releases it hours later.`);
+    else if (ex.low >= 0.9 && !isGlazed) out.push(`${cap(face)} take low ${ex.facing.includes('W') ? 'afternoon' : 'morning'} sun; an opaque, insulated wall keeps that heat out.`);
+    else if (ex.sun > 0.7) out.push(`${cap(face)} get the most sun${site.zone >= 4 ? ', which offsets some winter heat loss' : ''}.`);
+    if (notes.glazedFacing === 'low') caution.push(`Glazing on ${face} takes low sun that overhangs can't block: plan vertical fins or exterior shades.`);
+    if (notes.glazedFacing === 'sun') caution.push(`Glazing on ${face}: horizontal overhangs block the high summer sun.`);
+  }
   if (notes.mass) out.push(site.zone <= 2 ? 'Heavy masonry or concrete adds thermal mass, which helps in hot climates.' : 'Heavy masonry or concrete evens out the large day-night swings of a dry climate.');
   const bio = [
     ...layers.filter(l => l.origin === 'biogenic').map(l => cat.byId.get(l.id).name),
@@ -227,7 +273,7 @@ function reasons(cat, r, site, stories) {
   const combustible = layers.some(l => l.slot === 'structure' && cat.byId.get(l.id)?.combustible);
   if (combustible && stories == null) caution.push('Combustible framing: check allowable stories for the construction type (IBC Ch. 5) once floors are set.');
   if (layers.some(l => l.thickness_in == null)) caution.push('Some layer thicknesses are not sourced yet; the drawing uses placeholder depths.');
-  return { why: out, caution, ref: type.ref };
+  return { why: out, caution, ref: type.ref, facing: facingWhy[0] ?? null };
 }
 
 // "Rigid, expanded cork board" -> "expanded cork board"; keeps acronyms (CMU, XPS) as they are

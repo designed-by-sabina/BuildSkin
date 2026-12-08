@@ -10,6 +10,7 @@ import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
 import { loadSkin, saveSkin, skinKey, hatchMaterial, hatchSwatch, windowLayout, createWindows } from './skin-data.js';
+import { PAPER_HEX, INK_HEX } from './palette.js';
 import { getSelection, onSelectionChange } from './selection.js';
 import { loadSite, saveSite } from './site.js';
 import { floorsKey } from './floors-data.js';
@@ -323,7 +324,7 @@ async function loadCurrentMassing() {
   state.massingInfo = info;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
+  scene.background = new THREE.Color(PAPER_HEX);
   scene.add(createMassingGroup(state.massing));
   const floorSet = loadFloorSet(info.id);
   scene.add(createFloorLines(floorLineGroups(floorSet, state.massing)));
@@ -424,7 +425,7 @@ function showEmpty(msg) {
 function overlay(opacity) {
   const m = new THREE.Mesh(
     new THREE.BufferGeometry(),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    new THREE.MeshBasicMaterial({ color: INK_HEX, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
   );
   m.visible = false;
   return m;
@@ -456,7 +457,7 @@ function materialFor(a) {
   return materials.get(a.id);
 }
 
-// The assembly's real finish where one is applied; otherwise the preliminary assembly's pastel color
+// The assembly's real finish (blue duotone) where one is applied; otherwise the preliminary assembly's hatch
 function paint(s) {
   const id = state.assignments.get(s.key);
   if (id) return (s.mesh.material = materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)));

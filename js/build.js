@@ -9,6 +9,7 @@ import {
   listUserAssemblies, saveUserAssembly, deleteUserAssembly, toLibraryAssembly,
 } from './catalog.js';
 import { assemblySVG } from './axon.js';
+import { iconFor } from './icons.js';
 import { getCurrentMassingId } from './massings.js';
 import { selectConfig, selectedIdFor, onSelectionChange } from './selection.js';
 
@@ -184,10 +185,10 @@ function renderLayers(layers) {
   $('bLayers').innerHTML = `<table class="b-table">
     <thead><tr><th>Layer, exterior → interior</th><th>Thickness</th><th>R, nominal</th></tr></thead>
     <tbody>${layers.map(l => {
-      const rows = [`<tr><td>${esc(l.name)}<small>${esc(l.label)}</small></td>
+      const rows = [`<tr><td>${iconFor(l.name, { plain: true })}${esc(l.name)}<small>${esc(l.label)}</small></td>
         <td>${l.thickness_in == null ? '<span class="todo" title="Not sourced: drawn with a placeholder depth">—</span>' : fmtIn(l.thickness_in)}</td>
         <td>${l.r != null ? `R-${l.r.toFixed(1)}<small>${esc(l.r_src)}</small>` : '<span class="na">—</span>'}</td></tr>`];
-      if (l.cavityFill) rows.push(`<tr class="b-sub"><td>${esc(l.cavity.name)}<small>${state.cat.byId.get(l.cavity.id)?.core ? 'Fills the block cores · in-wall R not computed' : 'Fills the stud cavity'}</small></td><td>${fmtIn(l.thickness_in)}</td>
+      if (l.cavityFill) rows.push(`<tr class="b-sub"><td>${iconFor(l.cavity.name, { plain: true })}${esc(l.cavity.name)}<small>${state.cat.byId.get(l.cavity.id)?.core ? 'Fills the block cores · in-wall R not computed' : 'Fills the stud cavity'}</small></td><td>${fmtIn(l.thickness_in)}</td>
         <td>${l.cavity_r != null ? `R-${l.cavity_r.toFixed(1)}<small>${esc(l.cavity_r_src)}</small>` : '<span class="todo">not sourced</span>'}</td></tr>`);
       return rows.join('');
     }).join('')}</tbody></table>`;

@@ -1,7 +1,8 @@
 // What the finished facade looks like on Apply & results: a color texture of the exterior finish
 // (brick, stone, stucco, metal, wood, glass …) read from the assembly's cladding layer, drawn at its
 // real module size so it scales with the massing. Display only, never used in any calculation.
-// Colors are typical stock colors, not a product match.
+// Drawn in typical stock colors, then recolored as a blue/white blueprint duotone (palette.js).
+import { duotone } from './palette.js';
 const S = 256;
 const cache = new Map();
 
@@ -215,6 +216,7 @@ export function finishCanvas(kind) {
     const c = document.createElement('canvas');
     c.width = c.height = S;
     draw(c.getContext('2d'), kind);
+    duotone(c);
     cache.set(kind, c);
   }
   return cache.get(kind);

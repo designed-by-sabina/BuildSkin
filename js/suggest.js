@@ -1,10 +1,13 @@
-// Page 4, Assemblies: up to three suggestions for the building, left to right, each with why it
+// Page 4, Assemblies: up to three suggestions per wall orientation (north, south, … read from the
+// massing, model north = -Z), or for the whole building, left to right, each with why it
 // works and how it compares with the others; the custom builder and the full vocabulary are links
 // that open in their own windows (page 5). Anything can be added to
 // the project selection, which page 6 applies to the massing.
 import { mountNav, storageGet, storageSet } from './common.js';
 import { loadCatalog, caption, layersOf } from './catalog.js';
-import { suggest } from './suggest-engine.js';
+import { suggest, FACING_NAME } from './suggest-engine.js';
+import { buildMassing } from './massing-core.js';
+import { getMassing, listMassings, loadMassingText } from './massings.js';
 import { loadSite, zoneName } from './site.js';
 import { assemblySVG } from './axon.js';
 import { loadFloorSet } from './floors-data.js';
@@ -29,6 +32,9 @@ if (massingId) {
 
 let cat = null;
 let picks = [];
+// Wall area by compass orientation, from the massing: [{ id: 'N', area, count }], largest first
+let facings = [];
+let facing = storageGet('buildskin:facing', null); // null = whole building
 const site = loadSite(); // set on Project input: { name, region, lat, lon, zone, moisture, label, ... }
 
 // Page 5 windows: one named window each, so clicking again brings the same window forward
@@ -51,6 +57,7 @@ async function init() {
   $('stories').title = counts.length ? `From the floors on the Skin viewer: ${Math.max(...counts)}` : 'Set the floors on the Skin viewer, or type it here';
   $('glazed').checked = !!storageGet('buildskin:includeGlazed', false);
   showSite();
+  await loadFacings();
   if (site) run();
   await renderTray();
   onSelectionChange(() => {
@@ -82,16 +89,65 @@ $('glazed').addEventListener('change', () => {
   run();
 });
 
+// ---------- Wall orientations ----------
+
+const ORDER = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const fmtSF = a => Math.round(a).toLocaleString('en-US') + ' SF';
+
+async function loadFacings() {
+  try {
+    const info = (await getMassing(massingId)) ?? (await listMassings())[0];
+    if (!info) return;
+    const m = buildMassing(await loadMassingText(info), info);
+    const by = new Map();
+    for (const w of m.surfaces.filter(x => x.kind === 'wall')) {
+      const g = by.get(w.orientation) ?? { id: w.orientation, area: 0, count: 0 };
+      g.area += w.area;
+      g.count++;
+      by.set(w.orientation, g);
+    }
+    // keep orientations with a real share of the facade (slivers would only add noise)
+    const total = [...by.values()].reduce((a, g) => a + g.area, 0);
+    facings = [...by.values()].filter(g => g.area >= 0.02 * total).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  } catch {
+    facings = [];
+  }
+  if (facing && !facings.some(f => f.id === facing)) facing = null;
+  // first visit: start on the first orientation rather than the whole building
+  let chosen = true;
+  try { chosen = localStorage.getItem('buildskin:facing') !== null; } catch { /* storage unavailable */ }
+  if (facing === null && facings.length && !chosen) facing = facings[0].id;
+  renderFacings();
+}
+
+function renderFacings() {
+  const el = $('facings');
+  if (!facings.length) { el.hidden = true; return; }
+  el.hidden = false;
+  const tab = (id, label, sub) => `<button type="button" role="tab" class="ax-face${facing === id ? ' on' : ''}" aria-selected="${facing === id}" data-face="${id ?? ''}">${label}<small>${sub}</small></button>`;
+  const total = facings.reduce((a, g) => a + g.area, 0);
+  el.innerHTML = `<span class="ax-k">WALLS FACING</span>` +
+    facings.map(f => tab(f.id, capitalize(FACING_NAME[f.id]), fmtSF(f.area))).join('') +
+    tab(null, 'Whole building', fmtSF(total));
+  el.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => {
+    facing = b.dataset.face || null;
+    storageSet('buildskin:facing', facing);
+    renderFacings();
+    run();
+  }));
+}
+
 // ---------- Suggestions (left) ----------
 
 function run() {
   if (!cat || !site) return;
   const stories = +$('stories').value > 0 ? Math.round(+$('stories').value) : null;
-  picks = suggest(cat, site, { stories, includeGlazed: $('glazed').checked });
+  picks = suggest(cat, site, { stories, includeGlazed: $('glazed').checked, facing });
   storageSet(SUGGEST_KEY, {
     at: new Date().toISOString(),
     site: { name: site.name, label: site.label },
     stories,
+    facing,
     items: picks.map(p => ({ config: p.config, reasons: p.reasons })),
   });
   renderCards();
@@ -168,9 +224,10 @@ function renderCards() {
     // lead with a reason the other suggestions don't share
     const lead = r.why.find(w => !picks.every(q => q.reasons.why.includes(w))) ?? r.why[0] ?? '';
     return `<article class="ax-card${on ? ' on' : ''}">
-      <div class="ax-card-head"><span class="ax-k">SUGGESTION ${i + 1}</span>${on ? '<span class="ax-badge">Selected</span>' : ''}</div>
+      <div class="ax-card-head"><span class="ax-k">${facing ? FACING_NAME[facing].toUpperCase() + ' WALLS · ' : ''}SUGGESTION ${i + 1}</span>${on ? '<span class="ax-badge">Selected</span>' : ''}</div>
       <h2 class="ax-name">${esc(type.name)}</h2>
       <div class="ax-draw">${assemblySVG(p.layers ?? layersOf(cat, p.config), { w: 24, h: 34, gap: 6, title: type.name })}</div>
+      ${r.facing ? `<p class="ax-why ax-fwhy">${esc(r.facing)}</p>` : ''}
       <p class="ax-why">${esc(lead)}</p>
       ${cmpHTML(cmp[i])}
       <details class="ax-more">

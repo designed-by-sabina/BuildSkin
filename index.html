@@ -13,43 +13,49 @@
 <body class="page-cover">
   <nav class="page-nav" id="nav"></nav>
   <main class="cover">
-    <div class="cv-text">
-      <hr class="cv-rule">
-      <h1 class="cv-title">BuildSkin</h1>
-      <hr class="cv-rule">
-      <p class="cv-sub">Facade assemblies<br>for early design</p>
-      <hr class="cv-rule">
-      <p class="cv-tag">From a massing to the wall that wraps it</p>
-      <hr class="cv-rule">
-      <ul class="cv-list" aria-label="What BuildSkin compares wall assemblies by">
-        <li>Embodied carbon</li>
-        <li>Thermal performance (R-value, U-factor)</li>
-        <li>Heat capacity and thermal mass</li>
-        <li>Solar heat gain and daylight</li>
-        <li>Climate zone fit</li>
-        <li>Moisture and drainage</li>
-        <li>Cool walls and heat island</li>
-        <li>Bird-friendly glazing</li>
-        <li>Fire and combustibility</li>
-        <li>Wall thickness</li>
-        <li>Material sourcing and travel</li>
-        <li>Materials and labor cost</li>
-        <li>Preservation of existing facades</li>
-      </ul>
+    <div>
+      <!-- 8 × 4 grid after Cover.ai: one line drawing per cell, no frames or annotations. Each cell is one material or assembly (data-icon, data-role),
+           so a later animation can fly materials into the assembly squares. -->
+      <ul class="cv-grid" id="grid" aria-label="Wall materials and assemblies"></ul>
+      <div class="cv-foot">
+        <p class="cv-tag">Facade assemblies for early design, from a massing to the wall that wraps it</p>
+        <a class="cv-start" href="massing.html">Start a project →</a>
+      </div>
     </div>
-    <a class="cv-start" href="massing.html">Start a<br>project →</a>
-    <div class="cv-draw" id="draw" aria-hidden="true"></div>
   </main>
+  <section class="cv-about" aria-label="What BuildSkin compares wall assemblies by">
+    <hr class="cv-rule">
+    <ul class="cv-list">
+      <li>Embodied carbon</li>
+      <li>Thermal performance (R-value, U-factor)</li>
+      <li>Heat capacity and thermal mass</li>
+      <li>Solar heat gain and daylight</li>
+      <li>Climate zone fit</li>
+      <li>Moisture and drainage</li>
+      <li>Cool walls and heat island</li>
+      <li>Bird-friendly glazing</li>
+      <li>Fire and combustibility</li>
+      <li>Wall thickness</li>
+      <li>Material sourcing and travel</li>
+      <li>Materials and labor cost</li>
+      <li>Preservation of existing facades</li>
+    </ul>
+  </section>
   <script type="module">
     import { mountNav } from './js/common.js';
-    import { loadAssemblies } from './js/assemblies.js';
-    import { assemblySVG } from './js/axon.js';
+    import { ICONS, iconSVG } from './js/icons.js';
     mountNav(document.getElementById('nav'), -1);
-    // The library's reference wall, drawn exploded, as the cover image
-    loadAssemblies().then(({ assemblies }) => {
-      const a = assemblies[0];
-      if (a) document.getElementById('draw').innerHTML = assemblySVG(a.layers ?? [], { w: 30, h: 42, gap: 9, title: a.name, stroke: 1.2 });
-    }).catch(() => {});
+    // Row by row as in Cover.ai; the wordmark takes row 3, column 7
+    const ORDER = [
+      'brick', 'bricks', 'cmu', 'concrete', 'stone', 'marble', 'precast', 'stucco',
+      'eifs', 'lap', 'boards', 'shingle', 'plywood', 'osb', 'seam', 'panel',
+      'glass', 'curtainwall', 'glassblock', 'tile', 'tiles', 'wood', null, 'assembly',
+      'plank', 'woodstud', 'metalstud', 'gypsum', 'rigid', 'batt', 'wrb', 'section',
+    ];
+    document.getElementById('grid').innerHTML = ORDER.map(id => id
+      ? `<li class="cv-cell" data-icon="${id}" data-role="${ICONS[id].role}">${iconSVG(id, { title: false, plain: true })}<span class="cv-cap">${ICONS[id].label}</span></li>`
+      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="massing.html">Build<br>Skin</a></h1></li>'
+    ).join('');
   </script>
 </body>
 </html>

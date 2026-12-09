@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BuildSkin · Builder</title>
+  <title>BuildSkin · Exterior Wall Assembly Vocabulary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -13,9 +13,8 @@
 <body class="sh-page page-build">
   <header class="sh-head" id="head"></header>
 
-  <!-- Vocabulary (?view=vocab), simplified Dec 9: one grid of assembly types, each a white window with a
-       checkbox that adds it to Selected Assemblies; clicking the drawing opens it in Customize Assembly -->
-  <main class="sg vc" id="vocab" hidden>
+  <!-- Exterior Wall Assembly Vocabulary (Sabina, Dec 9): filters left, assemblies, Selected Assemblies right -->
+  <main class="sg vc" id="vocab">
     <div class="vc-top">
       <h1 class="sh-h">Exterior Wall Assembly Vocabulary</h1>
     </div>
@@ -24,42 +23,20 @@
       <h2 class="vc-zone" id="vcZone"></h2>
       <div id="vcCards" class="sg-cards"></div>
     </section>
-  </main>
 
-  <main class="b-work" id="custom">
-    <section class="b-pick" aria-label="Choose an assembly">
-      <h2 class="m-col-head"><span class="num">01</span> Choose</h2>
-      <div class="tabs" id="srcTabs" role="tablist"></div>
-      <div class="b-grid" id="pickGrid"></div>
-    </section>
-
-    <section class="b-draw">
-      <div class="d-title">
-        <div class="label" id="bKicker"></div>
-        <h1 class="title" id="bName">Assembly</h1>
-        <p class="d-sub" id="bCap"></p>
+    <!-- The Selected Assemblies basket, the same as on Suggested Assemblies (Sabina, Dec 9) -->
+    <aside class="vc-side" id="vcSide">
+      <div class="sg-sel" aria-label="Selected Assemblies">
+        <h2 class="sg-sel-h">Selected Assemblies</h2>
+        <ul class="sg-sel-list" id="selList"></ul>
       </div>
-      <div class="b-axon" id="bAxon"></div>
-      <div class="b-layers" id="bLayers"></div>
-    </section>
-
-    <aside class="b-edit" aria-label="Customize layers">
-      <h2 class="m-col-head"><span class="num">02</span> Customize</h2>
-      <div id="slots"></div>
-      <div class="b-sum" id="bSum"></div>
-      <div class="b-save">
-        <label class="f-field">NAME
-          <input type="text" id="bTitle" autocomplete="off">
-        </label>
-        <div class="actions">
-          <button class="btn primary" id="btnSelect">Add to project selection</button>
-          <button class="btn muted" id="btnSave">Save to my assemblies</button>
-          <button class="btn muted" id="btnReset">Reset</button>
-        </div>
-        <p class="f-note" id="saveNote">Add to the project selection to use it on Apply &amp; results. Saved assemblies also stay under MY ASSEMBLIES.</p>
+      <div class="sg-sel-acts">
+        <button type="button" class="btn" id="customize" aria-pressed="false">Customize Assembly</button>
+        <a class="btn primary" id="continue" href="calculator.html">Build Skin →</a>
       </div>
     </aside>
   </main>
+
   <script type="module" src="js/build.js"></script>
 </body>
 </html>

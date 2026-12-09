@@ -190,10 +190,8 @@ function renderSelected() {
   $('selList').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     if (!customizing) return;
     const id = b.dataset.open;
-    // assemblies built in the builder reopen there; library assemblies open their detail page,
-    // where insulation and the finish can be customized
-    const url = id.startsWith('user-') ? `build.html?view=custom&u=${encodeURIComponent(id)}` : `assembly.html?id=${encodeURIComponent(id)}`;
-    openWindow(withM(url), id.startsWith('user-') ? 'buildskin-custom' : 'buildskin-detail');
+    // every assembly is customized on its detail page (Sabina, Dec 9: one customize page)
+    openWindow(withM(`assembly.html?id=${encodeURIComponent(id)}`), 'buildskin-detail');
     customizing = false;
     renderSelected();
   }));

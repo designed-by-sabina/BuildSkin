@@ -6,6 +6,8 @@ import { loadAssemblies, layerR } from './assemblies.js';
 import { assemblyAxon, layerKind } from './axon.js';
 import { SECTIONS, NO_DATA, summarize } from './metrics.js';
 import { tintCSS } from './palette.js';
+import { saveUserAssembly } from './catalog.js';
+import { addToSelection } from './selection.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -31,6 +33,7 @@ async function init() {
   $('aSub').textContent = [A.description, `${A.depth_in} in`, A.source?.tool].filter(Boolean).join(' · ');
   new ResizeObserver(() => layoutCallouts()).observe($('axon'));
   render();
+  if (params.get('saved')) $('saveNote').textContent = 'Saved as a new assembly and added to Selected Assemblies.';
 }
 
 function save() {
@@ -274,11 +277,36 @@ function renderCustom() {
     <div class="custom-foot">
       <span>${n ? `${n} change${n > 1 ? 's' : ''}` : 'As modeled'}</span>
       ${n ? '<button class="link" id="resetCustom">Reset</button>' : ''}
+    </div>
+    <!-- Save the edited assembly as a new one (Sabina, Dec 9) -->
+    <div class="save-new">
+      <label class="f-field">Name<input type="text" id="newName" value="${esc(A.name + (n ? ' (edited)' : ' (copy)'))}" autocomplete="off"></label>
+      <button type="button" class="btn primary" id="saveNew">Save as New Assembly</button>
+      <p class="muted-note" id="saveNote"></p>
     </div>`;
   $('resetCustom')?.addEventListener('click', () => {
     custom = { ins: 'none', insT: 2, insR: '', opacity: 1 };
     save();
   });
+  $('saveNew').addEventListener('click', saveAsNew);
+}
+
+// A new assembly in MY ASSEMBLIES with this page's edits built into its layers; it is added to
+// Selected Assemblies (next to the original) and opens here. The original stays as it was.
+function saveAsNew() {
+  const name = $('newName').value.trim() || A.name;
+  const id = 'user-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const layers = customLayers().map(({ custom: c, ...l }) => (c ? { ...l, r_custom: customR() } : l));
+  const a = {
+    ...A, id, name, category: 'custom', layers,
+    total_thickness_in: layers.reduce((s, l) => s + (l.thickness_in ?? 0), 0),
+    description: `Edited from ${A.name}`,
+    edited_from: A.id,
+  };
+  saveUserAssembly(a);
+  storageSet(customKey(id), { ins: 'none', insT: 2, insR: '', opacity: custom.opacity });
+  addToSelection(id);
+  location.href = `assembly.html?id=${encodeURIComponent(id)}${params.get('m') ? '&m=' + encodeURIComponent(params.get('m')) : ''}&saved=1`;
 }
 
 // ---------- Impact / cost / efficiency triad ----------

@@ -1,18 +1,28 @@
-// Suggests up to three assemblies for a site and a wall orientation, in two layers:
+// Suggested Assemblies (page 4). Rules from Sabina, Dec 9 2026:
 //
-// 1. Dataset score: Sabina's dataset (data/Dataset/recommend.mjs), ported as is.
-//    score = 100 − 30 × thermal penalty − 15 × solar penalty − 15 if moisture-sensitive in a humid
-//            or marine climate − 0.035 × GWP (kg CO2e/m²) − 0.12 × material $/SF − 0.12 × labor $/SF
-//    thermal penalty = max(0, U / climate target − 1), opaque or glazing target from climate_profiles
-//    solar penalty   = opaque: 0.6 × solar absorptance in zones 0–2, else 0;
-//                      glazing: |SHGC × screen multiplier − SHGC target| × 3, with the equator-facing
-//                      target for walls facing the equator, the pole-facing target otherwise
-//    existing-only (retrofit) and experimental assemblies are left out.
-//    Climate targets in the dataset are heuristic, not IECC or ASHRAE limits.
+// 1. Climate zone first: every suggestion has to work in the project's zone.
+//    "Works" = whole-system U at or below the dataset's schematic target for the zone (opaque or
+//    glazing target, climate_profiles.json), and no moisture-sensitive materials (earth, adobe,
+//    straw, hempcrete, mycelium) in a humid or marine zone (dataset rule, recommend.mjs).
+//    Existing-only (retrofit) and experimental assemblies are left out. Zone 8: no opaque wall in
+//    the dataset reaches its target, so the closest ones are used and the cards say so.
 //
-// 2. Orientation rules (Sabina, Dec 8 2026), added on top because the dataset ranks opaque walls
-//    the same on every side. Her rules, with the strategies of Ching, Building Construction
-//    Illustrated (BCI), pp. 1.14–1.19 (pages she shared), cited where used:
+// 2. Variety: one winner per criterion, then one card per distinct assembly (set cover). A card
+//    carries every tag it earns, so when one wall wins two criteria it shows once with two tags.
+//    A. Glazing: the best glazed assembly for the side where glazing belongs in this climate.
+//    B. Innovative: bio-based, reclaimed, earth or low-cement materials, or a shading screen
+//       (INNOVATIVE below; the dataset has no flag for this). Only added when no other card is one.
+//    C. North / South (and East / West only in hot climates, when the massing has east or west
+//       walls): orientation rules below, after Sabina (Dec 8) and Ching, Building Construction
+//       Illustrated (BCI) pp. 1.14–1.19. Tagged only where the climate has a guideline for that side.
+//    D. Lowest embodied carbon (A1–A3), E. Lowest U / highest R, F. Lowest material + labor cost,
+//    G. Best compromise: lowest average of U, embodied carbon and total cost, each scaled from
+//       0 (best) to 1 (worst) among the walls that work in the zone (equal weights).
+//    D–G compare opaque walls only (glazing is never the wall with the best U or the lowest carbon).
+//
+// Orientation layer (Sabina, Dec 8 2026), on top of the dataset score of recommend.mjs:
+//    The dataset ranks opaque walls the same on every side. Her rules, with the strategies of
+//    Ching, BCI pp. 1.14–1.19 (pages she shared), cited where used:
 //    - Cold (zones 5–8): glazing on the equator side for sun and heat (direct gain, BCI 1.16–1.17);
 //      the pole side extra thick and insulated, no glazing; thermal mass and darker finishes where
 //      the sun reaches it (BCI 1.16); east/west kept small (BCI 1.15).
@@ -23,16 +33,15 @@
 //      none east and west, screened if on the equator side (brise-soleil, BCI 1.18); light-colored
 //      finishes on sunny walls (reduce solar heat gain, BCI 1.15); thermal mass on sunny walls in dry
 //      climates (hot-arid: reduce conductive heat gain, BCI 1.15).
-//    The points are rules of thumb that shift the ranking; each card says what moved it.
+//    The points are rules of thumb that shift the ranking for that side.
 //    Northern hemisphere as written; south of the equator north and south swap.
-//    "Whole building" uses the dataset rule only (dataset default orientation: south).
 import { DS } from './dataset.js';
 
 export const FACING_NAME = { N: 'north', NE: 'northeast', E: 'east', SE: 'southeast', S: 'south', SW: 'southwest', W: 'west', NW: 'northwest' };
 const MOISTURE_SENSITIVE = ['earth', 'adobe', 'straw', 'hempcrete', 'mycelium'];
 const TIMBER_FRAME = ['stud', 'clt'];
-const MAX = 3;
-const BCI = 'Ching, Building Construction Illustrated';
+const BCI = 'Ching, BCI';
+const IECC_NOTE = 'not verified against the code';
 
 // Climate profile for a site: exact label (4A, 7), else the same thermal zone, else the nearest
 export function profileFor(site) {
@@ -181,61 +190,182 @@ export function rank(site, { facing = null, includeGlazed = false, retrofit = fa
   return { profile: p, ranked, equator, target, side, cls };
 }
 
-// Up to three picks, each with plain-language reasons. Dataset selection rule (best opaque, best clear,
-// best filtered/translucent, then other finishes), with the glazing places set by the orientation
-// rules on a wall tab: prefer = clear glass gets a place, shaded = only screened/filtered glass,
-// avoid = none, neutral = glass competes like anything else.
-export function suggest(site, opts = {}) {
-  const { profile, ranked, equator, side, cls } = rank(site, opts);
-  if (!profile) return [];
-  const role = side ? glazingRole(cls, side) : 'prefer'; // whole building: dataset rule
-  const chosen = [];
-  const add = r => { if (r && !chosen.includes(r)) chosen.push(r); };
-  if (opts.includeGlazed) {
-    add(ranked.find(r => r.a.visibility === 'opaque'));
-    if (role === 'prefer') add(ranked.find(r => r.a.visibility === 'clear'));
-    // filtered/translucent glass gets its own place where glass should be shaded, and with the dataset
-    // rule (whole building); where glass should let the sun or the north light in, it competes
-    if (role === 'shaded' || !side) add(ranked.find(r => r.a.visibility === 'filtered' || r.a.visibility === 'translucent'));
-  }
-  // hot climates: avoid excessive glazing, at most one glazed suggestion per wall side
-  const oneGlass = side && cls.startsWith('hot');
-  const allowed = r => r.a.visibility === 'opaque' || !opts.includeGlazed || (
-    (role === 'prefer' || role === 'neutral' || (role === 'shaded' && r.a.visibility !== 'clear')) &&
-    !(oneGlass && chosen.some(x => x.a.visibility !== 'opaque')));
-  for (const r of ranked) { if (chosen.length >= MAX) break; if (allowed(r) && !chosen.some(x => x.a.finish_id === r.a.finish_id && x.a.visibility === r.a.visibility)) add(r); }
-  for (const r of ranked) { if (chosen.length >= MAX) break; if (allowed(r)) add(r); }
-  const picks = chosen.slice(0, MAX).sort((x, y) => y.total - x.total);
-  return picks.map(r => ({ ...r, id: r.a.id, reasons: reasons(r, profile, site, opts, equator, side) }));
-}
-
 const SI_TO_IP_U = 1 / 5.678;
 const fmtU = u => `U-${(u * SI_TO_IP_U).toFixed(3)} (${u} W/m²K)`;
 
-function reasons(r, p, site, opts, equator, side) {
-  const { a, parts } = r;
-  const why = [];
-  const caution = [];
-  if (parts.thermalPenalty > 0) caution.push(`Above the dataset's schematic U target for zone ${p.id}: ${fmtU(a.whole_system_U_W_m2K)} vs ${parts.limit} W/m²K.`);
-  else why.push(`Meets the dataset's schematic thermal target for zone ${p.id}: ${fmtU(a.whole_system_U_W_m2K)}, target ${parts.limit} W/m²K.`);
-  // the card's orientation line: what the orientation rules did for this one
-  let facing = null;
-  if (side && r.orientWhy.length) facing = r.orientWhy.join(' ');
-  if (!parts.opaque) {
-    const where = opts.facing ? `${FACING_NAME[opts.facing]} walls` : 'the whole building (dataset default: south)';
-    why.push(`For ${where} the dataset aims at SHGC ${parts.target}; this one gives ${parts.solar.toFixed(2)}${a.screen_solar_multiplier !== 1 ? ' with its screen' : ''}.`);
-  } else if (p.thermal_zone < 3) {
-    why.push(`Hot climate: the dataset ranks down sun-absorbing finishes; this finish absorbs ${Math.round(a.solar_absorptance * 100)}% of sunlight.`);
+
+// ---------- Suggested Assemblies ----------
+
+// Criteria in Sabina's order (A–G); cards are listed in this order, by their first tag
+export const TAGS = [
+  { id: 'glazing', label: 'Glazing' },
+  { id: 'innovative', label: 'Innovative' },
+  { id: 'north', label: 'Preferred for North-Facing Walls' },
+  { id: 'south', label: 'Preferred for South-Facing Walls' },
+  { id: 'eastwest', label: 'Preferred for East/West-Facing Walls' },
+  { id: 'carbon', label: 'Lowest Embodied Carbon' },
+  { id: 'thermal', label: 'Best U / R values' },
+  { id: 'cost', label: 'Lowest Cost' },
+  { id: 'balance', label: 'Well-Balanced Assembly' },
+];
+const TAG_ORDER = TAGS.map(t => t.id);
+
+// "Innovative" (Sabina's examples: straw, hemp, bamboo, an innovative material or a shading strategy).
+// The dataset has no innovative or bio-based flag, so this list is ours: dataset material ids
+// (materials.json) and the glazing assemblies that are a shading strategy or generate power.
+const INNOVATIVE = {
+  straw: 'straw bale (bio-based)', hemp: 'hemp fiber insulation (bio-based)', hempcrete: 'hempcrete (bio-based)',
+  bamboo: 'engineered bamboo (bio-based)', cork: 'expanded cork (bio-based)', mycelium: 'mycelium (bio-based)',
+  wool: 'sheep wool insulation (bio-based)', flax: 'flax fiber insulation (bio-based)', grass: 'grass fiber insulation (bio-based)',
+  coir: 'coconut fiber insulation (bio-based)', denim: 'recycled denim insulation', textile: 'recycled textile insulation',
+  pet: 'recycled PET insulation', rebrick: 'reclaimed brick', earth: 'rammed earth', adobe: 'adobe',
+  lowconcrete: 'reduced-cement concrete', clt: 'cross-laminated timber (mass timber)', aerogel: 'aerogel insulation',
+};
+const INNOVATIVE_SCREEN = 'shading screen over the glazing'; // assemblies with screen_solar_multiplier < 1
+const materialsOf = a => a.layers.flatMap(l => [l.material_id, ...(l.parallel ?? []).map(q => q.material_id)]).filter(Boolean);
+export function innovationOf(a) {
+  if (a.screen_solar_multiplier < 1) return INNOVATIVE_SCREEN;
+  if (a.id === 'A109') return 'semi-transparent PV glass (generates power)';
+  const m = materialsOf(a).find(id => INNOVATIVE[id]);
+  return m ? INNOVATIVE[m] : null;
+}
+
+const totalCost = a => a.material_cost_USD_sf + a.labor_cost_USD_sf;
+const usd = v => `$${v.toFixed(2)}`;
+
+// Which compass letter is the pole / equator side at this site
+const poleLetter = site => (site?.lat != null && site.lat < 0 ? 'S' : 'N');
+const equatorLetter = site => (poleLetter(site) === 'N' ? 'S' : 'N');
+const letterTag = { N: 'north', S: 'south' };
+
+// Walls that work in the zone: { opaque: [...], glazed: [...], nearest: bool }
+export function workingSet(site) {
+  const p = profileFor(site);
+  if (!p) return null;
+  const humid = p.moisture === 'A' || p.moisture === 'C';
+  const pool = DS.assemblies
+    .filter(a => !a.existing_only && a.availability !== 'experimental')
+    .filter(a => !(humid && materialsOf(a).some(id => MOISTURE_SENSITIVE.includes(id))));
+  const meets = a => a.whole_system_U_W_m2K <= (a.visibility === 'opaque' ? p.opaque_U_target : p.glazing_U_target) + 1e-9;
+  const nearestOf = list => {
+    // nothing meets the target (zone 8): the walls within 15% of the best U the dataset has
+    const best = Math.min(...list.map(a => a.whole_system_U_W_m2K));
+    return list.filter(a => a.whole_system_U_W_m2K <= best * 1.15 + 1e-9);
+  };
+  const allOpaque = pool.filter(a => a.visibility === 'opaque');
+  const allGlazed = pool.filter(a => a.visibility !== 'opaque');
+  let opaque = allOpaque.filter(meets);
+  let glazed = allGlazed.filter(meets);
+  const nearest = { opaque: opaque.length < 3, glazed: !glazed.length };
+  if (nearest.opaque) opaque = nearestOf(allOpaque);
+  if (nearest.glazed && allGlazed.length) glazed = nearestOf(allGlazed);
+  return { profile: p, opaque, glazed, nearest };
+}
+
+// The suggestion set. opts.facings: compass letters of the massing's walls (for the east/west rule).
+// Returns { profile, cls, cards: [{ id, a, tags: [tagId], why: { tagId: text }, nearest }], count: { opaque, glazed } }
+export function suggestSet(site, { facings = [] } = {}) {
+  const ws = workingSet(site);
+  if (!ws || !ws.opaque.length) return { profile: ws?.profile ?? null, cards: [] };
+  const { profile: p, opaque, glazed, nearest } = ws;
+  const cls = climateClass(p);
+  const hot = cls.startsWith('hot');
+  const zone = p.id;
+  const ok = new Set([...opaque, ...glazed].map(a => a.id));
+  const nOpaque = opaque.length;
+  const among = `the ${nOpaque} walls that work in zone ${zone}`;
+
+  // ranking for one side: dataset score + orientation points (rank above), working walls only
+  const bestFor = (letter, kind) => rank(site, { facing: letter, includeGlazed: true }).ranked
+    .find(r => ok.has(r.a.id) && (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'));
+
+  const cards = new Map();
+  const give = (a, tag, why) => {
+    if (!a) return;
+    let c = cards.get(a.id);
+    if (!c) cards.set(a.id, (c = { id: a.id, a, tags: [], why: {} }));
+    if (!c.tags.includes(tag)) c.tags.push(tag);
+    if (why) c.why[tag] = why;
+  };
+
+  // A. Glazing, and C. the side it belongs on: equator side (cold, temperate), pole side (hot)
+  const pole = poleLetter(site), eq = equatorLetter(site);
+  const glassSide = hot ? pole : eq;
+  const g = glazed.length ? bestFor(glassSide, 'glazed') : null;
+  if (g) {
+    const a = g.a;
+    const target = hot ? p.pole_SHGC_target : p.equator_SHGC_target;
+    const shgc = a.SHGC * a.screen_solar_multiplier;
+    give(a, 'glazing', `Best glazing for the ${FACING_NAME[glassSide]} side in zone ${zone}: ${fmtU(a.whole_system_U_W_m2K)} vs target ${p.glazing_U_target} W/m²K; solar heat gain ${shgc.toFixed(2)}${a.screen_solar_multiplier < 1 ? ' with its screen' : ''} vs target ${target}. Targets: dataset schematic values modeled on IECC 2024 (${IECC_NOTE}), ASHRAE 169 climate zone ${zone}.`);
+    give(a, letterTag[glassSide], hot
+      ? `Hot climate: glazing goes on the ${FACING_NAME[glassSide]} side for indirect light without direct sun (${BCI}, p. 1.19).`
+      : cls === 'cold'
+        ? `Cold climate: glazing goes on the ${FACING_NAME[glassSide]} side to collect sun and heat (direct gain, ${BCI}, pp. 1.16–1.17).`
+        : `Temperate climate: the main windows go on the ${FACING_NAME[glassSide]} side, with overhangs against summer sun (${BCI}, pp. 1.18–1.19).`);
+    // where glazing does harm in this climate (Sabina's rules, Dec 8)
+    const avoid = hot
+      ? `Only on the ${FACING_NAME[pole]} side and kept limited: on the ${FACING_NAME[eq]}, east and west sides glazing brings solar heat gain; if any there, behind screens.`
+      : cls === 'cold'
+        ? `Not for the ${FACING_NAME[pole]} side, where glazing loses heat with no sun to gain; keep east and west glazing small.`
+        : `Use less glazing on east and west walls, where the low sun is sharp, and shade it with vertical fins or screens.`;
+    cards.get(a.id).caution = avoid;
   }
-  if (a.advantages) why.push(a.advantages);
-  if (parts.moisture) caution.push('Moisture-sensitive materials in a humid or marine climate: needs a detailed moisture review (dataset rule).');
-  if (opts.stories > 4 && a.layers.some(l => TIMBER_FRAME.includes(l.material_id) || l.parallel?.some(q => TIMBER_FRAME.includes(q.material_id)))) {
-    caution.push(`Timber structure at ${opts.stories} stories: check allowable stories for the construction type (IBC Ch. 5).`);
+  // C. The other side, where the climate has a guideline for it: cold = pole side extra insulated;
+  //    hot = equator side opaque, light-colored. Temperate has no rule for the pole side.
+  if (cls === 'cold') {
+    const r = bestFor(pole, 'opaque');
+    give(r?.a, letterTag[pole], `Cold climate: keep the ${FACING_NAME[pole]} side opaque, extra thick and insulated, no glazing (${BCI}, p. 1.15). ${fmtU(r?.a.whole_system_U_W_m2K)}, R-${r?.a.R_US}.`);
   }
-  caution.push(`Fire rating: ${a.fire_rating}.`);
-  caution.push('Verify rain, condensation, fire and local code. Climate targets are heuristic, not IECC or ASHRAE limits.');
-  const ref = side
-    ? `Dataset score ${r.score}${r.adj ? ` ${r.adj > 0 ? '+' : '−'} ${Math.abs(r.adj)} for orientation` : ''} (BuildSkin dataset; orientation rules after ${BCI}, pp. 1.14–1.19)`
-    : `Dataset score ${r.score} (BuildSkin synthetic dataset, data/Dataset)`;
-  return { why, caution, facing, fit: r.climate_fit, ref };
+  if (hot) {
+    const r = bestFor(eq, 'opaque');
+    give(r?.a, letterTag[eq], `Hot climate: avoid glazing on the ${FACING_NAME[eq]} side; a light-colored opaque wall reflects the sun (${BCI}, pp. 1.15, 1.18). This finish absorbs ${Math.round(r?.a.solar_absorptance * 100)}% of sunlight.`);
+    // East / West only in hot climates, and only if the massing has east or west walls
+    if (facings.some(f => f === 'E' || f === 'W')) {
+      const w = bestFor('W', 'opaque');
+      give(w?.a, 'eastwest', `Hot climate with east or west walls: low morning and afternoon sun is hard to shade, so no glazing there and a light-colored wall (${BCI}, pp. 1.15, 1.19). Absorbs ${Math.round(w?.a.solar_absorptance * 100)}% of sunlight.`);
+    }
+  }
+
+  // D, E, F: single-criterion winners among the opaque walls that work (ties: the cheaper one)
+  const minBy = f => [...opaque].sort((x, y) => f(x) - f(y) || totalCost(x) - totalCost(y))[0];
+  const dC = minBy(a => a.gwp_A1_A3_kgCO2e_m2);
+  give(dC, 'carbon', `Lowest embodied carbon (A1–A3) of ${among}: ${dC.gwp_A1_A3_kgCO2e_m2} kg CO₂e/m².`);
+  const dU = minBy(a => a.whole_system_U_W_m2K);
+  give(dU, 'thermal', `Lowest U (highest R) of ${among}: ${fmtU(dU.whole_system_U_W_m2K)}, R-${dU.R_US}. Zone target U ${p.opaque_U_target} W/m²K: dataset schematic value modeled on IECC 2024 (${IECC_NOTE}).`);
+  const dF = minBy(totalCost);
+  give(dF, 'cost', `Lowest material + labor cost of ${among}: ${usd(dF.material_cost_USD_sf)} + ${usd(dF.labor_cost_USD_sf)} = ${usd(totalCost(dF))}/SF.`);
+
+  // G. Best compromise: equal-weight average of U, carbon and total cost, each scaled 0 (best) – 1 (worst)
+  const scale = f => {
+    const v = opaque.map(f), lo = Math.min(...v), hi = Math.max(...v);
+    return a => (hi - lo > 1e-9 ? (f(a) - lo) / (hi - lo) : 0);
+  };
+  const sU = scale(a => a.whole_system_U_W_m2K), sC = scale(a => a.gwp_A1_A3_kgCO2e_m2), sF = scale(totalCost);
+  const balance = a => (sU(a) + sC(a) + sF(a)) / 3;
+  const dG = minBy(balance);
+  give(dG, 'balance', `Best balance of U, embodied carbon and total cost among ${among}: each scaled from 0 (best) to 1 (worst), equal weights; this one averages ${balance(dG).toFixed(2)}.`);
+
+  // B. Innovative: only if no card is one yet. Best-balanced innovative wall that works; in hot
+  //    climates a shading screen may compete too (glazing behind a screen, BCI 1.18).
+  const tagInnovative = c => give(c.a, 'innovative', `Innovative: ${innovationOf(c.a)}.`);
+  for (const c of cards.values()) if (innovationOf(c.a)) tagInnovative(c);
+  if (![...cards.values()].some(c => c.tags.includes('innovative'))) {
+    const inn = opaque.filter(innovationOf).sort((x, y) => balance(x) - balance(y))[0]
+      ?? glazed.filter(innovationOf)[0];
+    if (inn) give(inn, 'innovative', `Innovative: ${innovationOf(inn)}.`);
+  }
+  // any glazed card is a glazing option
+  for (const c of cards.values()) if (c.a.visibility !== 'opaque' && !c.tags.includes('glazing')) give(c.a, 'glazing', null);
+
+  // Card order (Sabina, Dec 9): walls first, led by the well-balanced one; glazing never first, since
+  // it helps on one side and harms on others: it goes last.
+  const CARD_ORDER = ['balance', 'north', 'south', 'eastwest', 'thermal', 'carbon', 'cost', 'innovative', 'glazing'];
+  const first = c => (c.a.visibility !== 'opaque' ? 100 : 0) + Math.min(...c.tags.map(t => CARD_ORDER.indexOf(t)));
+  const list = [...cards.values()].map(c => ({
+    ...c,
+    tags: c.tags.sort((x, y) => TAG_ORDER.indexOf(x) - TAG_ORDER.indexOf(y)),
+    nearest: c.a.visibility === 'opaque' ? nearest.opaque : nearest.glazed,
+    moistureNote: null,
+  })).sort((x, y) => first(x) - first(y));
+  return { profile: p, cls, cards: list, count: { opaque: opaque.length, glazed: glazed.length }, nearest };
 }

@@ -18,28 +18,28 @@
     }
   </script>
 </head>
-<body class="page-suggest">
+<body class="sh-page page-suggest">
   <header class="sh-head" id="head"></header>
 
-  <main class="ax">
-    <div class="ax-bar">
-      <h1 class="ax-title">Suggested for this building</h1>
-      <div class="ax-links">
-        <button type="button" class="ax-link" id="openVocab">Explore wall assembly vocabulary ↗</button>
-        <button type="button" class="ax-link" id="openBuilder">Customize an assembly ↗</button>
+  <main class="sg">
+    <section class="sg-main">
+      <h1 class="sh-h">Suggested Assemblies</h1>
+      <div id="cards" class="sg-cards"><p class="s-empty">Set the project location on the Climate Zone page to see suggestions.</p></div>
+      <p class="sg-fine">BuildSkin runs on a synthetic dataset.<br>Green: best 25%, orange: middle 50%, red: worst 25% of the assemblies that work in this climate zone.</p>
+    </section>
+
+    <aside class="sg-side">
+      <div class="sg-sel" aria-label="Selected Assemblies">
+        <h2 class="sg-sel-h">Selected Assemblies</h2>
+        <ul class="sg-sel-list" id="selList"></ul>
       </div>
-    </div>
-
-    <div class="ax-facings" id="facings" role="tablist" aria-label="Wall orientation" hidden></div>
-    <p class="ax-strategy" id="strategy" hidden></p>
-    <div id="cards" class="ax-cards"><p class="s-empty">Set the project location on the Climate Zone page to see up to three suggestions.</p></div>
-    <p class="ax-fine">Suggestions, ranking and numbers come from the BuildSkin synthetic dataset (data/Dataset): synthetic values and heuristic climate targets, not product data or code limits. Wall tabs add orientation rules of thumb after Ching, Building Construction Illustrated, pp. 1.14–1.19. Comparisons are between the suggestions shown. A starting point, not a compliance check.</p>
+      <div class="sg-sel-acts" id="selActs">
+        <button type="button" class="btn" id="customize" aria-pressed="false">Customize Assembly</button>
+        <button type="button" class="btn" id="browse">Browse Vocabulary</button>
+        <a class="btn primary" id="continue" href="calculator.html">Build Skin →</a>
+      </div>
+    </aside>
   </main>
-
-  <footer class="m-foot ax-foot">
-    <div class="ax-tray"><span class="ax-k" id="summary">NOTHING SELECTED YET</span><div class="ax-chips" id="tray"></div></div>
-    <a class="btn primary" id="continue" href="calculator.html">Apply to the skin →</a>
-  </footer>
   <script type="module" src="js/suggest.js"></script>
 </body>
 </html>

@@ -899,13 +899,18 @@ input::placeholder { color: var(--dim); }
 .page-massing .sh-split { grid-template-columns: minmax(200px, 300px) auto; justify-content: center; width: 100%; }
 .page-massing .sh-tiles { grid-template-columns: repeat(4, var(--tile)); }
 .page-massing .sh-drop { height: var(--tile); }
+/* "Massing" heading nudged up; shifted visually only so the two columns' subheadings stay level */
+.page-massing .sh-col:first-child .sh-h { position: relative; top: -12px; }
 /* Dividing line only as tall as the library squares: drawn from the tile grid, in the column border's place */
 .page-massing { --col-gap: clamp(24px, 4vw, 64px); }
 .page-massing .sh-col:first-child { border-right: 0; }
 .page-massing .sh-tiles { position: relative; }
-.page-massing .sh-tiles::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(-1.5px - var(--col-gap)); border-left: 1.5px solid var(--white); pointer-events: none; }
-/* Drop box: 50% white, dashed, download symbol + "Choose a file or drag it here." (Sabina's reference) */
-.sh-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(255, 255, 255, .5); border: 0; outline: 1.5px dashed rgba(4, 58, 122, .55); outline-offset: -9px; color: var(--blue); font-size: 15px; }
+.page-massing .sh-tiles::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(-1.5px - var(--col-gap)); width: 1.5px; pointer-events: none;
+  /* gap in the middle for the "OR" below */
+  background: linear-gradient(var(--white) calc(50% - 16px), transparent 0 calc(50% + 16px), var(--white) 0); }
+.page-massing .sh-tiles::after { content: 'OR'; position: absolute; top: 50%; left: calc(-0.75px - var(--col-gap)); transform: translate(-50%, -50%); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: .04em; pointer-events: none; }
+/* Drop box: 50% white, download symbol + "Choose a file or drag it here." (Sabina's reference) */
+.sh-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(255, 255, 255, .5); border: 0; color: var(--blue); font-size: 15px; }
 .sh-drop b { font-weight: 600; }
 .sh-drop:hover, .sh-drop.over { background: rgba(255, 255, 255, .62); }
 .sh-drop-ico { width: 54px; height: 45px; fill: none; stroke: currentColor; stroke-width: 3; opacity: .6; }

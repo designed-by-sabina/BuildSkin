@@ -1,17 +1,15 @@
 // Climate Zone page (after the cover): type the project location; the climate zone appears on the
 // right once it is found. Clicking the zone goes on to the Massing page.
-import { findPlaces, zoneFor, zoneName, zoneSource, loadSite, saveSite } from './site.js';
+import { findPlaces, zoneFor, zoneName, zoneSource, saveSite } from './site.js';
 import { mountHead } from './sketch-head.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 mountHead($('head'));
-let site = loadSite();
-if (site) {
-  $('locInput').value = site.name ?? '';
-  show();
-}
+// The page always starts blank; the zone side appears once a location is typed and found.
+// (A location found earlier stays saved for the later pages until a new one is found.)
+let site = null;
 
 $('locForm').addEventListener('submit', async e => {
   e.preventDefault();

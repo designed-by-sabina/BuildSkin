@@ -13,10 +13,12 @@ async function libraryItems() {
   try {
     const res = await fetch(encodeURI(LIBRARY_DIR + 'manifest.json'));
     if (!res.ok) return [];
-    const overrides = storageGet(SETTINGS_KEY, {});
+    // Units and up-axis come from the manifest only. Older versions let the user override them per
+    // model (saved under SETTINGS_KEY); the Massing page no longer has those options, so a stale
+    // override (e.g. up = Z) would turn a library model on its side with no way to undo it.
     return (await res.json()).map(m => {
       const id = 'lib:' + m.file;
-      return { id, name: m.name ?? m.file, file: m.file, units: m.units ?? 'ft', up: m.up ?? 'y', source: 'library', ...overrides[id] };
+      return { id, name: m.name ?? m.file, file: m.file, units: m.units ?? 'ft', up: m.up ?? 'y', source: 'library' };
     });
   } catch {
     return [];

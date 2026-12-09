@@ -1,4 +1,4 @@
-// Header of the step pages (Climate Zone, Massing, Facade Subdivision, Suggest, Apply), after Sabina's sketches:
+// Header of the step pages (Climate Zone, Massing, Facade Subdivision, Suggest, Build Skin, Export & Save), after Sabina's sketches:
 // links back to the earlier steps on the left ("Climate Zone", "Massing"), and the
 // "Build Skin" wordmark with a basic assembly icon on the right, which returns to the cover.
 
@@ -42,12 +42,13 @@ function layers() {
 const ICON = `<svg class="sh-icon" viewBox="-0.5 -0.5 36 39.5" aria-hidden="true">${layers()}</svg>`;
 
 // The context labels are only links back to those pages; they don't repeat the values
-// surfaces / selected: true, or the link to use (e.g. with ?m=<massing>)
-export function mountHead(el, { zone = false, massing = false, surfaces = false, selected = false } = {}) {
+// surfaces / selected / build: true, or the link to use (e.g. with ?m=<massing>)
+export function mountHead(el, { zone = false, massing = false, surfaces = false, selected = false, build = false } = {}) {
   const parts = [];
   if (zone) parts.push('<a href="climate.html">Climate Zone</a>');
   if (massing) parts.push('<a href="massing.html">Massing</a>');
   if (surfaces) parts.push(`<a href="${surfaces === true ? 'skin.html' : surfaces}">Facade Subdivision</a>`);
   if (selected) parts.push(`<a href="${selected === true ? 'suggest.html' : selected}">Selected Assemblies</a>`);
+  if (build) parts.push(`<a href="${build === true ? 'calculator.html' : build}">Build Skin</a>`);
   el.innerHTML = `<div class="sh-ctx">${parts.join('')}</div><a class="sh-brand" href="index.html" title="Cover"><span>Build<br>Skin</span>${ICON}</a>`;
 }

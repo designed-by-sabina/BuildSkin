@@ -5,6 +5,7 @@ export const PAGES = [
   { href: 'skin.html', label: 'Facade Subdivision' },
   { href: 'suggest.html', label: 'Assemblies' },
   { href: 'calculator.html', label: 'Apply & results' },
+  { href: 'export.html', label: 'Export & Save' },
 ];
 
 // Assignment value for walls marked "existing facade to remain" (not an assembly)

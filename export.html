@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Export &amp; Save</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="sh-page page-export">
+  <header class="sh-head" id="head"></header>
+  <!-- Two rows so the second headings line up: Project Summary | Save, then Facade Assembly Summary | Export -->
+  <main class="sh-split xp-grid">
+    <section class="xp-l xp-top">
+      <h1 class="sh-h">Project Summary</h1>
+      <p class="xp-msg" id="msg">Loading the project…</p>
+      <div class="xp-pairs" id="facts"></div>
+    </section>
+    <section class="xp-r xp-top">
+      <h1 class="sh-h">Save</h1>
+      <button type="button" class="xp-dl" id="saveProject" disabled>Save project <small>.json · the whole project, to pick up later or share</small></button>
+      <button type="button" class="xp-dl" id="openProject">Open project <small>a saved .json project file</small></button>
+      <input type="file" id="openFile" accept=".json,application/json" hidden>
+      <p class="xp-note" id="note">Work is also kept in this browser as you go, so you can move between pages and come back.</p>
+    </section>
+    <section class="xp-l">
+      <h2 class="sh-h" id="assemblyHead" hidden>Facade Assembly Summary</h2>
+      <div id="assemblyFacts"></div>
+    </section>
+    <section class="xp-r">
+      <h2 class="sh-h">Export</h2>
+      <button type="button" class="xp-dl" id="dlSummary" disabled>Project &amp; Facade Assembly Summary <small>CSV · the summaries on this page, with the assembly table</small></button>
+      <button type="button" class="xp-dl" id="dlAssemblies" disabled>Assembly schedule <small>CSV · each assembly used: performance, carbon, cost, area, layers</small></button>
+      <button type="button" class="xp-dl" id="dlSurfaces" disabled>Building Skin schedule <small>CSV · every wall panel by floor, with its assembly and results</small></button>
+      <button type="button" class="xp-dl" id="dlDiagram" disabled>BuildSkin diagram <small>4 PNG · axon views of the building with its assemblies, from the NE, SE, SW and NW corners</small></button>
+    </section>
+  </main>
+  <script type="module" src="js/export.js"></script>
+</body>
+</html>

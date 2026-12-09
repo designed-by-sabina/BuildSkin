@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mountHead } from './sketch-head.js';
-import { storageGet, storageSet, download, fmtInt, EXISTING } from './common.js';
+import { storageGet, storageSet, fmtInt, EXISTING } from './common.js';
 import { buildMassing } from './massing-core.js';
 import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './viewer.js';
 import { loadFloorSet, floorStacks, floorLineGroups } from './floors-data.js';
@@ -8,15 +8,12 @@ import { patternCanvas, drawSwatch } from './patterns.js';
 import { finishSwatch, lookFor, repeatFt } from './finish.js';
 import { loadTile, variantsFor, setVariant, chosenVariants, baseFinishFor, defaultLookFor } from './dataset.js';
 import { assemblySVG } from './axon.js';
-import { SECTIONS, ALL_ROWS, NO_DATA, summarize } from './metrics.js';
+import { SECTIONS, NO_DATA, summarize } from './metrics.js';
 import { loadAssemblies } from './assemblies.js';
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
-import { loadGlazing, saveGlazing, glazingKey, windowLayout, createWindows } from './skin-data.js';
+import { loadGlazing, saveGlazing, windowLayout, createWindows } from './skin-data.js';
 import { PAPER_HEX, INK_HEX } from './palette.js';
 import { getSelection, onSelectionChange } from './selection.js';
-import { loadSite, saveSite } from './site.js';
-import { floorsKey } from './floors-data.js';
-import { listUserAssemblies, saveUserAssembly } from './catalog.js';
 import { buildPanels, createPanelGroup, expandWallKeys, mountPickModes, getPickMode, pickSet, describeSet, setOverlay } from './panels.js';
 
 // Apply & results: the massing again, now with assemblies. The selected assemblies (Assemblies
@@ -324,6 +321,7 @@ async function loadCurrentMassing() {
   const mq = '?m=' + encodeURIComponent(info.id);
   $('floorEdit').href = 'skin.html' + mq;
   mountStepHead(mq);
+  $('toExport').href = 'export.html' + mq;
   $('addMore').href = 'suggest.html' + mq;
   glazing = loadGlazing(info.id);
   state.panels = buildPanels(state.massing, floorSet);
@@ -626,41 +624,6 @@ function projectData() {
   };
 }
 
-// Whole project for the file: site, floors, glazing, selection and the assemblies it uses
-function projectFile() {
-  const used = new Set([...getSelection(), ...state.assignments.values()]);
-  return {
-    ...projectData(),
-    site: loadSite(),
-    floors: storageGet(floorsKey(state.massingInfo.id)),
-    glazing: storageGet(glazingKey(state.massingInfo.id)),
-    selection: getSelection(),
-    finishVariants: chosenVariants(),
-    userAssemblies: listUserAssemblies().filter(a => used.has(a.id)),
-  };
-}
-
-async function openProject(file) {
-  let data;
-  try {
-    data = JSON.parse(await file.text());
-  } catch {
-    return ($('saveNote').textContent = 'That file is not a BuildSkin project.');
-  }
-  if (data?.app !== 'buildskin' || !data.massing?.id) return ($('saveNote').textContent = 'That file is not a BuildSkin project.');
-  const info = await getMassing(data.massing.id);
-  if (!info) return ($('saveNote').textContent = `This project uses the massing “${data.massing.name}”, which is not in this browser. Drop its .obj or .3dm on the Massing page first, then open the file again.`);
-  const id = info.id;
-  (data.userAssemblies ?? []).forEach(saveUserAssembly);
-  if (data.site) saveSite(data.site);
-  if (data.floors) storageSet(floorsKey(id), data.floors);
-  if (data.glazing) saveGlazing(id, data.glazing);
-  if (data.selection) storageSet('buildskin:selection', data.selection);
-  if (data.finishVariants) storageSet('buildskin:finishVariants', data.finishVariants);
-  storageSet('facade:project:' + id, { ...data, massing: { ...data.massing, id } });
-  location.href = 'calculator.html?m=' + encodeURIComponent(id);
-}
-
 function slug() {
   return (state.massingInfo?.name ?? 'project').replace(/[^\w-]+/g, '-').toLowerCase();
 }
@@ -671,23 +634,6 @@ function wireActions() {
     calculate();
     refresh();
   };
-  $('btnSave').onclick = () => {
-    if (!state.massing) return;
-    if (state.stale) calculate();
-    const data = projectFile();
-    storageSet(projectKey(), projectData());
-    download(`${slug()}-buildskin.json`, JSON.stringify(data, null, 2), 'application/json');
-    $('saveNote').textContent = `Saved ${slug()}-buildskin.json. Open it here later to pick up where you left off.`;
-    refresh();
-  };
-  $('btnExport').onclick = () => {
-    if (!state.massing) return;
-    if (state.stale) calculate();
-    download(`${slug()}-buildskin-schedule.csv`, scheduleCsv(), 'text/csv');
-    refresh();
-  };
-  $('btnOpen').onclick = () => $('openFile').click();
-  $('openFile').onchange = e => e.target.files[0] && openProject(e.target.files[0]);
   $('btnImage').onclick = () => {
     if (!state.massing) return;
     mainView.render();
@@ -720,20 +666,4 @@ function wireActions() {
     renderLibrary();
     refresh();
   });
-}
-
-function scheduleCsv() {
-  const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v);
-  const rows = [['Wall', 'Floor', 'Orientation', 'Area (SF)', 'Assembly ID', 'Assembly', 'Cladding', 'Structure', 'Depth (in)', 'U-factor (BTU/h·SF·°F)', 'U verified', 'UA (BTU/h·°F)', 'R-value', 'Heat capacity (BTU/SF·°F)', 'SHGC', 'VT', 'WWR', 'Double skin']];
-  for (const s of state.panels) {
-    const id = state.assignments.get(s.key);
-    const a = state.byId.get(id);
-    if (id === EXISTING) {
-      rows.push([s.wall.index, s.floor, s.orientation, s.area.toFixed(1), '', 'EXISTING TO REMAIN']);
-      continue;
-    }
-    rows.push([s.wall.index, s.floor, s.orientation, s.area.toFixed(1), ...(a ? [a.id, a.name, a.cladding, a.structure, a.depth_in, a.u_factor?.toFixed(4) ?? '', a.u_verified ? 'yes' : 'NO', a.u_factor != null ? (a.u_factor * s.area).toFixed(1) : '', a.r_label, a.heat_capacity ?? '', a.shgc ?? '', a.vt ?? '', a.wwr, a.double_skin ? 'yes' : 'no'] : ['', 'UNASSIGNED'])]);
-  }
-  rows.push([], ['TOTAL', '', 'Category', 'Value', 'Unit / target'], ...ALL_ROWS.map(r => [r.label, '', r.cat, state.totals[r.key] ?? '', r.unit]));
-  return rows.map(r => r.map(q).join(',')).join('\n');
 }

@@ -1,4 +1,5 @@
 // Floors for a massing. One config: { count, typical, first, second, custom: { [floorNo]: heightFt } }.
+// A new config starts unset: 0 floors, 0 ft typical, first/second blank (null = same as typical).
 // Stored per massing as a set: { perVolume, all: config, volumes: { [volumeIndex]: config } }
 // - perVolume off: `all` runs from the ground to the top of the massing.
 // - perVolume on: each volume gets its own config, from its base to its top.
@@ -25,7 +26,7 @@ export function floorStacks(set, massing) {
   return stacks.map(st => {
     let cfg = st.key === 'all' ? set.all : set.volumes[st.id];
     if (!cfg) {
-      cfg = defaultFloors(st.height);
+      cfg = defaultFloors();
       if (st.key === 'all') set.all = cfg;
       else set.volumes[st.id] = cfg;
     }
@@ -43,37 +44,38 @@ export function floorLineGroups(set, massing) {
   }));
 }
 
-export function defaultFloors(height) {
-  const c = { count: 1, typical: 12, first: 15, second: 12, custom: {} };
-  if (height) c.count = maxCount(c, height);
-  return c;
+export function defaultFloors() {
+  return { count: 0, typical: 0, first: null, second: null, custom: {} };
 }
 
-// Height of floor n as entered (ignores the top-floor remainder)
-const setHeight = ({ typical, first, second, custom = {} }, n) =>
-  custom[n] ?? (n === 1 ? first : n === 2 ? second : typical);
+// Height of floor n as entered (ignores the top-floor remainder); blank first/second = typical
+export const floorHeightAt = ({ typical, first, second, custom = {} }, n) =>
+  custom[n] ?? (n === 1 ? first : n === 2 ? second : null) ?? typical;
 
-// Most floors that fit whole under the height; the top floor then only ever gets taller
+// Most floors that fit whole under the height (0 while the heights are unset);
+// the top floor then only ever gets taller
 export function maxCount(cfg, height) {
   let acc = 0;
   let n = 0;
   while (n < MAX_FLOORS) {
-    acc += setHeight(cfg, n + 1);
+    const h = floorHeightAt(cfg, n + 1);
+    if (!(h > 0)) break;
+    acc += h;
     if (acc > height + 0.01) break;
     n++;
   }
-  return Math.max(1, n);
+  return n;
 }
 
 // Height (ft) of each floor, bottom to top. With a stack height, the top floor is the remainder.
 export function floorHeights(cfg, height) {
-  const hs = Array.from({ length: cfg.count }, (_, i) => setHeight(cfg, i + 1));
-  if (height) hs[hs.length - 1] = height - hs.slice(0, -1).reduce((a, b) => a + b, 0);
+  const hs = Array.from({ length: cfg.count }, (_, i) => floorHeightAt(cfg, i + 1));
+  if (height && hs.length) hs[hs.length - 1] = height - hs.slice(0, -1).reduce((a, b) => a + b, 0);
   return hs;
 }
 
 // Elevations (ft above the stack's base) of each floor level above its lowest floor
 export function floorElevations(cfg) {
   let acc = 0;
-  return Array.from({ length: cfg.count - 1 }, (_, i) => (acc += setHeight(cfg, i + 1)));
+  return Array.from({ length: Math.max(0, cfg.count - 1) }, (_, i) => (acc += floorHeightAt(cfg, i + 1)));
 }

@@ -6,7 +6,7 @@
   <title>BuildSkin · Facade Surfaces</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/file-warning.js"></script>
   <script type="importmap">
@@ -28,28 +28,31 @@
       </div>
     </section>
     <section class="sh-col">
-      <h1 class="sh-h">Surfaces</h1>
+      <h1 class="sh-h">Facade Surfaces</h1>
       <p class="f-note warn" id="floorsMsg" hidden></p>
       <div id="floorsForm" class="sk-floors">
         <div class="f-vols" id="volBox">
           <label class="f-check"><input type="checkbox" id="perVol"> Set floors per volume <small id="volCount"></small></label>
           <div class="tabs" id="volTabs" role="tablist" hidden></div>
         </div>
-        <div class="f-row">
-          <label class="f-field">FLOORS <span class="f-of" id="volName"></span>
+        <div class="f-row sk-main-row">
+          <label class="f-field"><span>TYPICAL FLOOR HEIGHT</span>
+            <span class="f-unit"><input type="number" id="typical" min="0" step="0.5"> FT</span>
+          </label>
+        </div>
+        <label class="f-check sk-fill"><input type="checkbox" id="fitAll"> Fill the massing with as many floors as fit</label>
+        <div class="f-row sk-main-row sk-gap">
+          <label class="f-field"><span>NUMBER OF FLOORS <span class="f-of" id="volName"></span></span>
             <span class="f-step">
               <button type="button" class="btn muted" data-step="-1" aria-label="One fewer floor">−</button>
-              <input type="number" id="count" min="1" max="200" step="1">
+              <input type="number" id="count" min="0" max="200" step="1">
               <button type="button" class="btn muted" data-step="1" aria-label="One more floor">+</button>
             </span>
           </label>
-          <label class="f-field">TYPICAL
-            <span class="f-unit"><input type="number" id="typical" min="1" step="0.5"> FT</span>
-          </label>
         </div>
         <p class="f-note" id="fitNote"></p>
-        <button type="button" class="link" id="fitBtn">Fill the massing with as many floors as fit</button>
-        <div class="f-row sk-gap">
+        <h3 class="f-sub sk-customize">Customize</h3>
+        <div class="f-row sk-custom-row">
           <label class="f-field">FIRST FLOOR
             <span class="f-unit"><input type="number" id="first" min="1" step="0.5"> FT</span>
           </label>
@@ -57,10 +60,9 @@
             <span class="f-unit"><input type="number" id="second" min="1" step="0.5"> FT</span>
           </label>
         </div>
-        <h3 class="f-sub">TYPE YOUR OWN FLOOR</h3>
-        <div class="f-rows" id="customRows"></div>
+        <div class="f-rows sk-gap" id="customRows"></div>
       </div>
-      <a class="sh-next" id="continue" href="suggest.html">Suggest Exterior Wall Assemblies →</a>
+      <a class="sh-next sk-next" id="continue" href="suggest.html">Suggest Exterior Wall Assemblies →</a>
     </section>
   </main>
   <script type="module" src="js/skin.js"></script>

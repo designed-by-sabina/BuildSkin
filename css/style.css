@@ -396,7 +396,7 @@ button.lib-cell:hover { border-color: var(--fg); }
 .f-rows { display: flex; flex-direction: column; gap: 14px; }
 .f-crow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 32px; }
 .f-crow .link { height: 38px; }
-.f-crow.new .f-field input { border-style: dashed; }
+.f-crow.new .f-field input { border-style: solid; }
 .f-hint { height: 38px; display: inline-flex; align-items: center; font-size: 12px; color: var(--dim); }
 @media (max-width: 820px) {
   .f-split { grid-template-columns: 1fr; gap: 48px; }
@@ -513,10 +513,11 @@ button.lib-cell:hover { border-color: var(--fg); }
 .viewer-tall { height: clamp(420px, calc(100vh - 56px - 2 * var(--gutter) - 80px), 1000px); }
 .page-skin .side { gap: 40px; }
 .page-skin .side .m-col-head { margin-bottom: 4px; }
-.sk-floors .f-vols { margin-bottom: 16px; padding-bottom: 14px; }
+.sk-floors { --sk-rule: linear-gradient(rgba(255, 255, 255, .4), rgba(255, 255, 255, .4)); } /* section lines: light, 75% of the column width */
+.sk-floors .f-vols { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 0; background: var(--sk-rule) left bottom / 75% 1px no-repeat; } /* same line and spacing as above Customize */
 .sk-floors .f-field input { width: 5.5em; }
 .sk-floors .f-step input { width: 4em; }
-.sk-floors .f-note { margin-top: 10px; }
+.sk-floors .f-note { margin-top: 22px; } /* height note sits a line below Number of Floors */
 .sk-floors .f-sub { margin: 20px 0 10px; }
 .sk-gap { margin-top: 18px; }
 .sk-lead { margin: 0 0 4px; }
@@ -849,9 +850,9 @@ input::placeholder { color: var(--dim); }
    two columns split by one vertical line. Nothing else on the page.
    ====================================================================== */
 .sh-page { min-height: 100vh; display: flex; flex-direction: column; }
-.sh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 28px var(--gutter) 0; }
+.sh-head { position: relative; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 28px var(--gutter) 0; }
 .sh-ctx { display: flex; flex-wrap: wrap; gap: 6px .3em; font-size: 17px; }
-.sh-ctx a:hover, .sh-brand:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.sh-brand:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .sh-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; line-height: 1.05; }
 .sh-icon { width: 42px; height: 46px; fill: var(--blue); stroke: currentColor; stroke-width: .75; stroke-linejoin: round; }
 .sh-icon path { vector-effect: non-scaling-stroke; }
@@ -867,12 +868,20 @@ input::placeholder { color: var(--dim); }
 .sh-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; font-size: 18px; }
 .sh-search button svg { width: 18px; height: 18px; fill: none; stroke: var(--white); stroke-width: 1.5; display: block; }
 .page-climate .s-results { max-width: 460px; }
-.sh-place { margin: 22px 0 0; font-size: 20px; }
-.sh-place b { font-weight: 500; }
-.sh-zone { display: inline-block; margin: 0 0 18px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 400; }
-.sh-continue { display: inline-block; margin-top: 24px; }
+/* Project Location + search centred on the height of the dividing line (set by the Climate Zone column) */
+.page-climate .sh-col:first-child { display: flex; flex-direction: column; justify-content: center; }
+.page-climate .s-results:empty, .page-climate .sh-place:empty { display: none; }
+/* Found / suggested location: same size as the search text, light and faded so it stays quiet */
+.sh-place { margin: 22px 0 0; font-size: 18px; font-weight: 300; color: rgba(255, 255, 255, .5); }
+.sh-place b { font-weight: 300; }
+.page-climate .s-hit { font-size: 18px; font-weight: 300; color: rgba(255, 255, 255, .5); }
+.page-climate .s-hit small { font-size: inherit; color: inherit; }
+/* Assigned zone: highlighted, blue text on a white marker */
+.sh-zone { display: inline-block; margin: 0 0 18px; padding: .05em .3em; font-size: clamp(24px, 2.2vw, 32px); font-weight: 400; background: var(--white); color: var(--blue); }
+.sh-zone:empty { display: none; }
+.sh-next.sh-continue { display: inline-block; margin-top: 1.45em; } /* one line below the source note */
 .sh-continue[hidden] { display: none; }
-.sh-src { margin: 0; max-width: 52ch; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.sh-src { margin: 0; max-width: 52ch; font-size: 13px; font-weight: 300; line-height: 1.5; color: rgba(255, 255, 255, .5); }
 
 /* Massing */
 .sh-drop { display: grid; place-items: center; height: clamp(110px, 12vw, 150px); padding: 12px; border: 1.5px solid var(--white); cursor: pointer; text-align: center; font-size: 13.5px; color: var(--muted); }
@@ -882,23 +891,47 @@ input::placeholder { color: var(--dim); }
 .sh-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .sh-tile:hover { box-shadow: 0 0 0 3px var(--white); }
 .sh-tile.empty { background: none; }
+/* Title strip along the bottom of each square, inside the white frame, below the drawing */
+.sh-tile { grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; padding: 0; font: inherit; }
+.sh-tile img { min-height: 0; }
+.sh-tile-name { display: block; padding: 4px 8px 6px; font-size: 12px; line-height: 1.2; text-align: left; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.sh-tile.empty .sh-tile-name { grid-row: 2; }
+.sh-tile.empty .sh-tile-name { color: var(--white); }
 
 /* Surfaces */
 .sh-surf { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-content: stretch; width: min(1600px, 100%); padding-bottom: 40px; }
-.sh-view { height: clamp(380px, calc(100vh - 220px), 860px); }
-.sh-surf .sh-col + .sh-col { display: flex; flex-direction: column; gap: 14px; }
-.sh-surf .sh-h { margin-bottom: 4px; }
+/* Massing preview on Facade Surfaces: 25% smaller than the full column (width and height) */
+.sh-view { width: 75%; height: clamp(285px, calc((100vh - 220px) * .75), 645px); }
+/* Preview centred in its section: vertically on the dividing line's middle, horizontally between page edge and line */
+.sh-surf .sh-col:first-child { display: flex; align-items: center; justify-content: center; }
+.sh-surf .sh-col + .sh-col { display: flex; flex-direction: column; gap: 14px; padding-left: clamp(16px, 2vw, 32px); } /* closer to the dividing line */
+.sh-surf .sh-h { margin-bottom: 26px; } /* an extra line of space under the heading */
+/* Floors + Typical: one row, top-aligned, superlight */
+.sk-main-row { align-items: flex-start; }
+.sk-main-row .f-field, .sk-main-row .f-field input, .sk-main-row .f-unit, .sk-main-row .f-step .btn { font-weight: 200; }
+/* Customize: its own section, ruled off */
+/* Customize: First Floor / Select Floor share a column width so Second Floor and HEIGHT line up */
+.sk-floors .sk-custom-row, .sk-floors .f-crow { column-gap: 32px; }
+.sk-floors .sk-custom-row > .f-field:first-child, .sk-floors .f-crow > .f-field:first-child { width: 190px; }
+.sk-floors .sk-fill { margin-top: 22px; } /* extra space above "Fill the massing…" */
+.sk-floors .sk-customize { margin-top: 24px; padding-top: 16px; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--fg); background: var(--sk-rule) left top / 75% 1px no-repeat; } /* type matches "Suggest Exterior Wall Assemblies →" */
+/* Suggest button right below the form, not pushed to the bottom */
+.sh-next.sk-next { margin-top: 24px; align-self: flex-start; }
 .sh-next { margin-top: auto; align-self: flex-end; font-size: 16px; font-weight: 500; }
 .sh-next:hover { text-decoration: underline; text-underline-offset: .2em; }
 .f-check input:disabled + * , .f-check:has(input:disabled) { opacity: .6; }
 .gl-row.gl-elev { grid-template-columns: minmax(0, 1fr) auto auto; }
 /* "Climate Zone _ Massing _" as in the sketches: an underscore after each link */
-.sh-ctx a::after { content: '_'; margin-left: .3em; }
+/* Step links (Climate Zone, Massing): white highlighter + blue text on hover; the "_" sits outside the link so it isn't highlighted */
+.sh-ctx a { position: relative; padding: 0 .15em; margin-right: .8em; }
+.sh-ctx a::after { content: '_'; position: absolute; left: 100%; margin-left: .15em; color: var(--white); }
+.sh-ctx a:hover { background: var(--white); color: var(--blue); }
 /* Massing: library squares twice as large; the drop box narrows to make room (Sabina, Dec 9) */
 .page-massing { --tile: clamp(120px, 14.5vw, 240px); }
 .page-massing .sh-split { grid-template-columns: minmax(200px, 300px) auto; justify-content: center; width: 100%; }
 .page-massing .sh-tiles { grid-template-columns: repeat(4, var(--tile)); }
 .page-massing .sh-drop { height: var(--tile); }
+.page-massing .sh-sub { margin: 18px 0 0; } /* captions below the white squares */
 /* "Massing" heading nudged up; shifted visually only so the two columns' subheadings stay level */
 .page-massing .sh-col:first-child .sh-h { position: relative; top: -12px; }
 /* Dividing line only as tall as the library squares: drawn from the tile grid, in the column border's place */
@@ -909,10 +942,25 @@ input::placeholder { color: var(--dim); }
   /* gap in the middle for the "OR" below */
   background: linear-gradient(var(--white) calc(50% - 16px), transparent 0 calc(50% + 16px), var(--white) 0); }
 .page-massing .sh-tiles::after { content: 'OR'; position: absolute; top: 50%; left: calc(-0.75px - var(--col-gap)); transform: translate(-50%, -50%); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: .04em; pointer-events: none; }
-/* Drop box: 50% white, download symbol + "Choose a file or drag it here." (Sabina's reference) */
-.sh-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(255, 255, 255, .5); border: 0; color: var(--blue); font-size: 15px; }
+/* Drop box: solid white, download symbol + "Choose a file or drag it here." (Sabina's reference) */
+.sh-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--white); border: 0; color: var(--blue); font-size: 15px; }
 .sh-drop b { font-weight: 600; }
-.sh-drop:hover, .sh-drop.over { background: rgba(255, 255, 255, .62); }
+.sh-drop:hover, .sh-drop.over { background: var(--white); box-shadow: 0 0 0 3px var(--white); } /* same hover as the library squares */
 .sh-drop-ico { width: 54px; height: 45px; fill: none; stroke: currentColor; stroke-width: 3; opacity: .6; }
 .sh-drop-msg { font-size: 12.5px; }
 .sh-drop-msg:empty { display: none; }
+
+/* ---------- Facade Surfaces: compact, so the whole floors form fits without scrolling ---------- */
+.sh-surf { padding-top: 24px; padding-bottom: 24px; }
+.sh-surf .sh-col + .sh-col { gap: 8px; }
+.sh-surf .sh-h { margin-bottom: 36px; } /* form starts one line lower */
+.sk-floors .f-vols { margin-bottom: 14px; padding-bottom: 10px; gap: 8px; }
+.sk-floors .f-field { gap: 5px; }
+.sk-floors .f-field input, .sk-floors .f-step .btn { height: 32px; }
+.sk-floors .f-step .btn { width: 32px; }
+.sk-floors .f-crow .link { height: 32px; }
+.sk-floors .sk-fill { margin-top: 12px; }
+.sk-floors .sk-gap { margin-top: 12px; }
+.sk-floors .f-note { margin: 10px 0 0; }
+.sk-floors .sk-customize { margin: 14px 0 10px; padding-top: 10px; }
+.sh-next.sk-next { margin-top: 14px; }

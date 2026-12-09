@@ -9,6 +9,8 @@ import { mountHead } from './sketch-head.js';
 
 const $ = id => document.getElementById(id);
 const TILES = 4; // library models plus placeholders, for now
+// Small title inside each square, in library order (the last two are placeholders for now)
+const TITLES = ['Townhouse', 'Apartment Building', 'Office Tower', 'School'];
 
 mountHead($('head'), { zone: true });
 showLibrary();
@@ -27,6 +29,13 @@ async function showLibrary() {
       el.addEventListener('click', () => go(m.id));
       thumb(m, el);
     }
+    const title = TITLES[i] ?? m?.name;
+    if (title) {
+      const t = document.createElement('span');
+      t.className = 'sh-tile-name';
+      t.textContent = title;
+      el.append(t);
+    }
     tiles.push(el);
   }
   $('libGrid').replaceChildren(...tiles);
@@ -37,7 +46,7 @@ async function thumb(m, el) {
     const img = new Image();
     img.alt = '';
     img.src = renderThumbnail(buildMassing(await loadMassingText(m), m));
-    el.replaceChildren(img);
+    el.prepend(img);
   } catch { /* leave the square empty */ }
 }
 

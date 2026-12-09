@@ -7,7 +7,7 @@
 // floor, every wall on this floor, the whole elevation (same compass orientation), or everything.
 import * as THREE from 'three';
 import { storageGet, storageSet } from './common.js';
-import { floorStacks } from './floors-data.js';
+import { floorStacks, floorHeightAt } from './floors-data.js';
 import { baseMaterial, MASK_LAYER } from './viewer.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -20,12 +20,13 @@ export function wallBands(stacks, wall) {
   const { cfg } = st;
   const levels = [st.base];
   let acc = st.base;
-  for (let n = 1; n < cfg.count; n++) {
-    acc += cfg.custom?.[n] ?? (n === 1 ? cfg.first : n === 2 ? cfg.second : cfg.typical);
+  const count = Math.max(1, cfg.count); // floors not set yet: the wall is one band
+  for (let n = 1; n < count; n++) {
+    acc += floorHeightAt(cfg, n);
     levels.push(acc);
   }
   levels.push(st.base + st.height);
-  return levels.slice(0, -1).map((lo, i) => ({ floor: i + 1, lo, hi: levels[i + 1], clipLo: i ? lo : -Infinity, clipHi: i === cfg.count - 1 ? Infinity : levels[i + 1] }));
+  return levels.slice(0, -1).map((lo, i) => ({ floor: i + 1, lo, hi: levels[i + 1], clipLo: i ? lo : -Infinity, clipHi: i === count - 1 ? Infinity : levels[i + 1] }));
 }
 
 // Polygon clipped to y >= lo and y <= hi (Sutherland–Hodgman, two planes)

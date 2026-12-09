@@ -31,7 +31,8 @@ $('locForm').addEventListener('submit', async e => {
 
 async function pick(p) {
   $('locResults').innerHTML = '';
-  $('locInput').value = p.name;
+  // the typed text in the search line becomes the full chosen location
+  $('locInput').value = [...new Set([p.name, p.region, p.country].filter(Boolean))].join(', ');
   site = { name: p.name, region: p.region, country: p.country, lat: p.lat, lon: p.lon, zone: 4, moisture: 'A', pending: true };
   show();
   try {
@@ -47,7 +48,7 @@ async function pick(p) {
 }
 
 function show() {
-  $('place').innerHTML = site.lat != null ? `<b>${esc(site.name)}</b> ${esc(site.region ?? '')}` : esc(site.name ?? '');
+  $('place').textContent = ''; // the chosen location is shown in the search line
   $('czCol').hidden = !!site.pending;
   if (site.pending) return;
   if (site.error) {

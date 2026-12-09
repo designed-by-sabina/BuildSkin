@@ -63,7 +63,7 @@ export const ICONS = {
   shingle: { label: 'Shingles', role: 'material', svg:
     '<path d="M8 8h32v32H8zM8 18h32M8 28h32M8 38h32"/><path d="M16 8v10M27 8v10M36 8v10M12 18v10M22 18v10M31 18v10M17 28v10M26 28v10M35 28v10"/>' },
   plywood: { label: 'Plywood', role: 'material', svg:
-    box(6, 12, 30, 28, 4) + '<path d="M8 11l4-4M7.3 12.7l4-4" stroke-width="0" /><path d="M37.3 10.7v28M38.7 9.3v28" stroke-width="0.7"/><path d="M14 20c4 2 4 8 0 10M20 18c6 4 6 12 0 16"/>' },
+    box(6, 12, 30, 28, 4) + '<path d="M37.3 10.7v28M38.7 9.3v28" stroke-width="0.7"/>' },
   osb: { label: 'OSB', role: 'material', svg:
     '<rect x="8" y="8" width="32" height="32"/><path d="M12 13l6 2M22 11l5 4M31 12l6-1M13 21l4 5M21 20l7 1M32 18l3 6M11 31l7-2M22 27l2 6M29 30l7 2M14 36l5 1M25 37l6-2M35 26l2 5"/>' },
   panel: { label: 'Metal panel', role: 'material', svg:
@@ -113,7 +113,7 @@ export const ICONS = {
   woodstud: { label: 'Wood framing', role: 'material', svg:
     '<path d="M6 6h36v4H6zM6 38h36v4H6z"/><path d="M8 10h3v28H8zM22.5 10h3v28h-3zM37 10h3v28h-3z"/><path d="M11 24h11.5M25.5 24H37" stroke-width="1"/>' },
   metalstud: { label: 'Metal stud', role: 'material', svg:
-    '<path d="M36 6V4H22v30h14v-2"/><path ' + B + ' d="M28 12v-2H14v30h14v-2H17V12z"/><path d="M14 10l8-6M28 10l8-6M14 40l8-6M28 40l8-6"/>' },
+    '<path d="M36 6V4H22v30h14v-2"/><path ' + B + ' d="M28 12v-2H14v30h14v-2H17V12z"/><path d="M14 10l8-6M28 10l8-6M14 40l8-6M28 40l8-6M28 12l8-6M28 38l8-6"/>' },
   sip: { label: 'Structural insulated panel', role: 'material', svg:
     '<path d="M10 6h4v36h-4zM34 6h4v36h-4z"/><path d="M14 6l20 7.2L14 20.4l20 7.2L14 34.8l20 7.2" stroke-width="1"/>' },
   // ---------- assemblies ----------
@@ -121,8 +121,22 @@ export const ICONS = {
     [0, 1, 2, 3].map(i => `<path ${B} d="M${22 - i * 5} ${6 + i * 4}h${20}v${28}h-20z"/>`).join('') +
     '<path d="M7 23h20M7 30h20" stroke-width="0.8"/>' },
   section: { label: 'Wall section', role: 'assembly', svg:
-    '<path d="M6 6v36M10 6v36M15 6v36M28 6v36M32 6v36M34 6v36"/><path d="M6 13h4M6 20h4M6 27h4M6 34h4" stroke-width="0.9"/>' + loops(15, 28, 8, 40, 4) +
-    '<path d="M34 14h6M34 30h6"/><circle cx="42.5" cy="14" r="2.5"/><circle cx="42.5" cy="30" r="2.5"/>' },
+    '<g transform="translate(4 0)"><path d="M6 6v36M10 6v36M15 6v36M28 6v36M32 6v36M34 6v36"/><path d="M6 13h4M6 20h4M6 27h4M6 34h4" stroke-width="0.9"/>' + loops(15, 28, 8, 40, 4) + '</g>' }, // centred
+  veneer: { label: 'Brick veneer wall', role: 'assembly', svg:
+    box(21, 4, 22, 26, 1.5) + // gypsum board
+    [0, 9.5, 19].map(s => box(16 + s, 9, 3, 26, 3)).join('') + // studs
+    box(11, 14, 22, 26, 1.5) + // sheathing
+    box(6, 19, 22, 25, 3) + // brick
+    (() => { // brick courses on the front face
+      let d = '';
+      const h = 25 / 6, w = 22 / 3;
+      for (let k = 0; k < 6; k++) {
+        const y = 19 + k * h;
+        if (k) d += `M6 ${(y).toFixed(2)}h22`;
+        for (let x = 6 + (k % 2 ? w / 2 : w); x < 27.9; x += w) d += `M${x.toFixed(2)} ${y.toFixed(2)}v${h.toFixed(2)}`;
+      }
+      return `<path d="${d}" stroke-width="0.8"/>`;
+    })() },
 };
 
 // Material name -> icon id (first match wins). Covers every layer in data/catalog.json.
@@ -189,7 +203,7 @@ const DIMS = {
   lap: ['', '4 @ EXP.'],
 };
 // where the leader lands, in the 48-unit drawing box
-const ANCHOR = { brick: [20, 29], cmu: [20, 28], section: [21, 20], assembly: [30, 20], plank: [26, 22], gap: [24, 24], tie: [22, 24] };
+const ANCHOR = { brick: [20, 29], cmu: [20, 28], section: [25, 20], assembly: [30, 20], plank: [26, 22], gap: [24, 24], tie: [22, 24] };
 const ORDER_NO = Object.fromEntries(Object.keys(ICONS).map((k, i) => [k, i + 1]));
 const T = (x, y, str, extra = '') => `<text x="${x}" y="${y}" ${extra}>${str}</text>`;
 
@@ -200,7 +214,7 @@ const BOX = {
   glass: [8, 6, 41, 43], channel: [8, 8, 40, 42], curtainwall: [8, 6, 40, 42], gap: [14, 6, 34, 42], wrb: [10, 8, 38, 42],
   flashing: [10, 6, 42, 41], tie: [6, 14, 42, 34], rigid: [8, 14, 40, 34], mineralwool: [8, 12, 40, 36], batt: [12, 4, 36, 44],
   loosefill: [10, 8, 38, 40], sprayfoam: [10, 16, 38, 40], gypsum: [8, 5, 38, 41], woodstud: [6, 6, 42, 42],
-  metalstud: [14, 4, 36, 40], sip: [10, 6, 38, 42], assembly: [7, 6, 42, 46], section: [6, 6, 45, 42],
+  metalstud: [14, 4, 36, 40], sip: [10, 6, 38, 42], assembly: [7, 6, 42, 46], veneer: [6, 2.5, 44.5, 44], section: [10, 6, 38, 42],
 };
 
 function sheet(id, ic, no) {

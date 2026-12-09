@@ -1301,3 +1301,102 @@ input::placeholder { color: var(--dim); }
 /* Customize Assembly page: Save as New Assembly (Sabina, Dec 9) */
 .save-new { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .save-new .f-field input { width: 100%; }
+
+/* ======================================================================
+   Customize Assembly (assembly.html), Sabina, Dec 9: step-page header, the drawing in a white window
+   with every layer clickable (the chosen one at full strength, the others faded), the layer list
+   under it, and on the right the chosen layer's swap options with white tags, the numbers and
+   Save as New Assembly.
+   ====================================================================== */
+.ca { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+.ca-top { grid-column: 1 / -1; }
+.ca-top .sh-h { margin-bottom: 0; }
+.ca-main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.ca-draw { position: relative; height: min(68vh, 680px); padding: 24px; }
+.ca-axon { width: 100%; height: 100%; }
+.ca-axon .layer { cursor: pointer; transition: opacity .12s; }
+.ca-axon .layer:not(.ca-on) { opacity: .35; }
+.ca-axon .layer:not(.ca-on):hover { opacity: .75; }
+.ca-layers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ca-layer { display: flex; flex-direction: column; gap: 2px; padding: 7px 11px; border: 1.5px solid var(--white); background: none; color: var(--white); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.ca-layer small { font-size: 11.5px; color: var(--muted); }
+.ca-layer.on { background: var(--white); color: var(--blue); }
+.ca-layer.on small { color: var(--blue); }
+.ca-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.ca-menu { padding: 18px; border: 1.5px solid var(--white); }
+.ca-menu-h { margin: 0 0 4px; font-size: 22px; font-weight: 400; }
+.ca-note { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.ca-opts { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.ca-opt { width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border: 1px solid transparent; background: none; color: var(--white); font: inherit; text-align: left; cursor: pointer; }
+.ca-opt:hover { border-color: var(--dim); }
+.ca-opt.on { border-color: var(--white); background: var(--tint); }
+.ca-opt-name { font-size: 16px; }
+.ca-opt-name small { color: var(--muted); font-size: 12px; }
+.ca-opt .sg-tags { gap: 4px; }
+.ca-opt .sg-tag { padding: 2px 6px; font-size: 11px; }
+.ca-save { display: flex; flex-direction: column; gap: 10px; }
+.ca-sum { margin: 0 0 6px; font-size: 14px; }
+.ca-sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dotted var(--dim); }
+.ca-sum dt { color: var(--muted); }
+.ca-sum dd { margin: 0; font-weight: 500; }
+.ca-sum .ca-note { margin-top: 6px; }
+.ca-name { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.ca-name input { height: 38px; padding: 0 10px; border: 1.5px solid var(--white); background: none; color: var(--white); font: inherit; font-size: 15px; }
+.ca-reset { align-self: flex-start; font-size: 13px; }
+@media (max-width: 900px) { .ca { grid-template-columns: 1fr; } }
+/* layer annotations on the drawing: dot, straight line, name (Sabina, Dec 9) */
+.ca-axon .ca-note-g { cursor: pointer; }
+.ca-lead { fill: none; stroke: var(--blue); stroke-width: 1; }
+.ca-dot { fill: var(--blue); }
+.ca-axon text { fill: var(--blue); font-family: inherit; font-weight: 400; }
+.ca-axon .ca-sub { fill: var(--blue); opacity: .7; }
+.ca-axon .ca-note-g.on text { font-weight: 600; }
+.ca-axon .ca-note-g:not(.on) { opacity: .55; }
+.ca-axon .ca-note-g:hover { opacity: 1; }
+/* under the drawing: the whole assembly and the triangle; under the list: the chosen material (Sabina, Dec 9) */
+.ca-whole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 22px; align-items: start; }
+.ca-box { padding: 16px 18px; border: 1.5px solid var(--white); }
+.ca-box[hidden] { display: none; }
+.ca-box-h { margin: 0 0 10px; font-size: 20px; font-weight: 400; }
+.ca-sub-h { margin: 12px 0 4px; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ca-tri .triad { max-width: none; }
+.ca-tri .ca-note { margin: 0; }
+@media (max-width: 1100px) { .ca-whole { grid-template-columns: 1fr; } }
+/* Customize Assembly, horizontal layout (Sabina, Dec 9): title; preview | material list | material
+   data in one row sized to the screen; below, the assembly, its climate zones, the triangle, Save */
+.ca { flex: 1; display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 1880px; margin: 0 auto; padding: 24px var(--gutter) 40px; }
+.ca .ca-title { margin: 0 0 6px; }
+.ca-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; height: clamp(380px, calc(100vh - 330px), 600px); }
+.ca-row > * { min-height: 0; }
+.ca-draw { height: auto; padding: 14px; }
+.ca-menu { display: flex; flex-direction: column; }
+.ca-menu .ca-opts { flex: 1; max-height: none; min-height: 0; }
+.ca-mat { overflow: auto; }
+.ca-row.ca-below { height: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 280px); align-items: start; }
+.ca-tri .triad { max-height: 170px; }
+.ca-zones { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.ca-zone { min-width: 34px; padding: 3px 6px; border: 1px solid var(--dim); color: var(--muted); font-size: 13px; font-weight: 500; text-align: center; }
+.ca-zone.ok { background: var(--white); border-color: var(--white); color: var(--blue); }
+.ca-zone.here { outline: 2px solid var(--white); outline-offset: 2px; }
+@media (max-width: 1100px) { .ca-row { grid-template-columns: 1fr; height: auto; } .ca-draw { height: 420px; } .ca-row.ca-below { grid-template-columns: 1fr 1fr; } }
+.ca-below .ca-box { border: 0; padding: 0; } /* no white frames below the preview (Sabina, Dec 9) */
+/* triangle straight on the blue, no white background (Sabina, Dec 9) */
+.ca-tri .triad { background: none; padding: 0; }
+.ca-tri .triad .edge { stroke: var(--white); }
+.ca-tri .triad .node rect { stroke: var(--white); }
+.ca-tri .triad .node text { fill: var(--blue); }
+.ca-tri .triad .node.pale text { fill: var(--white); }
+.ca-tri .scale i { border-color: var(--white); background: linear-gradient(90deg, var(--white), rgba(255,255,255,.15)); }
+.ca-tri .triad .node:not(.none) text:first-of-type { fill: var(--blue); }
+.ca-tri .triad .node.pale:not(.none) text:first-of-type { fill: var(--white); }
+/* the preview leads (Sabina, Dec 9): it takes about half the width and the full row height; the list and the
+   material data are slim columns without frames beside it */
+.ca-row:not(.ca-below) { grid-template-columns: minmax(0, 2.3fr) minmax(220px, 1fr) minmax(220px, 1fr); gap: 28px; height: clamp(440px, calc(100vh - 250px), 760px); }
+.ca-row:not(.ca-below) .ca-menu, .ca-row:not(.ca-below) .ca-mat { border: 0; padding: 0; }
+.ca-row:not(.ca-below) .ca-mat { border-left: 1px solid var(--dim); padding-left: 22px; }
+.ca-draw { padding: 22px 28px; }
+.ca-menu-h, .ca-mat .ca-box-h { font-size: 20px; }
+.ca-opt { padding: 7px 8px; }
+.ca-opt-name { font-size: 15px; }
+.ca-mat .ca-sum { font-size: 13px; }
+.ca .ca-title { font-size: clamp(26px, 2.4vw, 36px); }

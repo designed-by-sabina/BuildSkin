@@ -407,3 +407,12 @@ export function runnersUp(site) {
   for (const tags of out.values()) tags.sort((x, y) => TAG_ORDER.indexOf(x) - TAG_ORDER.indexOf(y));
   return out;
 }
+
+// Does a dataset assembly work in a climate profile? The same check as workingSet: not existing-only
+// or experimental, no moisture-sensitive material in humid (A) or marine (C) zones, U at or under the
+// zone's target. Used by Customize Assembly for the zones an edited assembly works in.
+export function worksIn(a, p) {
+  if (a.existing_only || a.availability === 'experimental') return false;
+  if ((p.moisture === 'A' || p.moisture === 'C') && materialsOf(a).some(id => MOISTURE_SENSITIVE.includes(id))) return false;
+  return a.whole_system_U_W_m2K <= (a.visibility === 'opaque' ? p.opaque_U_target : p.glazing_U_target) + 1e-9;
+}

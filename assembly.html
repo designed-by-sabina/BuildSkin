@@ -3,43 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BuildSkin · Assembly</title>
+  <title>BuildSkin · Customize Assembly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/file-warning.js"></script>
 </head>
-<body class="page-detail">
-  <header class="app-head">
-    <a class="brand" href="index.html">BuildSkin</a>
-    <span class="crumb"><a id="back" href="calculator.html">← Calculator</a></span>
-    <nav class="page-nav" id="nav"></nav>
-  </header>
+<body class="sh-page page-detail">
+  <header class="sh-head" id="head"></header>
 
-  <main class="detail">
-    <div class="d-title">
-      <h1 class="title" id="aName">Assembly</h1>
-      <p class="d-sub" id="aSub"></p>
+  <!-- Customize Assembly (Sabina, Dec 9), a horizontal screen: left to right the preview (annotated,
+       every layer clickable), the scrolling list of materials that can replace the chosen layer, and
+       the chosen material's data. Below: the whole assembly, the climate zones it works in, the
+       Impact / Cost / Efficiency triangle, and Save as New Assembly (the name is given there). -->
+  <main class="ca">
+    <h1 class="sh-h ca-title">Customize Assembly</h1>
+
+    <div class="ca-row">
+      <div class="win ca-draw" id="axon"></div>
+      <div class="ca-menu" id="menu"></div>
+      <div class="ca-box ca-mat" id="matData"></div>
     </div>
 
-    <aside class="d-impact" id="impact" aria-label="Environmental impact"></aside>
-
-    <section class="d-drawing">
-      <div class="axon-wrap" id="axon"></div>
-      <p class="d-note">Exploded axonometric, exterior → interior. Layer thicknesses to scale; panel size and stud spacing are illustrative.</p>
-    </section>
-
-    <aside class="d-side">
-      <section class="side-block">
-        <h2 class="label">Customize</h2>
-        <div id="custom"></div>
-      </section>
-      <section class="side-block">
-        <h2 class="label">Impact · cost · efficiency</h2>
-        <div id="triad"></div>
-      </section>
-    </aside>
+    <div class="ca-row ca-below">
+      <div class="ca-box">
+        <h2 class="ca-box-h">Assembly</h2>
+        <dl class="ca-sum" id="sum"></dl>
+      </div>
+      <div class="ca-box" id="zones"></div>
+      <div class="ca-box ca-tri" id="triad"></div>
+      <div class="ca-save">
+        <label class="ca-name">Name<input type="text" id="newName" placeholder="Name this assembly" autocomplete="off"></label>
+        <button type="button" class="btn primary" id="saveNew">Save as New Assembly</button>
+        <button type="button" class="link ca-reset" id="reset" hidden>Reset</button>
+        <p class="ca-note" id="saveNote"></p>
+      </div>
+    </div>
   </main>
   <script type="module" src="js/detail.js"></script>
 </body>

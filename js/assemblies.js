@@ -51,7 +51,7 @@ function kindOf(role, id) {
   return 'plain';
 }
 
-function fromDataset(a) {
+export function fromDataset(a) {
   const first = a.layers.findIndex(l => l.role !== 'ventilated_cavity');
   const layers = a.layers.map((l, i) => {
     const t = l.thickness_mm * IN_PER_MM;

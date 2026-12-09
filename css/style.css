@@ -850,7 +850,7 @@ input::placeholder { color: var(--dim); }
    ====================================================================== */
 .sh-page { min-height: 100vh; display: flex; flex-direction: column; }
 .sh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 28px var(--gutter) 0; }
-.sh-ctx { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 17px; }
+.sh-ctx { display: flex; flex-wrap: wrap; gap: 6px .3em; font-size: 17px; }
 .sh-ctx a:hover, .sh-brand:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .sh-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; line-height: 1.05; }
 .sh-icon { width: 42px; height: 46px; fill: var(--blue); stroke: currentColor; stroke-width: .75; stroke-linejoin: round; }

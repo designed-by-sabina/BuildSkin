@@ -13,6 +13,7 @@ import { getSelection } from './selection.js';
 import { chosenVariants } from './dataset.js';
 import { listUserAssemblies, saveUserAssembly } from './catalog.js';
 import { buildPanels, expandWallKeys } from './panels.js';
+import { applyCuts } from './cuts.js';
 import { ALL_ROWS, summarize } from './metrics.js';
 
 export const projectKey = massingId => 'facade:project:' + massingId;
@@ -32,16 +33,17 @@ export async function loadProject(massingId = null) {
   const { assemblies } = await loadAssemblies();
   const byId = new Map(assemblies.map(a => [a.id, a]));
   const floorSet = loadFloorSet(info.id);
-  const panels = buildPanels(massing, floorSet);
-  const assignments = new Map();
   const saved = storageGet(projectKey(info.id));
+  const cuts = Array.isArray(saved?.cuts) ? saved.cuts : []; // subdivision lines from the Build Skin page
+  const panels = applyCuts(buildPanels(massing, floorSet), cuts);
+  const assignments = new Map();
   if (saved?.assignments) {
     const keys = new Set(panels.map(p => p.key));
     for (const [k, id] of Object.entries(expandWallKeys(saved.assignments, panels))) {
       if ((id === EXISTING || byId.has(id)) && keys.has(k)) assignments.set(k, id);
     }
   }
-  const p = { info, massing, panels, byId, assignments, floorSet };
+  const p = { info, massing, panels, byId, assignments, floorSet, cuts };
   p.totals = totalsOf(p);
   return p;
 }
@@ -55,13 +57,14 @@ export const existingAreaOf = p => p.panels.filter(s => p.assignments.get(s.key)
 export const totalsOf = p => summarize(entriesOf(p), { facadeArea: p.massing.wallArea, walls: p.panels, existingArea: existingAreaOf(p) });
 
 // What the Build Skin page keeps in the browser as it goes
-export function projectData({ info, assignments, totals }) {
+export function projectData({ info, assignments, totals, cuts = [] }) {
   return {
     app: 'buildskin',
     version: 3, // assignments keyed 'wall:floor' (version 2: whole wall)
     savedAt: new Date().toISOString(),
     massing: { id: info.id, name: info.name, units: info.units, up: info.up },
     assignments: Object.fromEntries(assignments),
+    cuts,
     totals,
   };
 }

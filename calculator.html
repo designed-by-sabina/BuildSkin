@@ -18,71 +18,69 @@
     }
   </script>
 </head>
-<body class="page-calc">
+<body class="sh-page page-calc">
   <header class="sh-head" id="head"></header>
 
-  <main class="work">
-    <section class="stage">
+  <!-- Sabina, Dec 9: the massing preview on the left, where assemblies are applied; the Exterior Wall
+       Assemblies window on the right (each selected assembly: large image, then name, tags and its row
+       of the Facade Assembly Summary table) -->
+  <main class="bk">
+    <section class="bk-l">
       <div class="viewer viewer-main" id="viewMain">
-        <div class="viewer-tools" role="toolbar">
-          <div class="seg" role="radiogroup" aria-label="Click mode">
-            <button data-mode="apply" class="active" role="radio" aria-checked="true">Apply assembly</button>
-            <button data-mode="existing" role="radio" aria-checked="false">Mark existing to remain</button>
-          </div>
-          <button id="applyAll" class="link" title="Apply the selected assembly to every facade surface">Apply to all</button>
-          <button id="clearAll" class="link">Clear</button>
-          <div class="pick-bar"><div class="pick-modes" id="pickModes"></div><span class="pick-info" id="pickInfo"></span></div>
-        </div>
-        <div class="viewer-legend">
-          <span><i class="key key-existing"></i>Existing facade to remain</span>
-          <span id="floorKey" hidden><i class="key key-floor"></i>Floor lines · <span id="floorCount"></span> · <a class="link" id="floorEdit" href="skin.html">Edit floors</a></span>
-          <label class="f-check sk-toggle"><input type="checkbox" id="showWin" checked> Glazing</label>
-        </div>
-        <div class="viewer-hint">Click: apply to what SELECT says · Shift+click: inspect · Alt+click: remove · Double-click: reset view</div>
-        <div class="viewer-status" id="status"></div>
         <div class="viewer-empty" id="emptyMsg" hidden></div>
         <div class="viewer viewer-mini" id="viewMini"><span class="viewer-label">Rear</span></div>
       </div>
 
-      <div class="panel-tabs" id="panelTabs" role="tablist"></div>
-      <div class="panel data-table" id="bigTable"></div>
+      <!-- Settings below the preview (Sabina, Dec 9): Assembly Application, then Fenestration Percentage -->
+      <section class="bk-tools">
+        <h1 class="bk-sec bk-sec-main">BuildSkin</h1>
+        <div class="bk-row">
+          <span class="bk-row-label">Mark Existing Walls to Remain</span>
+          <div class="seg" id="existModes" role="radiogroup" aria-label="Mark Existing Walls to Remain"></div>
+        </div>
+        <div class="bk-row">
+          <span class="bk-row-label">Apply Assembly</span>
+          <div class="seg" id="applyModes" role="radiogroup" aria-label="Apply Assembly to"></div>
+        </div>
+        <span id="status" hidden></span>
+      </section>
+
+      <section class="bk-glazing">
+        <h2 class="bk-row-label bk-sub">Fenestration Percentage</h2>
+        <div class="bk-row">
+          <label class="bk-pct"><input type="number" id="glazePct" min="0" max="90" step="5" placeholder="type" aria-label="Fenestration percentage"> %</label>
+          <div class="seg" id="glazeModes" role="radiogroup" aria-label="Fenestration Percentage to"></div>
+        </div>
+      </section>
+
+      <div class="bk-pair">
+        <section class="bk-glazing bk-cut">
+          <h2 class="bk-row-label bk-sub">Subdivide Surface</h2>
+          <div class="bk-row">
+            <button type="button" class="bk-mode" id="drawCut" aria-pressed="false">Draw Line</button>
+            <button type="button" class="link" id="undoCut" disabled>Undo Line</button>
+          </div>
+        </section>
+        <!-- Clear (Sabina, Dec 9): to the right of Subdivide Surface -->
+        <section class="bk-glazing bk-clear">
+          <h2 class="bk-row-label bk-sub">Clear</h2>
+          <div class="seg" id="clearModes" role="radiogroup" aria-label="Clear"></div>
+        </section>
+      </div>
+      <span class="bk-hint" id="pickInfo"></span>
+
+      <!-- Surface by surface (Sabina, Dec 9): existing or new, fenestration %, assembly; select a line to change it -->
+      <details class="bk-surfaces" id="surfaceBox">
+        <summary class="bk-sec">Surface-by-Surface Breakdown</summary>
+        <div class="bk-surf-wrap"><table class="xp-table bk-surf"><thead><tr><th scope="col">Surface</th><th scope="col">Existing</th><th scope="col">Fenestration</th><th scope="col">Assembly</th></tr></thead><tbody id="surfaceRows"></tbody></table></div>
+      </details>
     </section>
 
-    <aside class="side">
-      <section class="side-block">
-        <h2 class="label">Selected assemblies</h2>
-        <div class="explore" id="selList"></div>
-        <a class="link" id="addMore" href="suggest.html">+ Add or change assemblies</a>
-        <div class="mix-detail" id="mixDetail"></div>
-      </section>
-
-      <section class="side-block">
-        <h2 class="label">Glazing</h2>
-        <p class="f-note">Glazing % per elevation places windows on its walls, one row per floor, lined up with the floors. It is an approximate diagram.</p>
-        <div class="sk-sum gl-list" id="glazing"></div>
-      </section>
-
-      <section class="side-block">
-        <h2 class="label">On the massing</h2>
-        <div class="mix" id="mix"></div>
-      </section>
-
-      <section class="side-block">
-        <h2 class="label">Full library</h2>
-        <div class="tabs" id="tabs" role="tablist"></div>
-        <div class="explore" id="libGrid"></div>
-        <div class="pager"><input type="range" id="pager" min="0" max="0" value="0" aria-label="Library page"></div>
-        <label class="search">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5"/></svg>
-          <input id="search" type="search" placeholder="Search assemblies, layers, materials" autocomplete="off">
-        </label>
-      </section>
-
-      <div class="actions">
-        <button id="btnCalc" class="btn primary">Calculate</button>
-        <button id="btnImage" class="btn muted" title="The 3D view as a PNG">Export image</button>
+    <aside class="bk-r">
+      <h2 class="sg-sel-h bk-h">Selected Exterior Wall Assemblies</h2>
+      <div class="bk-win">
+        <ul class="bk-list" id="selList" aria-label="Selected Exterior Wall Assemblies"></ul>
       </div>
-      <p class="f-note" id="saveNote">Changes are kept in this browser as you go, so you can move between pages and come back.</p>
       <a class="sh-next" id="toExport" href="export.html">Export &amp; Save →</a>
     </aside>
   </main>

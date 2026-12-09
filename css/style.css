@@ -1105,3 +1105,167 @@ input::placeholder { color: var(--dim); }
   .sg { grid-template-columns: 1fr; }
   .sg-sel { position: static; min-height: 0; }
 }
+
+/* ======================================================================
+   Build Skin (Apply) page, Sabina's Dec 9 layout: the massing preview on the left, where
+   assemblies are applied; the Exterior Wall Assemblies window on the right, a white outline like
+   Selected Assemblies on the Suggested Assemblies page. Each assembly: a large image, then its
+   name, tags and its row of the Facade Assembly Summary table (Export page).
+   ====================================================================== */
+.bk { --bk-h: clamp(420px, calc(100vh - 74px - 96px), 920px); flex: 1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--gutter); width: 100%; max-width: 1880px; margin: 0 auto; padding: 36px var(--gutter) 48px; }
+.bk-l { min-width: 0; display: flex; flex-direction: column; }
+.page-calc .bk .viewer-main { height: var(--bk-h); }
+.bk-glazing { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; max-width: 640px; }
+.bk-r { min-width: 0; display: flex; flex-direction: column; }
+.bk-win { display: flex; flex-direction: column; height: var(--bk-h); padding: 18px 18px 16px; border: 1.5px solid var(--white); }
+.bk-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0 4px 0 0; list-style: none; display: flex; flex-direction: column; gap: 24px; }
+.bk-item { display: grid; grid-template-columns: clamp(150px, 12vw, 210px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.bk-draw { position: relative; display: block; width: 100%; aspect-ratio: 5 / 6; padding: 0; border: 0; cursor: pointer; }
+.bk-draw svg { position: absolute; left: 14px; top: 18px; width: calc(100% - 28px); height: calc(100% - 32px); pointer-events: none; }
+.bk-draw:hover { box-shadow: 0 0 0 1.5px var(--white); }
+.bk-draw.on { box-shadow: 0 0 0 3px var(--white); outline: 1.5px solid var(--blue); outline-offset: -6px; } /* as a checked suggestion card */
+.bk-txt { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.bk-txt .sg-name { margin: 0; }
+.bk-table { margin: 2px 0 0; }
+.bk-table .xp-table { font-size: 12.5px; }
+.bk-table .xp-table th, .bk-table .xp-table td { padding: 5px 8px; }
+.bk-table .xp-table thead th { font-size: 10px; }
+.bk-table .xp-table td small { font-size: 11px; }
+.bk-empty { color: var(--muted); font-size: 14px; }
+.bk-r .sh-next { margin-top: 18px; }
+@media (max-width: 980px) {
+  .bk { grid-template-columns: 1fr; }
+  .bk-win { height: auto; }
+}
+.bk-table .xp-table td { white-space: nowrap; }
+.page-calc .bk .viewer-hint { top: 120px; bottom: auto; right: 12px; } /* under the legend, clear of the status line */
+/* Dec 9 (Sabina): the preview 30% smaller, with no settings inside; they sit below it */
+.page-calc .bk .viewer-main { width: 70%; height: calc(var(--bk-h) * .7); }
+.bk-tools { width: 70%; min-width: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; font-size: 12.5px; }
+.bk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.bk-tools .pick-bar { flex-basis: auto; pointer-events: auto; }
+.bk-tools .pick-info { background: none; }
+.bk-tools .pm-label { background: none; }
+.bk-legend { color: var(--muted); }
+.bk-status { color: var(--fg); }
+.bk-status:empty { display: none; }
+@media (max-width: 980px) { .page-calc .bk .viewer-main, .bk-tools { width: 100%; } }
+/* Heading above the white frame (Sabina, Dec 9); the preview starts level with the frame */
+.bk-h { margin: 0 0 14px; line-height: 1.25; }
+.bk-l { padding-top: calc(22px * 1.25 + 14px); }
+.bk-win { height: calc(var(--bk-h) - 41px); }
+/* Every assembly fits in the frame: rows share its height, the image follows the row height */
+.bk-list { display: flex; flex-direction: column; gap: 16px; overflow: visible; padding: 0; }
+.bk-item { flex: 1 1 0; min-height: 0; grid-template-columns: auto minmax(0, 1fr); max-height: 260px; }
+.bk-draw { height: 100%; width: auto; max-width: 210px; min-height: 120px; }
+.bk-item .bk-txt { gap: 8px; }
+.bk-item .sg-name { font-size: 17px; }
+/* Customize Exterior Finish: white frame, blue inside, so it reads apart from the white tags */
+.bk-fin { position: relative; display: inline-flex; }
+.bk-fin-btn { padding: 2px 9px; border: 1.5px solid var(--white); background: var(--blue); color: var(--white); font-size: 12.5px; font-weight: 500; letter-spacing: .02em; cursor: pointer; }
+.bk-fin-btn:hover, .bk-fin-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .14); }
+.bk-fin-pop { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1.5px solid var(--blue); box-shadow: 0 0 0 1.5px var(--white); }
+.bk-fin-def { align-self: flex-start; padding: 2px 8px; border: 1px solid var(--blue); font-size: 12px; color: var(--blue); }
+.bk-fin-def.on { background: var(--blue); color: var(--white); }
+.bk-sws { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-height: 160px; overflow: auto; }
+.bk-sw { aspect-ratio: 1; background: var(--c); border: 1px solid rgba(4, 58, 122, .35); padding: 0; cursor: pointer; }
+.bk-sw:hover { outline: 1.5px solid var(--blue); outline-offset: 1px; }
+.bk-sw.on { outline: 2px solid var(--blue); outline-offset: 1px; }
+.bk-fin-name { min-height: 1.3em; font-size: 12px; color: var(--blue); }
+/* fitting is set from calculator.js fitList(): --bk-img = the frame height shared by the assemblies */
+.bk-list { gap: var(--bk-gap, 16px); overflow: auto; }
+.bk-item { flex: none; max-height: none; }
+.bk-draw { height: var(--bk-img, 220px); width: auto; min-height: 0; max-width: none; }
+.bk-list.dense .bk-txt { gap: 5px; }
+.bk-list.dense .sg-name { font-size: 15.5px; }
+.bk-list.dense .sg-tag, .bk-list.dense .bk-fin-btn { padding: 1px 7px; font-size: 11.5px; }
+.bk-list.dense .xp-table th, .bk-list.dense .xp-table td { padding: 3px 7px; }
+.bk-list.dense .xp-table thead th { white-space: nowrap; font-size: 9.5px; }
+.bk-list.dense .xp-table thead th span { display: inline; }
+/* Finishes that may help in this climate (lighter in hot zones, darker in cold): a dot on the
+   button, on each such swatch, and one line in the picker */
+.bk-fin-btn.better::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--white); vertical-align: 1px; }
+.bk-sw { position: relative; }
+.bk-sw.better::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1.5px var(--white); }
+.bk-fin-help { font-size: 12px; line-height: 1.35; color: var(--blue); font-weight: 500; }
+.bk-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--blue); vertical-align: 0; }
+/* Assembly (per SF) and Applied (totals on this massing) rows */
+.bk-table .xp-table tbody th { font-weight: 500; white-space: nowrap; }
+.bk-table .xp-table tbody th small { display: block; font-size: 11px; font-weight: 300; color: rgba(255, 255, 255, .6); }
+.bk-table .xp-table tbody tr + tr td, .bk-table .xp-table tbody tr + tr th { font-weight: 500; }
+.bk-table .xp-table th, .bk-table .xp-table td { padding: 4px 6px; }
+.bk-table .xp-table thead th { letter-spacing: .05em; }
+.bk-table .bk-r { display: block; }
+/* five or more: one-line thermal, two-line headers */
+.bk-list.dense .bk-table .bk-r { display: inline; }
+.bk-list.dense .xp-table thead th { white-space: normal; line-height: 1.25; }
+.bk-list.dense .xp-table th, .bk-list.dense .xp-table td { padding: 2px 6px; line-height: 1.3; }
+.bk-list.dense .xp-table td small, .bk-list.dense .xp-table tbody th small { font-size: 10.5px; }
+.bk-win:has(.dense) { padding-top: 12px; padding-bottom: 12px; }
+.bk-list.dense .bk-txt { gap: 3px; }
+.bk-list.dense .sg-name { font-size: 15px; line-height: 1.2; }
+.bk-list.dense .bk-table { margin: 0; }
+.bk-fin-btn.better::before { content: none; } /* the label says it instead (Sabina, Dec 9) */
+/* No white outline around the list (Sabina, Dec 9): the assemblies use the whole column */
+.bk-win, .bk-win:has(.dense) { border: 0; padding: 0; }
+/* Preview and its settings centred in the left column, closer to the page centre (Sabina, Dec 9) */
+.bk-l { align-items: center; }
+.bk-glazing { width: 70%; max-width: none; }
+@media (max-width: 980px) { .bk-glazing { width: 100%; } }
+.bk-table .xp-table td small.bk-side { color: var(--white); } /* which facades it is on (Sabina, Dec 9) */
+/* one-line column headers (Sabina, Dec 9) */
+.bk-table .xp-table thead th, .bk-list.dense .xp-table thead th { white-space: nowrap; font-size: 9.5px; letter-spacing: .05em; padding-top: 3px; padding-bottom: 3px; line-height: 1.2; }
+/* Assembly Application / Fenestration Percentage menus under the preview (Sabina, Dec 9) */
+.bk-sec { margin: 0; font-size: 17px; font-weight: 400; }
+.bk-tools { gap: 12px; margin-top: 22px; }
+.bk-row-label { font-size: 13px; font-weight: 500; }
+.bk-mode { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: var(--hair); font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--fg); }
+.bk-mode .key { margin-right: 8px; vertical-align: 0; }
+.bk-mode:hover { background: var(--tint); }
+.bk-mode.active { background: var(--fg); color: var(--bg); }
+.bk-status { font-size: 12px; color: var(--muted); }
+.bk-glazing { margin-top: 30px; gap: 10px; }
+.bk-pct { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.bk-pct input { width: 5em; height: 30px; padding: 0 8px; border: var(--hair); background: none; color: var(--fg); font: inherit; }
+.bk-pct input::placeholder { color: var(--dim); }
+.bk-cut .link:disabled { opacity: .45; cursor: default; }
+.bk-row-label .key { margin-right: 6px; vertical-align: -2px; }
+.bk-tools .bk-row { display: grid; grid-template-columns: 15.5em auto; justify-content: start; } /* the two menus line up */
+.bk-hint { font-size: 12px; color: var(--muted); }
+.bk-cut .bk-row { display: flex; }
+.bk-tools .bk-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } /* label, then its four choices */
+.bk-tools .seg button { white-space: nowrap; }
+/* BuildSkin title above the preview (Sabina, Dec 9); it lines up with the list heading on the right */
+.bk-l { padding-top: 0; }
+.bk-title { width: 70%; }
+.bk-sec.bk-sec-main, .bk-sec { font-size: 21px; } /* larger section titles */
+/* Surface Summary dropdown */
+.bk-surfaces { width: 70%; margin-top: 30px; }
+.bk-surfaces > summary { cursor: pointer; width: max-content; }
+.bk-surfaces > summary::marker { font-size: 14px; }
+.bk-surf-wrap { margin-top: 12px; max-height: 360px; overflow: auto; }
+.bk-surf { font-size: 12.5px; }
+.bk-surf th, .bk-surf td { padding: 5px 8px; vertical-align: middle; }
+.bk-surf thead th { position: sticky; top: 0; background: var(--blue); font-size: 9.5px; padding: 4px 8px; }
+.bk-surf tbody th { font-weight: 400; white-space: nowrap; }
+.bk-surf tbody th small { display: block; font-size: 11px; color: rgba(255, 255, 255, .6); }
+.bk-surf tbody tr { cursor: pointer; }
+.bk-surf tbody tr:hover { background: rgba(255, 255, 255, .08); }
+.bk-surf tbody tr.on { background: var(--white); color: var(--blue); }
+.bk-surf tbody tr.on th small { color: rgba(4, 58, 122, .7); }
+.bk-surf tr.on input[type=number], .bk-surf tr.on select { height: 26px; border: 1px solid var(--blue); background: var(--white); color: var(--blue); font: inherit; }
+.bk-surf tr.on input[type=number] { width: 4.5em; padding: 0 6px; }
+.bk-surf tr.on select { max-width: 15em; }
+.bk-surf tr.on .bk-pct, .bk-check { font-size: 12.5px; gap: 5px; display: inline-flex; align-items: center; }
+.bk-surf tr.on input[type=checkbox] { accent-color: var(--blue); }
+@media (max-width: 980px) { .bk-title, .bk-surfaces { width: 100%; } }
+/* Fenestration Percentage: a sub-heading like "Apply Assembly", not a section title (Sabina, Dec 9) */
+.bk-sub { margin: 0 0 6px; }
+.bk-glazing:has(.bk-sub) { margin-top: 14px; gap: 0; }
+/* No title above the preview: it starts level with the assembly images (Sabina, Dec 9) */
+.bk-l { padding-top: calc(22px * 1.25 + 14px); }
+/* Subdivide Surface and Clear side by side */
+.bk-pair { width: 70%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 48px; }
+.bk-pair .bk-glazing { width: auto; }
+.bk-l > .bk-hint { width: 70%; margin-top: 6px; min-height: 1.4em; }
+.bk-clear .seg button { white-space: nowrap; }

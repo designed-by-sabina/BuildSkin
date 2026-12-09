@@ -109,11 +109,8 @@ function drawPattern(ctx, type) {
       line(9, 128, 128, 128, S);
       break;
     case 'existing':
-      // "+" marks: existing facade to remain
-      for (const [x, y] of [[64, 64], [192, 192]]) {
-        line(7, x - 22, y, x + 22, y);
-        line(7, x, y - 22, x, y + 22);
-      }
+      // existing facade to remain: blue diagonal hatch (Sabina, Dec 9; was "+" marks). Tiles seamlessly.
+      for (let k = -S; k <= S; k += 64) line(6, k, 0, k + S, S);
       break;
     case 'ribbed':
       for (let x = 0; x < S; x += 32) poly('#262626', x, 0, x + 14, 0, x + 14, S, x, S);

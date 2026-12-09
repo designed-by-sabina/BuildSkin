@@ -4,72 +4,70 @@ import { storageGet, storageSet, fmtInt, EXISTING } from './common.js';
 import { buildMassing } from './massing-core.js';
 import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './viewer.js';
 import { loadFloorSet, floorStacks, floorLineGroups } from './floors-data.js';
-import { patternCanvas, drawSwatch } from './patterns.js';
-import { finishSwatch, lookFor, repeatFt } from './finish.js';
-import { loadTile, variantsFor, setVariant, chosenVariants, baseFinishFor, defaultLookFor } from './dataset.js';
+import { patternCanvas } from './patterns.js';
+import { lookFor, repeatFt } from './finish.js';
+import { loadTile, variantsFor, setVariant, chosenVariants, baseFinishFor } from './dataset.js';
 import { assemblySVG } from './axon.js';
-import { SECTIONS, NO_DATA, summarize } from './metrics.js';
+import { summarize } from './metrics.js';
+import { TAGS, profileFor, climateClass } from './suggest-engine.js';
+import { loadSite } from './site.js';
 import { loadAssemblies } from './assemblies.js';
 import { getMassing, getCurrentMassingId, setCurrentMassingId, listMassings, loadMassingText } from './massings.js';
 import { loadGlazing, saveGlazing, windowLayout, createWindows } from './skin-data.js';
 import { PAPER_HEX, INK_HEX } from './palette.js';
 import { getSelection, onSelectionChange } from './selection.js';
-import { buildPanels, createPanelGroup, expandWallKeys, mountPickModes, getPickMode, pickSet, describeSet, setOverlay } from './panels.js';
+import { applyCuts, splitPanel, outlineOf, snapToOutline, toUY, fromUY } from './cuts.js';
+import { buildPanels, createPanelGroup, expandWallKeys, getPickMode, setPickMode, pickSet, describeSet, setOverlay } from './panels.js';
 
-// Apply & results: the massing again, now with assemblies. The selected assemblies (Assemblies
-// page) are on the right; apply them to one wall on one floor, a whole floor, an elevation, or
-// everything (the SELECT modes, see panels.js). Glazing % is set per elevation.
+// Build Skin (Apply) page, Sabina's Dec 9 layout: the massing preview on the left, where assemblies
+// are applied to one wall on one floor, a whole floor, an elevation, or everything (the SELECT
+// modes, see panels.js); the Exterior Wall Assemblies window on the right lists the assemblies
+// selected on the Suggested Assemblies page, each with a large image, its name, its suggestion tags
+// and its row of the Facade Assembly Summary table (Export page), live as it is applied. Click an
+// assembly to pick it, then click walls. Fenestration % is set the same way, below it.
 // Everything is kept in the browser as it changes, so the user can go back to earlier pages and return.
 
-const PER_PAGE = 6;
 const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const TAG_LABEL = Object.fromEntries(TAGS.map(t => [t.id, t.label]));
+// tags each assembly earned on the Suggested Assemblies page (suggest.js keeps them here)
+const suggestedTags = id => storageGet('buildskin:suggestions')?.items?.find(i => i.id === id)?.tags ?? [];
 
 const state = {
-  categories: [],
   assemblies: [],
   byId: new Map(),
-  category: null,
-  page: 0,
-  query: '', // search box
-  mode: 'apply', // click mode in the viewer: 'apply' | 'existing'
-  selected: null, // assembly chosen in the library
+  mode: 'apply', // click mode in the viewer: 'apply' | 'existing' | 'glazing' | 'cut'
+  basePanels: [], // walls cut at the floor levels
+  cuts: [], // subdivision lines, in order (cuts.js)
+  glazePick: 'one', // what a click takes when setting fenestration %
+  existPick: 'one', // … when marking walls existing to remain
+  clearPick: 'wall', // … when clearing
+  selected: null, // assembly picked in the Exterior Wall Assemblies window
   massingInfo: null,
   massing: null,
   assignments: new Map(), // panel key 'wall:floor' -> assembly id
   panels: [], // walls cut at the floor levels
   picked: null, // panel last clicked in the viewer
   totals: null,
-  stale: true,
 };
-
-// One tab per characteristics category
-let tab = storageGet('buildskin:tab') ?? SECTIONS[0].id;
-if (!SECTIONS.some(s => s.id === tab)) tab = SECTIONS[0].id;
-
-// Metric rows and the area-weighted summary live in metrics.js (grouped like the characteristics tables).
 
 // Same header as the step pages: Climate Zone _ Massing _ Facade Subdivision _ Selected Assemblies _ … BuildSkin + icon
 // (re-mounted with the massing in the links once it is known)
 const mountStepHead = (mq = '') => mountHead($('head'), { zone: true, massing: true, surfaces: 'skin.html' + mq, selected: 'suggest.html' + mq });
 mountStepHead();
-let glazing = {}; // glazing % per compass orientation: { N: 30, S: 40, … }
+let glazing = new Map(); // fenestration % per wall panel: 'wall:floor' -> 30
 let windowsGroup = null;
 const mainView = new Viewer($('viewMain'), { view: 'front' });
 const miniView = new Viewer($('viewMini'), { view: 'back', silhouette: 1.5 });
-buildTable($('bigTable'), ['Selected', 'Total']);
-renderTabsBar();
 init();
 
 async function init() {
   const data = await loadAssemblies();
-  state.categories = data.categories;
   state.assemblies = data.assemblies;
-  state.category = data.categories[0]?.id ?? null;
   state.assemblies.forEach(a => state.byId.set(a.id, a));
-  renderTabs();
-  renderLibrary();
+  // the first selected assembly is ready to apply
+  state.selected = state.byId.get(getSelection().find(id => state.byId.has(id))) ?? null;
   renderSelected();
-  renderMix();
   onSelectionChange(async () => {
     const data = await loadAssemblies();
     state.assemblies = data.assemblies;
@@ -88,105 +86,178 @@ async function init() {
   })();
 }
 
-// ---------- Library ----------
-
-function renderTabs() {
-  const el = $('tabs');
-  el.replaceChildren(
-    ...state.categories.map(c => {
-      const b = document.createElement('button');
-      b.className = 'tab' + (c.id === state.category ? ' active' : '');
-      b.textContent = c.label;
-      b.setAttribute('role', 'tab');
-      b.onclick = () => {
-        state.category = c.id;
-        state.page = 0;
-        renderTabs();
-        renderLibrary();
-      };
-      return b;
-    })
-  );
-}
-
-// Search matches name, description, category and layer names; it looks across all categories.
-function libraryItems() {
-  const q = state.query.trim().toLowerCase();
-  if (!q) return state.assemblies.filter(a => a.category === state.category);
-  const words = q.split(/\s+/);
-  return state.assemblies.filter(a => {
-    const hay = [a.name, a.description, a.category, ...(a.layers ?? []).map(l => l.name)].join(' ').toLowerCase();
-    return words.every(w => hay.includes(w));
-  });
-}
-
-function renderLibrary() {
-  const items = libraryItems();
-  const pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
-  state.page = Math.min(state.page, pages - 1);
-  const pager = $('pager');
-  pager.max = pages - 1;
-  pager.value = state.page;
-  pager.disabled = pages === 1;
-  document.querySelectorAll('#tabs .tab').forEach(t => t.classList.toggle('dim', !!state.query.trim()));
-
-  if (!items.length) {
-    const p = document.createElement('p');
-    p.className = 'explore-empty';
-    p.textContent = `No assemblies match “${state.query.trim()}”.`;
-    return $('libGrid').replaceChildren(p);
-  }
-  const cells = [];
-  for (let i = 0; i < PER_PAGE; i++) {
-    const a = items[state.page * PER_PAGE + i];
-    const cell = document.createElement(a ? 'button' : 'div');
-    cell.className = 'lib-cell' + (a ? '' : ' empty');
-    if (a) {
-      cell.classList.toggle('selected', state.selected?.id === a.id);
-      cell.title = `${a.name}\nClick to select · double-click for detail`;
-      cell.innerHTML = assemblySVG(a.layers ?? [], { title: a.name, stroke: 1.1 });
-      const cap = document.createElement('span');
-      cap.className = 'lib-cap';
-      cap.textContent = a.name.replace(/^Basic Wall:\s*/i, '');
-      cell.append(cap);
-      cell.onclick = () => select(state.selected?.id === a.id ? null : a);
-      cell.ondblclick = () => openDetail(a);
-    }
-    cells.push(cell);
-  }
-  $('libGrid').replaceChildren(...cells);
-}
+// ---------- Exterior Wall Assemblies window ----------
 
 function select(a) {
   state.selected = a;
   if (a) setMode('apply');
-  renderLibrary();
-  renderSelected();
-  renderMix();
-  refresh();
+  highlight();
 }
 
-// Selected assemblies (from page 4), on the right
+// the picked assembly gets the white frame (in place, so a double-click still lands on it)
+function highlight() {
+  $('selList').querySelectorAll('[data-asm]').forEach(b => {
+    const on = state.mode === 'apply' && state.selected?.id === b.dataset.asm;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+
+// One entry per selected assembly: the large image, then the name, its tags and its table
 function renderSelected() {
   const ids = getSelection().filter(id => state.byId.has(id));
   if (!ids.length) {
-    $('selList').innerHTML = '<p class="explore-empty">No assemblies selected yet. Pick some on Assemblies, or use the full library below.</p>';
+    $('selList').innerHTML = '<li class="bk-empty">No assemblies selected yet. Pick them on <a class="link" href="suggest.html">Selected Assemblies</a>.</li>';
     return;
   }
-  $('selList').replaceChildren(...ids.map(id => {
+  const areas = new Map();
+  for (const e of entriesWhere(() => true)) areas.set(e.a.id, (areas.get(e.a.id) ?? 0) + e.area);
+  const counts = new Map();
+  for (const e of entriesWhere(() => true)) counts.set(e.a.id, (counts.get(e.a.id) ?? 0) + 1);
+  // SF on each facade direction (the panel's compass orientation), per assembly
+  const sides = new Map();
+  for (const e of entriesWhere(() => true)) {
+    const m = sides.get(e.a.id) ?? new Map();
+    m.set(e.surface.orientation, (m.get(e.surface.orientation) ?? 0) + e.area);
+    sides.set(e.a.id, m);
+  }
+  $('selList').innerHTML = ids.map(id => {
     const a = state.byId.get(id);
-    const cell = document.createElement('button');
-    cell.className = 'lib-cell sel-item' + (state.selected?.id === id ? ' selected' : '');
-    cell.title = `${a.name}\nClick to select · double-click for detail`;
-    cell.innerHTML = assemblySVG(a.layers ?? [], { title: a.name, stroke: 1.1 });
-    const cap = document.createElement('span');
-    cap.className = 'lib-cap';
-    cap.textContent = a.name;
-    cell.append(cap);
-    cell.onclick = () => select(state.selected?.id === id ? null : a);
-    cell.ondblclick = () => openDetail(a);
-    return cell;
+    const on = state.mode === 'apply' && state.selected?.id === id;
+    const tags = suggestedTags(id);
+    const fin = finishOptions(a);
+    return `<li class="bk-item">
+      <button type="button" class="win bk-draw${on ? ' on' : ''}" data-asm="${esc(id)}" aria-pressed="${on}" title="${esc(a.name)}&#10;Click, then click walls on the massing · double-click for detail">${assemblySVG(a.layers ?? [], { w: 24, h: 34, gap: 7, title: a.name })}</button>
+      <div class="bk-txt">
+        <h3 class="sg-name">${esc(a.name)}</h3>
+        ${tags.length || fin.length ? `<div class="sg-tags">${tags.map(t => `<span class="sg-tag">${esc(TAG_LABEL[t] ?? t)}</span>`).join('')}${fin.length ? finishButton(a, fin) : ''}</div>` : ''}
+        ${rowTable(a, areas.get(id) ?? 0, counts.get(id) ?? 0, sides.get(id))}
+      </div>
+    </li>`;
+  }).join('');
+  $('selList').querySelectorAll('[data-asm]').forEach(b => {
+    const a = state.byId.get(b.dataset.asm);
+    b.onclick = () => select(a);
+    b.ondblclick = () => openDetail(a);
+  });
+  wireFinish();
+  fitList(ids.length);
+}
+
+// Every assembly fits in the frame (Sabina, Dec 9): the images share its height; from four on,
+// the tables tighten. If the text still can't fit, the list scrolls.
+function fitList(n) {
+  const list = $('selList');
+  const gap = n >= 4 ? 18 : 28;
+  const h = list.parentElement.clientHeight;
+  list.classList.toggle('dense', n >= 4);
+  list.style.setProperty('--bk-gap', gap + 'px');
+  list.style.setProperty('--bk-img', Math.max(100, Math.min(270, (h - gap * (n - 1)) / Math.max(1, n))) + 'px');
+}
+window.addEventListener('resize', () => fitList(getSelection().filter(id => state.byId.has(id)).length));
+
+// ---------- Customize Exterior Finish (Sabina, Dec 9) ----------
+// Only where the dataset's facade variant atlas has other colors or patterns of the assembly's
+// exterior material: variants linked to this assembly first, then the rest of that material.
+// A visual choice: variants don't change the assembly's numbers (VARIANT_ATLAS.md).
+function finishOptions(a) {
+  const base = baseFinishFor(a);
+  const { linked, same } = variantsFor(a.id, base?.material_id);
+  return [...linked, ...same];
+}
+
+// Lighter or darker finishes that may help in this climate (Sabina, Dec 9): only where the dataset
+// gives a solar absorptance for the variant (so far its brick variants; RGB alone does not tell
+// reflectance). Hot zones (0–2): at least 0.10 less absorptance than the dataset finish, less
+// cooling load. Cold zones (5–8): at least 0.10 more, more solar gain on sunny walls. Temperate: none.
+const SITE = loadSite();
+const CLIMATE = (() => {
+  const p = profileFor(SITE);
+  return p ? climateClass(p) : null;
+})();
+function helps(v, a) {
+  const def = baseFinishFor(a)?.solar_absorptance;
+  const x = v.solar_absorptance;
+  if (x == null || def == null || !CLIMATE) return false;
+  if (CLIMATE.startsWith('hot')) return x <= def - 0.1;
+  if (CLIMATE === 'cold') return x >= def + 0.1;
+  return false;
+}
+function helpNote(a) {
+  const def = baseFinishFor(a)?.solar_absorptance;
+  const zone = esc(SITE?.label ?? '');
+  return CLIMATE === 'cold'
+    ? `Darker finish: absorbs more sun, more solar gain on sunny walls in zone ${zone} (default absorbs ${Math.round(def * 100)}%).`
+    : `Lighter finish: reflects more sun, less cooling load in zone ${zone} (default absorbs ${Math.round(def * 100)}%).`;
+}
+
+let finOpen = null; // assembly whose finish picker is open
+function finishButton(a, list) {
+  const chosen = chosenVariants()[a.id] ?? '';
+  const better = list.some(v => helps(v, a));
+  const sw = v => `<button type="button" class="bk-sw${v.id === chosen ? ' on' : ''}${helps(v, a) ? ' better' : ''}" data-v="${esc(v.id)}" style="--c:${esc(v.color)}" title="${esc(v.name)} · ${v.module_width_mm}×${v.module_height_mm} mm${v.solar_absorptance != null ? ` · absorbs ${Math.round(v.solar_absorptance * 100)}% of sunlight` : ''}"></button>`;
+  return `<span class="bk-fin">
+    <button type="button" class="bk-fin-btn${better ? ' better' : ''}" data-fin="${esc(a.id)}" aria-expanded="${finOpen === a.id}"${better ? ` title="${esc(helpNote(a))}"` : ''}>Customize Exterior Finish${better ? ' / Improve Performance' : ''}</button>
+    ${finOpen === a.id ? `<span class="win bk-fin-pop" data-for="${esc(a.id)}">
+      ${better ? `<span class="bk-fin-help"><i class="bk-dot"></i>${helpNote(a)}</span>` : ''}
+      <button type="button" class="bk-fin-def${chosen ? '' : ' on'}" data-v="">Dataset default</button>
+      <span class="bk-sws">${list.map(sw).join('')}</span>
+      <span class="bk-fin-name">${esc(list.find(v => v.id === chosen)?.name ?? '')}</span>
+    </span>` : ''}
+  </span>`;
+}
+
+function wireFinish() {
+  $('selList').querySelectorAll('[data-fin]').forEach(b => (b.onclick = e => {
+    e.stopPropagation();
+    finOpen = finOpen === b.dataset.fin ? null : b.dataset.fin;
+    renderSelected();
   }));
+  $('selList').querySelectorAll('.bk-fin-pop').forEach(pop => {
+    const id = pop.dataset.for;
+    pop.onclick = e => e.stopPropagation();
+    pop.querySelectorAll('[data-v]').forEach(v => {
+      v.onmouseenter = () => (pop.querySelector('.bk-fin-name').textContent = v.title.split(' · ').filter((t, i) => i !== 1).join(' · '));
+      v.onclick = () => {
+        setVariant(id, v.dataset.v || null);
+        state.panels.forEach(paint);
+        renderSelected();
+      };
+    });
+  });
+}
+document.addEventListener('click', () => {
+  if (finOpen) {
+    finOpen = null;
+    renderSelected();
+  }
+});
+
+// Two rows (Sabina, Dec 9): the assembly itself, per SF, and the surfaces it is applied to on this
+// massing, in total (area and share of the facade, embodied carbon A1–A3, material & labor cost).
+// Same columns as the Facade Assembly Summary table on the Export page.
+const FACADE_NAME = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest' };
+const FACADE_ORDER = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function rowTable(a, area, count, sides = new Map()) {
+  const total = state.massing?.wallArea ?? 0;
+  const num = (v, d = 0) => (v == null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const gwp = a.embodied_carbon?.gwp_a1a3_kgco2e_per_sf ?? null;
+  const mat = a.cost?.material_per_sf ?? null, lab = a.cost?.labor_per_sf ?? null;
+  const cost = mat != null && lab != null ? mat + lab : null;
+  const u = a.u_factor ?? null;
+  const thermal = u == null ? '—' : `U-${u.toFixed(3)} <span class="bk-r">R-${(1 / u).toFixed(1)}${a.u_verified ? '' : ' ⚠'}</span>`;
+  const applied = count ? `Applied<small>${count} ${count === 1 ? 'surface' : 'surfaces'}</small>` : 'Applied<small>not yet</small>';
+  return `<div class="xp-table-wrap bk-table"><table class="xp-table">
+    <thead><tr><th scope="col"></th><th scope="col">Area</th><th scope="col">Carbon A1–A3</th><th scope="col">U · R, IP</th><th scope="col">Material + labor</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Assembly</th><td>per SF</td><td>${gwp != null ? `${num(gwp, 2)} kg CO₂e/SF` : '—'}</td><td>${thermal}</td><td>${cost != null ? `$${num(cost, 2)}/SF` : '—'}</td></tr>
+      <tr><th scope="row">${applied}</th>
+        <td>${num(area)} SF${total ? `<small>${((area / total) * 100).toFixed(1)}% of facade</small>` : ''}${FACADE_ORDER.filter(k => sides.has(k)).map(k => `<small class="bk-side">${FACADE_NAME[k]} ${num(sides.get(k))} SF</small>`).join('')}</td>
+        <td>${gwp != null ? `${num(gwp * area)} kg CO₂e` : '—'}</td>
+        <td>${area ? thermal : '—'}</td>
+        <td>${cost != null ? `$${num(cost * area)}` : '—'}</td></tr>
+    </tbody>
+  </table></div>`;
 }
 
 function openDetail(a) {
@@ -194,104 +265,22 @@ function openDetail(a) {
   location.href = 'assembly.html?id=' + encodeURIComponent(a.id) + m;
 }
 
-// Flat facade swatch (the pattern the assembly paints on the massing)
-function swatch(pattern) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 120;
-  drawSwatch(c, pattern);
-  return c;
-}
-
-// "Selected material mix": every assembly applied on this massing, plus the selected one
-// and the existing-to-remain marker if used. Click a square to pick it.
-function renderMix() {
-  const used = new Set(state.assignments.values());
-  const ids = [...new Set([...(state.selected ? [state.selected.id] : []), ...used])].filter(id => state.byId.has(id));
-  const squares = ids.map(id => {
-    const a = state.byId.get(id);
-    const b = document.createElement('button');
-    b.className = 'mix-sq' + (state.mode === 'apply' && state.selected?.id === id ? ' selected' : '');
-    b.title = a.name;
-    const sw = finishSwatch(a, 60);
-    sw.style.width = sw.style.height = '';
-    b.append(sw);
-    b.onclick = () => select(a);
-    return b;
-  });
-  const ex = document.createElement('button');
-  ex.className = 'mix-sq existing' + (state.mode === 'existing' ? ' selected' : '') + (used.has(EXISTING) ? '' : ' unused');
-  ex.title = 'Existing facade to remain';
-  ex.append(swatch({ type: 'existing', w: 6, h: 6 }));
-  ex.onclick = () => setMode(state.mode === 'existing' ? 'apply' : 'existing');
-  squares.push(ex);
-  // keep the strip at four or more slots, like the sketch
-  while (squares.length < 4) {
-    const e = document.createElement('div');
-    e.className = 'mix-sq empty';
-    squares.push(e);
-  }
-  $('mix').replaceChildren(...squares);
-
-  const d = $('mixDetail');
-  if (state.mode === 'existing') {
-    d.innerHTML = `<div class="mix-name">Existing facade to remain</div>
-      <div class="mix-meta">Click walls to mark them; click again to unmark. Excluded from assembly totals.</div>`;
-  } else if (state.selected) {
-    const a = state.selected;
-    const area = entriesWhere(s => state.assignments.get(s.key) === a.id).reduce((s, e) => s + e.area, 0);
-    d.innerHTML = `<div class="mix-name"></div>
-      <div class="mix-meta">${a.depth_in} in deep · ${a.r_label} · ${area ? fmtInt(area) + ' SF applied' : 'not applied yet'}</div>
-      <label class="mix-fin"><span>Exterior finish</span><select aria-label="Exterior finish"></select></label>
-      <a class="cta" href="#">Open detail →</a>`;
-    d.querySelector('.mix-name').textContent = a.name;
-    finishPicker(d.querySelector('.mix-fin select'), a);
-    d.querySelector('.cta').onclick = e => {
-      e.preventDefault();
-      openDetail(a);
-    };
-  } else {
-    d.innerHTML = '<div class="mix-meta">Pick an assembly below, then click walls on the model.</div>';
-  }
-}
-
-// Exterior finish of the selected assembly: the dataset's default look, or a variant from the
-// dataset's façade variant atlas (same material, linked to this assembly first). A visual choice:
-// variants don't change the assembly's numbers (VARIANT_ATLAS.md).
-function finishPicker(sel, a) {
-  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const base = baseFinishFor(a);
-  const { linked, same } = variantsFor(a.id, base?.material_id);
-  const opt = v => `<option value="${v.id}">${esc(v.name)} · ${v.module_width_mm}×${v.module_height_mm} mm</option>`;
-  const chosen = chosenVariants()[a.id] ?? '';
-  const def = defaultLookFor(a);
-  sel.innerHTML = `<option value="">Dataset default${def ? ' · ' + esc(def.name) : ''}</option>` +
-    (linked.length ? `<optgroup label="Variants for this assembly">${linked.map(opt).join('')}</optgroup>` : '') +
-    (same.length ? `<optgroup label="Other ${esc(base?.material_id ?? '')} variants">${same.map(opt).join('')}</optgroup>` : '');
-  sel.value = chosen;
-  sel.disabled = !linked.length && !same.length;
-  sel.onchange = () => {
-    setVariant(a.id, sel.value || null);
-    state.panels.forEach(paint);
-    renderMix();
-    renderSelected();
-    renderLibrary();
-  };
-}
-
 function setMode(mode) {
   state.mode = mode;
-  document.querySelectorAll('.seg [data-mode]').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === mode);
-    b.setAttribute('aria-checked', b.dataset.mode === mode);
-  });
+  renderExistModes();
+  $('drawCut').classList.toggle('active', mode === 'cut');
+  $('drawCut').setAttribute('aria-pressed', mode === 'cut');
+  if (mode !== 'cut') {
+    $('pickInfo').textContent = '';
+    cutStart = null;
+    cutMark.visible = cutPreview.visible = false;
+  }
+  renderApplyModes();
+  renderGlazeModes();
+  renderClearModes();
   $('viewMain').classList.toggle('mode-existing', mode === 'existing');
-  renderMix();
+  highlight();
 }
-
-$('pager').addEventListener('input', e => {
-  state.page = +e.target.value;
-  renderLibrary();
-});
 
 // ---------- Massing / 3D ----------
 
@@ -313,49 +302,60 @@ async function loadCurrentMassing() {
   scene.add(createMassingGroup(state.massing));
   const floorSet = loadFloorSet(info.id);
   scene.add(createFloorLines(floorLineGroups(floorSet, state.massing)));
-  const counts = floorStacks(floorSet, state.massing).map(st => st.cfg.count);
-  $('floorKey').hidden = false;
-  $('floorCount').textContent = counts.length > 1
-    ? `${counts.join(' + ')} floors by volume`
-    : `${counts[0]} ${counts[0] === 1 ? 'floor' : 'floors'}`;
   const mq = '?m=' + encodeURIComponent(info.id);
-  $('floorEdit').href = 'skin.html' + mq;
   mountStepHead(mq);
   $('toExport').href = 'export.html' + mq;
-  $('addMore').href = 'suggest.html' + mq;
-  glazing = loadGlazing(info.id);
-  state.panels = buildPanels(state.massing, floorSet);
-  scene.add(createPanelGroup(state.massing, state.panels));
+  const saved = storageGet(projectKey());
+  state.basePanels = buildPanels(state.massing, floorSet);
+  state.cuts = Array.isArray(saved?.cuts) ? saved.cuts : [];
+  glazing = readGlazing(loadGlazing(info.id));
   state.scene = scene;
+  rebuildPanels();
+  $('undoCut').disabled = !state.cuts.length;
   drawGlazing();
+  scene.add(cutMark, cutPreview);
+  cutMark.visible = cutPreview.visible = false;
   state.hover = overlay(0.08);
   state.pickMark = overlay(0.2);
   scene.add(state.hover, state.pickMark);
   mainView.setScene(scene, state.massing.viewBounds);
   miniView.setScene(scene, state.massing.viewBounds);
 
-  const saved = storageGet(projectKey());
   if (saved?.assignments) {
     // older saves are keyed by whole wall; those spread to every floor of the wall
     const keys = new Set(state.panels.map(p => p.key));
     for (const [k, id] of Object.entries(expandWallKeys(saved.assignments, state.panels))) {
       if ((id === EXISTING || state.byId.has(id)) && keys.has(k)) state.assignments.set(k, id);
     }
-    calculate();
   }
+  calculate();
   state.panels.forEach(paint);
-  mountPickModes($('pickModes'), () => setOverlay(state.hover, null));
+  renderApplyModes();
+  renderExistModes();
+  renderGlazeModes();
+  renderClearModes();
 }
 
-// ---------- Glazing (window-to-wall ratio per elevation) ----------
+// ---------- Fenestration Percentage (Sabina, Dec 9) ----------
+// One field: type a percentage, pick All New Walls / Entire Floor / Entire Surface / Individual
+// Wall, then click the massing; those walls get that window-to-wall ratio. Kept per wall panel
+// ('wall:floor' keys) under the same storage key as before; older saves (one % per compass
+// orientation) spread to every panel facing that way.
+const ORIENT_IDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function readGlazing(saved) {
+  if (saved?.v === 2) return new Map(Object.entries(saved.panels ?? {}));
+  const out = new Map();
+  for (const p of state.basePanels) if (ORIENT_IDS.includes(p.orientation) && saved?.[p.orientation] > 0) out.set(p.key, saved[p.orientation]);
+  return out;
+}
+const writeGlazing = () => saveGlazing(state.massingInfo.id, { v: 2, panels: Object.fromEntries(glazing) });
 
-const ORIENTS = [['N', 'North'], ['NE', 'Northeast'], ['E', 'East'], ['SE', 'Southeast'], ['S', 'South'], ['SW', 'Southwest'], ['W', 'West'], ['NW', 'Northwest']];
-
-// windowLayout() takes "styles" with a ratio and the style of each surface: here one per orientation
+// windowLayout() takes "styles" with a ratio and the style of each surface: one style per % used
 function glazingSkin() {
+  const pcts = [...new Set(glazing.values())];
   return {
-    styles: ORIENTS.map(([id]) => ({ id, wwr: glazing[id] ?? 0 })),
-    surfaces: Object.fromEntries(state.panels.map(p => [p.key, p.orientation])),
+    styles: pcts.map(v => ({ id: 'g' + v, wwr: v })),
+    surfaces: Object.fromEntries([...glazing].map(([k, v]) => [k, 'g' + v])),
   };
 }
 
@@ -364,46 +364,83 @@ function drawGlazing() {
     state.scene.remove(windowsGroup);
     windowsGroup.traverse(o => o.geometry?.dispose());
   }
-  const layout = windowLayout(state.panels, glazingSkin());
+  const layout = windowLayout(state.basePanels, glazingSkin()); // windows by whole panel, not by subdivided piece
   windowsGroup = createWindows(layout, { real: true });
-  windowsGroup.visible = $('showWin').checked;
   state.scene.add(windowsGroup);
-  renderGlazing(layout);
+  state.glazedArea = layout.area;
 }
 
-function renderGlazing(layout) {
-  const rects = layout.walls.flatMap(l => l.rects);
-  const total = state.massing.wallArea;
-  const rows = ORIENTS.map(([id, label]) => {
-    const wa = state.panels.filter(p => p.orientation === id).reduce((a, p) => a + p.area, 0);
-    if (!wa) return null;
-    const ga = rects.filter(r => r.styleId === id).reduce((a, r) => a + r.area, 0);
-    const row = document.createElement('div');
-    row.className = 'gl-row gl-elev';
-    const name = document.createElement('span');
-    name.innerHTML = '<b></b><small></small>';
-    name.querySelector('b').textContent = label;
-    name.querySelector('small').textContent = fmtInt(wa) + ' SF of wall';
-    const field = document.createElement('label');
-    field.className = 'f-unit';
-    field.innerHTML = `<input type="number" min="0" max="90" step="5" aria-label="Glazing percent, ${label}"> %`;
-    const input = field.querySelector('input');
-    input.value = glazing[id] ?? 0;
-    input.onchange = () => {
-      glazing[id] = Math.max(0, Math.min(90, Math.round(+input.value || 0)));
-      saveGlazing(state.massingInfo.id, glazing);
-      drawGlazing();
-    };
-    const drawn = document.createElement('span');
-    drawn.className = 'gl-drawn';
-    drawn.textContent = Math.round((ga / wa) * 100) + '% drawn';
-    row.append(name, field, drawn);
-    return row;
-  }).filter(Boolean);
-  const sum = document.createElement('div');
-  sum.className = 'i-row';
-  sum.innerHTML = `<span><b>Whole facade</b><small>${fmtInt(layout.area)} SF of glazing</small></span><span><b>${total ? Math.round((layout.area / total) * 100) : 0}%</b></span>`;
-  $('glazing').replaceChildren(...rows, sum);
+function glaze(surfaces) {
+  const v = Math.max(0, Math.min(90, Math.round(+$('glazePct').value || 0)));
+  for (const s of surfaces) {
+    const k = s.parentKey ?? s.key;
+    if (v) glazing.set(k, v);
+    else glazing.delete(k);
+  }
+  writeGlazing();
+  drawGlazing();
+}
+
+// Mark Existing Walls to Remain: the same four choices (Sabina, Dec 9); a click marks the set, a
+// click on a set already marked unmarks it. All New Walls is left out here.
+function renderExistModes() {
+  if (state.existPick === 'all') state.existPick = 'one';
+  $('existModes').innerHTML = APPLY_MODES.filter(m => m.id !== 'all').map(m => { // no All New Walls here (Sabina, Dec 9)
+    const on = state.mode === 'existing' && m.id === state.existPick;
+    return `<button type="button" role="radio" data-em="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
+  }).join('');
+  $('existModes').querySelectorAll('[data-em]').forEach(b => (b.onclick = () => {
+    const again = state.mode === 'existing' && state.existPick === b.dataset.em;
+    state.existPick = b.dataset.em;
+    setOverlay(state.hover, null);
+    setMode(again ? 'apply' : 'existing'); // clicking the active one again turns marking off
+  }));
+}
+
+// Clear (Sabina, Dec 9): Clear All empties every surface at once; Entire Surface / Individual Wall
+// arm a mode in which a click empties that wall on every floor / that one surface. Clearing takes
+// off the assembly, the existing-to-remain mark and the fenestration %; subdivision lines stay
+// (Undo Line takes those away).
+const CLEAR_MODES = [
+  { id: 'all', label: 'Clear All' },
+  { id: 'wall', label: 'Entire Surface' },
+  { id: 'one', label: 'Individual Wall' },
+];
+function clearSurfaces(set) {
+  assign(set, null);
+  for (const s of set) glazing.delete(s.parentKey ?? s.key);
+  writeGlazing();
+  drawGlazing();
+}
+function renderClearModes() {
+  $('clearModes').innerHTML = CLEAR_MODES.map(m => {
+    const on = state.mode === 'clear' && m.id === state.clearPick;
+    return `<button type="button" role="radio" data-cm="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
+  }).join('');
+  $('clearModes').querySelectorAll('[data-cm]').forEach(b => (b.onclick = () => {
+    if (b.dataset.cm === 'all') {
+      if (state.massing) clearSurfaces(state.panels);
+      setMode('apply');
+      return refresh();
+    }
+    const again = state.mode === 'clear' && state.clearPick === b.dataset.cm;
+    state.clearPick = b.dataset.cm;
+    setOverlay(state.hover, null);
+    setMode(again ? 'apply' : 'clear');
+  }));
+}
+
+function renderGlazeModes() {
+  const cur = state.glazePick;
+  $('glazeModes').innerHTML = APPLY_MODES.map(m => {
+    const on = state.mode === 'glazing' && m.id === cur;
+    return `<button type="button" role="radio" data-gm="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
+  }).join('');
+  $('glazeModes').querySelectorAll('[data-gm]').forEach(b => (b.onclick = () => {
+    state.glazePick = b.dataset.gm;
+    setOverlay(state.hover, null);
+    setMode('glazing');
+  }));
 }
 
 function showEmpty(msg) {
@@ -469,6 +506,192 @@ function paint(s) {
   s.mesh.material = id ? materialFor(id === EXISTING ? EXISTING_LOOK : state.byId.get(id)) : defaultWall;
 }
 
+// ---------- Surface-by-Surface Breakdown (Sabina, Dec 9) ----------
+// A dropdown under the menus: one line per surface (a wall on one floor, or a piece of it after a
+// subdivision line) with whether it is existing to remain, its fenestration % and its assembly.
+// Click a line (or a wall on the preview) to select it: its values turn into controls, and changes
+// show on the preview at once.
+let surfSel = null; // key of the selected surface
+
+function surfaceLabel(p) {
+  const part = p.key.includes('.') ? ` · part ${p.key.split('.').slice(1).join('').toUpperCase()}` : '';
+  return `Wall ${p.wall.index + 1} · floor ${p.floor}${part}`; // walls counted from 1
+}
+
+function renderSurfaces() {
+  const body = $('surfaceRows');
+  if (!body || !state.panels.length) return;
+  const sel = getSelection().filter(id => state.byId.has(id));
+  const rows = [...state.panels].sort((a, b) => a.wall.index - b.wall.index || a.floor - b.floor || a.key.localeCompare(b.key));
+  body.innerHTML = rows.map(p => {
+    const id = state.assignments.get(p.key);
+    const existing = id === EXISTING;
+    const a = existing ? null : state.byId.get(id);
+    const g = glazing.get(p.parentKey ?? p.key) ?? 0;
+    const on = surfSel === p.key;
+    const name = `<th scope="row">${esc(surfaceLabel(p))}<small>${FACADE_NAME[p.orientation] ?? p.orientation} · ${fmtInt(p.area)} SF</small></th>`;
+    if (!on) {
+      return `<tr data-surf="${esc(p.key)}">${name}<td>${existing ? 'Yes' : '—'}</td><td>${g ? g + '%' : '—'}</td><td>${a ? esc(a.name) : '—'}</td></tr>`;
+    }
+    const ids = [...new Set([...sel, ...(a ? [a.id] : [])])];
+    return `<tr data-surf="${esc(p.key)}" class="on">${name}
+      <td><label class="bk-check"><input type="checkbox" data-f="existing"${existing ? ' checked' : ''}> Yes</label></td>
+      <td><label class="bk-pct"><input type="number" data-f="glazing" min="0" max="90" step="5" value="${g || ''}" placeholder="type"> %</label></td>
+      <td><select data-f="assembly"${existing ? ' disabled' : ''}><option value="">—</option>${ids.map(x => `<option value="${esc(x)}"${a?.id === x ? ' selected' : ''}>${esc(state.byId.get(x).name)}</option>`).join('')}</select></td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('tr[data-surf]').forEach(tr => {
+    const p = state.panels.find(q => q.key === tr.dataset.surf);
+    tr.onclick = e => {
+      if (e.target.closest('input, select, label')) return;
+      selectSurface(surfSel === p.key ? null : p);
+    };
+    tr.querySelectorAll('[data-f]').forEach(c => (c.onchange = () => {
+      if (c.dataset.f === 'existing') assign([p], c.checked ? EXISTING : null);
+      if (c.dataset.f === 'assembly') assign([p], c.value || null);
+      if (c.dataset.f === 'glazing') {
+        const v = Math.max(0, Math.min(90, Math.round(+c.value || 0)));
+        const k = p.parentKey ?? p.key;
+        if (v) glazing.set(k, v);
+        else glazing.delete(k);
+        writeGlazing();
+        drawGlazing();
+      }
+      refresh();
+    }));
+  });
+}
+
+function selectSurface(p) {
+  surfSel = p?.key ?? null;
+  state.picked = p;
+  mark(state.pickMark, p);
+  renderSurfaces();
+  if (p) $('surfaceRows').querySelector('tr.on')?.scrollIntoView({ block: 'nearest' });
+}
+
+// ---------- Subdivide Surface (Sabina, Dec 9) ----------
+// Draw Line: click a point on a wall's outline, then a second point on the same wall's outline;
+// the line splits that wall into two surfaces (cuts.js). Both ends snap to the outline (corners
+// first); the panel keeps its assembly on both sides. Undo Line takes the last line away.
+let cutStart = null; // { p, uy } while drawing
+const cutMark = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: INK_HEX, size: 9, sizeAttenuation: false, depthTest: false }));
+const cutPreview = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: INK_HEX, depthTest: false }));
+cutMark.renderOrder = cutPreview.renderOrder = 10;
+let cutLines = null;
+
+function rebuildPanels() {
+  if (state.panelGroup) {
+    state.panelGroup.traverse(o => o !== state.panelGroup && o.geometry?.dispose());
+    state.scene.remove(state.panelGroup);
+  }
+  state.panels = applyCuts(state.basePanels, state.cuts);
+  state.panelGroup = createPanelGroup(state.massing, state.panels);
+  state.scene.add(state.panelGroup);
+  state.panels.forEach(paint);
+  drawCutLines();
+}
+
+// The lines drawn so far, just off the wall so they show over the finish
+function drawCutLines() {
+  if (cutLines) {
+    cutLines.geometry.dispose();
+    state.scene.remove(cutLines);
+  }
+  const pts = [];
+  for (const c of state.cuts) {
+    const p = state.basePanels.find(q => q.key === c.key.split('.')[0]);
+    if (p) pts.push(fromUY(p, c.a, 0.05), fromUY(p, c.b, 0.05));
+  }
+  cutLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: INK_HEX }));
+  state.scene.add(cutLines);
+}
+
+function cutHover(p, point) {
+  if (!p || !point) {
+    cutMark.visible = false;
+    cutPreview.visible = !!cutStart;
+    return null;
+  }
+  const target = cutStart && cutStart.p !== p ? null : p; // the second point stays on the same surface
+  const uy = target ? snapToOutline(outlineOf(target), toUY(p.wall, point)) : null;
+  cutMark.visible = !!uy;
+  if (uy) cutMark.geometry.setFromPoints([fromUY(p, uy, 0.06)]);
+  if (cutStart) {
+    cutPreview.visible = true;
+    cutPreview.geometry.setFromPoints([fromUY(cutStart.p, cutStart.uy, 0.06), uy ? fromUY(p, uy, 0.06) : point]);
+  }
+  return uy;
+}
+
+function cutClick(p, point) {
+  const uy = cutHover(p, point);
+  if (!uy) return;
+  if (!cutStart) {
+    cutStart = { p, uy };
+    $('pickInfo').textContent = 'Now click a second point on the same surface outline';
+    return;
+  }
+  const a = cutStart.uy;
+  cutStart = null;
+  cutPreview.visible = false;
+  const parts = splitPanel(p, a, uy);
+  if (!parts) return ($('pickInfo').textContent = 'That line does not cross the surface; pick points on two different edges');
+  state.cuts.push({ key: p.key, a, b: uy });
+  $('pickInfo').textContent = 'Surface subdivided. Click an outline to start another line';
+  // both new surfaces keep the assembly and the existing-to-remain mark of the one they came from
+  const id = state.assignments.get(p.key);
+  state.assignments.delete(p.key);
+  if (id) parts.forEach(q => state.assignments.set(q.key, id));
+  afterCuts();
+}
+
+function undoCut() {
+  const c = state.cuts.pop();
+  if (!c) return;
+  // the two surfaces join again; the first one's assembly stays
+  const id = state.assignments.get(c.key + '.a') ?? state.assignments.get(c.key + '.b');
+  for (const k of [...state.assignments.keys()]) if (k.startsWith(c.key + '.')) state.assignments.delete(k);
+  if (id) state.assignments.set(c.key, id);
+  afterCuts();
+}
+
+function afterCuts() {
+  rebuildPanels();
+  setOverlay(state.hover, null);
+  calculate();
+  autosave();
+  $('undoCut').disabled = !state.cuts.length;
+  refresh();
+}
+
+// Apply Assembly to (Sabina, Dec 9), in her order and words. "All New Walls" skips walls marked
+// existing to remain; "Entire Surface" is the clicked wall on every floor.
+const APPLY_MODES = [
+  { id: 'all', label: 'All New Walls' },
+  { id: 'floor', label: 'Entire Floor' },
+  { id: 'wall', label: 'Entire Surface' },
+  { id: 'one', label: 'Individual Wall' },
+];
+const clickMode = () => (state.mode === 'glazing' ? state.glazePick : state.mode === 'existing' ? state.existPick : state.mode === 'clear' ? state.clearPick : getPickMode());
+const clickSet = (p, mode) => {
+  const set = pickSet(state.panels, p, mode);
+  return mode === 'all' && state.mode !== 'existing' && state.mode !== 'clear' ? set.filter(q => state.assignments.get(q.key) !== EXISTING) : set;
+};
+function renderApplyModes() {
+  if (!APPLY_MODES.some(m => m.id === getPickMode())) setPickMode('one');
+  const cur = getPickMode();
+  $('applyModes').innerHTML = APPLY_MODES.map(m => {
+    const on = state.mode === 'apply' && m.id === cur;
+    return `<button type="button" role="radio" data-am="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
+  }).join('');
+  $('applyModes').querySelectorAll('[data-am]').forEach(b => (b.onclick = () => {
+    setPickMode(b.dataset.am);
+    setOverlay(state.hover, null);
+    setMode('apply');
+  }));
+}
+
 // A click takes the set the SELECT mode names (one wall on one floor … all surfaces); hover previews it
 function wireViewer(view) {
   let down = null;
@@ -477,30 +700,48 @@ function wireViewer(view) {
     const roofs = state.massing.surfaces.filter(s => s.kind !== 'wall').map(s => s.mesh);
     return view.pick(e, [...state.panels.map(p => p.mesh), ...roofs])?.userData.panel ?? null;
   };
+  // the wall surface and the point on it under the pointer
+  const hitAt = e => {
+    const p = panelAt(e);
+    const hit = p && view.raycaster.intersectObject(p.mesh, false)[0];
+    return { p, point: hit?.point ?? null };
+  };
   view.canvas.addEventListener('pointerdown', e => (down = { x: e.clientX, y: e.clientY }));
   view.canvas.addEventListener('pointermove', e => {
     if (!state.massing || e.buttons) return;
+    if (state.mode === 'cut') {
+      const { p, point } = hitAt(e);
+      cutHover(p, point);
+      view.canvas.style.cursor = p ? 'crosshair' : '';
+      return;
+    }
     const p = panelAt(e);
-    const set = p ? pickSet(state.panels, p, e.shiftKey ? 'one' : getPickMode()) : null;
+    const set = p ? clickSet(p, e.shiftKey ? 'one' : clickMode()) : null;
     setOverlay(state.hover, set);
-    $('pickInfo').textContent = p ? describeSet(set, p, e.shiftKey ? 'one' : getPickMode()) : '';
     view.canvas.style.cursor = p ? 'pointer' : '';
   });
   view.canvas.addEventListener('pointerleave', () => {
     setOverlay(state.hover, null);
-    $('pickInfo').textContent = '';
   });
   view.canvas.addEventListener('pointerup', e => {
     if (!down || e.button !== 0 || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (state.mode === 'cut') {
+      const { p, point } = hitAt(e);
+      return cutClick(p, point);
+    }
     const p = panelAt(e);
     if (!p) return;
-    const set = pickSet(state.panels, p, getPickMode());
-    if (e.altKey) assign(set, null);
+    const set = clickSet(p, clickMode());
+    if (!e.shiftKey && state.mode === 'glazing') glaze(set); // 0 or empty removes the windows
+    else if (!e.shiftKey && state.mode === 'clear') clearSurfaces(set);
+    else if (e.altKey) assign(set, null);
     else if (!e.shiftKey && state.mode === 'existing') assign(set, set.every(q => state.assignments.get(q.key) === EXISTING) ? null : EXISTING);
     else if (!e.shiftKey && state.selected) assign(set, state.selected.id);
     state.picked = p;
+    surfSel = p.key; // the clicked wall is selected in the Surface-by-Surface Breakdown too
     mark(state.pickMark, p);
     refresh();
+    $('surfaceRows').querySelector('tr.on')?.scrollIntoView({ block: 'nearest' });
   });
   view.canvas.addEventListener('dblclick', () => view.reset());
 }
@@ -511,8 +752,7 @@ function assign(surfaces, id) {
     else state.assignments.delete(s.key);
     paint(s);
   }
-  state.stale = true;
-  renderMix();
+  calculate(); // totals follow every change (the Export page reads them)
   autosave();
 }
 
@@ -520,7 +760,7 @@ function assign(surfaces, id) {
 function autosave() {
   if (!state.massingInfo) return;
   const prev = storageGet(projectKey()) ?? {};
-  storageSet(projectKey(), { ...prev, ...projectData(), totals: state.stale ? prev.totals ?? null : state.totals });
+  storageSet(projectKey(), { ...prev, ...projectData() });
 }
 
 // ---------- Calculations ----------
@@ -542,16 +782,12 @@ function calculate() {
     walls: state.panels,
     existingArea: existingArea(),
   });
-  state.stale = false;
-  document.querySelectorAll('.actions .muted').forEach(b => b.classList.remove('muted'));
 }
 
 function refresh() {
-  const sel = state.selected;
-  const selected = sel ? summarize(entriesWhere(s => state.assignments.get(s.key) === sel.id), { fallback: sel }) : {};
   const p = state.picked;
-  fillTable($('bigTable'), [selected, state.totals ?? {}]);
-  $('bigTable').classList.toggle('stale', state.stale && !!state.totals);
+  renderSelected();
+  renderSurfaces();
 
   const m = state.massing;
   if (!m) return ($('status').textContent = '');
@@ -561,49 +797,8 @@ function refresh() {
   $('status').textContent =
     `${state.massingInfo.name} · ${fmtInt(m.wallArea)} SF facade · ${pct(done)} assigned` +
     (ex ? ` · ${pct(ex)} existing to remain` : '') +
+    (state.glazedArea ? ` · ${pct(state.glazedArea)} glazed` : '') +
     (p ? ` · wall ${p.wall.index} (${p.orientation}), floor ${p.floor}: ${state.byId.get(state.assignments.get(p.key))?.name ?? (state.assignments.get(p.key) === EXISTING ? 'existing to remain' : 'no assembly')}` : '');
-}
-
-function buildTable(el, headers) {
-  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const head = `<div class="dt-row dt-head"><span></span>${headers.map(h => `<span>${h}</span>`).join('')}</div>`;
-  const body = SECTIONS.map(sec => `
-    <section class="dt-section" data-section="${sec.id}" ${sec.id === tab ? '' : 'hidden'}>
-      ${sec.groups.map(g => `
-        <div class="dt-group">
-          <div class="dt-cat">${esc(g.cat)}</div>
-          ${g.rows.map(([label, key, unit]) => `
-            <div class="dt-row"><span>${esc(label)}<small>${esc(unit)}</small></span><span data-k="${key}" data-c="0"></span><span data-k="${key}" data-c="1"></span></div>`).join('')}
-        </div>`).join('')}
-    </section>`).join('');
-  el.innerHTML = head + body;
-}
-
-
-function renderTabsBar() {
-  const bar = $('panelTabs');
-  bar.replaceChildren(...SECTIONS.map(sec => {
-    const b = document.createElement('button');
-    b.textContent = sec.title;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', sec.id === tab);
-    b.classList.toggle('active', sec.id === tab);
-    b.onclick = () => {
-      tab = sec.id;
-      storageSet('buildskin:tab', tab);
-      renderTabsBar();
-      document.querySelectorAll('#bigTable .dt-section').forEach(el => (el.hidden = el.dataset.section !== tab));
-    };
-    return b;
-  }));
-}
-
-function fillTable(el, cols) {
-  el.querySelectorAll('[data-k]').forEach(span => {
-    const v = cols[span.dataset.c][span.dataset.k] ?? '—';
-    span.textContent = v;
-    span.classList.toggle('nodata', v === NO_DATA || v === 'Not modeled');
-  });
 }
 
 // ---------- Actions ----------
@@ -620,50 +815,31 @@ function projectData() {
     savedAt: new Date().toISOString(),
     massing: { id: state.massingInfo.id, name: state.massingInfo.name, units: state.massingInfo.units, up: state.massingInfo.up },
     assignments: Object.fromEntries(state.assignments),
+    cuts: state.cuts, // subdivision lines (cuts.js); keys like '3:1.a' come from them
     totals: state.totals,
   };
 }
 
-function slug() {
-  return (state.massingInfo?.name ?? 'project').replace(/[^\w-]+/g, '-').toLowerCase();
-}
 
 function wireActions() {
-  $('btnCalc').onclick = () => {
-    if (!state.massing) return;
-    calculate();
-    refresh();
+  $('drawCut').onclick = () => {
+    setOverlay(state.hover, null);
+    setMode(state.mode === 'cut' ? 'apply' : 'cut');
+    $('pickInfo').textContent = state.mode === 'cut' ? 'Click a point on a surface outline to start the line' : '';
   };
-  $('btnImage').onclick = () => {
-    if (!state.massing) return;
-    mainView.render();
-    const a = Object.assign(document.createElement('a'), { href: mainView.canvas.toDataURL('image/png'), download: `${slug()}-buildskin.png` });
-    document.body.append(a);
-    a.click();
-    a.remove();
-  };
-  $('showWin').onchange = () => windowsGroup && (windowsGroup.visible = $('showWin').checked);
-  $('applyAll').onclick = () => {
-    if (state.massing && state.selected) assign(state.panels, state.selected.id);
-    refresh();
-  };
-  $('clearAll').onclick = () => {
-    if (state.massing) assign(state.panels, null);
-    refresh();
-  };
-  document.querySelectorAll('.seg [data-mode]').forEach(b => (b.onclick = () => setMode(b.dataset.mode)));
-  $('search').addEventListener('input', e => {
-    state.query = e.target.value;
-    state.page = 0;
-    renderLibrary();
-  });
+  $('undoCut').onclick = undoCut;
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || e.target === $('search')) return;
+    if (e.key !== 'Escape') return;
+    if (state.mode === 'cut' && cutStart) {
+      cutStart = null;
+      cutPreview.visible = false;
+      return;
+    }
     state.selected = null;
     state.picked = null;
+    surfSel = null;
     mark(state.pickMark, null);
     setMode('apply');
-    renderLibrary();
     refresh();
   });
 }

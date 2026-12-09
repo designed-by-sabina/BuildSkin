@@ -10,14 +10,23 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/file-warning.js"></script>
 </head>
-<body class="page-build">
-  <header class="app-head">
-    <a class="brand" href="index.html">BuildSkin</a>
-    <span class="crumb"><a id="back" href="suggest.html">← Suggest Exterior Wall Assemblies</a> · <span id="viewName">Custom assembly builder</span></span>
-    <nav class="page-nav" id="nav"></nav>
-  </header>
+<body class="sh-page page-build">
+  <header class="sh-head" id="head"></header>
 
-  <main class="b-work">
+  <!-- Vocabulary (?view=vocab), simplified Dec 9: one grid of assembly types, each a white window with a
+       checkbox that adds it to Selected Assemblies; clicking the drawing opens it in Customize Assembly -->
+  <main class="sg vc" id="vocab" hidden>
+    <div class="vc-top">
+      <h1 class="sh-h">Exterior Wall Assembly Vocabulary</h1>
+    </div>
+    <aside class="vc-filters" id="vcFilters" aria-label="Filter"></aside>
+    <section class="sg-main">
+      <h2 class="vc-zone" id="vcZone"></h2>
+      <div id="vcCards" class="sg-cards"></div>
+    </section>
+  </main>
+
+  <main class="b-work" id="custom">
     <section class="b-pick" aria-label="Choose an assembly">
       <h2 class="m-col-head"><span class="num">01</span> Choose</h2>
       <div class="tabs" id="srcTabs" role="tablist"></div>

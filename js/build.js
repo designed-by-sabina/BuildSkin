@@ -3,7 +3,11 @@
 // Each assembly type has its own slots (curtain walls and storefronts have fewer, masonry walls have
 // no sheathing, etc.). Saved assemblies go to the browser library ("MY ASSEMBLIES"); nothing is
 // applied to the massing here.
-import { mountNav, storageGet, storageSet } from './common.js';
+import { storageGet } from './common.js';
+import { mountHead } from './sketch-head.js';
+import { loadSite, zoneName } from './site.js';
+import { workingSet, rank, TAGS, runnersUp } from './suggest-engine.js';
+import { dsAssemblyById, materialById, finishById } from './dataset.js';
 import {
   loadCatalog, defaultConfig, setSlot, layersOf, nominalR, depthOf, caption, thicknesses,
   listUserAssemblies, saveUserAssembly, deleteUserAssembly, toLibraryAssembly,
@@ -12,29 +16,22 @@ import { assemblySVG } from './axon.js';
 import { loadAssemblies } from './assemblies.js';
 import { iconFor } from './icons.js';
 import { getCurrentMassingId } from './massings.js';
-import { selectConfig, selectedIdFor, onSelectionChange } from './selection.js';
+import { selectConfig, selectedIdFor, onSelectionChange, removeFromSelection, addToSelection, isSelected } from './selection.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fmtIn = t => (t == null ? '—' : `${+t.toFixed(3)}"`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-mountNav($('nav'), 3);
 const params = new URLSearchParams(location.search);
 const massingId = params.get('m') ?? getCurrentMassingId();
 const mq = massingId ? '?m=' + encodeURIComponent(massingId) : '';
-$('back').href = 'suggest.html' + mq;
+// Same header as the other step pages (Sabina, Dec 9)
+mountHead($('head'), { zone: true, massing: true, surfaces: 'skin.html' + mq, selected: 'suggest.html' + mq });
 const view = params.get('view') === 'vocab' ? 'vocab' : 'custom';
-$('viewName').textContent = view === 'vocab' ? 'Full vocabulary' : 'Custom assembly builder';
-document.title = 'BuildSkin · ' + $('viewName').textContent;
-// Opened as a window from page 4: going "back" just closes this window
-if (window.opener) {
-  $('back').textContent = '× Close window';
-  $('back').addEventListener('click', e => {
-    e.preventDefault();
-    window.close();
-  });
-}
+document.title = 'BuildSkin · ' + (view === 'vocab' ? 'Exterior Wall Assembly Vocabulary' : 'Customize Assembly');
+$('vocab').hidden = view !== 'vocab';
+$('custom').hidden = view === 'vocab';
 
 const state = {
   cat: null,
@@ -69,8 +66,126 @@ async function init() {
   } else {
     load(defaultConfig(state.cat, state.cat.types[0].id), 'Assembly type');
   }
+  if (view === 'vocab') return renderVocab();
   renderTabs();
   renderPicker();
+}
+
+// ---------- Vocabulary (?view=vocab) ----------
+// Sabina, Dec 9: first the project's climate zone, then every assembly that works there (the same
+// zone check as Suggested Assemblies: meets the zone's U target, no moisture-sensitive materials in
+// humid zones), walls first and glazing last, best ranked first; then "Assemblies for Other Climate
+// Zones", all the rest. Each one: a white window with the checkbox that adds it to (or removes it
+// from) Selected Assemblies, its name, the tags it earned on Suggested Assemblies (white) and grey
+// tags for 2nd and 3rd place in a category. A filter menu on the left. Clicking a drawing opens
+// its detail page.
+const TAG_LABEL = Object.fromEntries(TAGS.map(t => [t.id, t.label]));
+// grey tags (2nd and 3rd place) say low / good, not lowest / best (Sabina, Dec 9)
+const TAG2_LABEL = {
+  ...TAG_LABEL,
+  north: 'Good for North-Facing Walls', south: 'Good for South-Facing Walls', eastwest: 'Good for East/West-Facing Walls',
+  carbon: 'Low Embodied Carbon', thermal: 'Good U / R values', cost: 'Low Cost',
+};
+const matName = id => materialById.get(id)?.name ?? id;
+const roleMats = (d, roles) => [...new Set(d.layers.flatMap(l => (roles.includes(l.role) ? [l.material_id, ...(l.parallel ?? []).map(q => q.material_id)] : [])).filter(Boolean).map(matName))];
+// Filter groups: name -> materials of an assembly (dataset assemblies only)
+const FACETS = [
+  { id: 'finish', label: 'Exterior Finish', of: d => [matName(finishById.get(d.finish_id)?.material_id ?? d.layers.find(l => l.role === 'finish')?.material_id)].filter(Boolean) },
+  { id: 'insulation', label: 'Insulation', of: d => roleMats(d, ['insulation', 'structure_insulation']) },
+  { id: 'structure', label: 'Structural Material', of: d => roleMats(d, ['structure', 'structure_insulation']) },
+  { id: 'glazing', label: 'Glazing', of: d => roleMats(d, ['glazing']) },
+];
+const filters = Object.fromEntries(FACETS.map(f => [f.id, new Set()]));
+const openFacets = new Set();
+let zoneOnly = false; // top of the filter menu: this climate zone only, or show all (Sabina, Dec 9)
+const passes = a => FACETS.every(f => {
+  if (!filters[f.id].size) return true;
+  const d = dsAssemblyById.get(a.id);
+  return !!d && f.of(d).some(v => filters[f.id].has(v));
+});
+
+function renderFilters() {
+  const ds = state.library.map(a => dsAssemblyById.get(a.id)).filter(Boolean);
+  const any = FACETS.some(f => filters[f.id].size);
+  const zl = loadSite()?.label ?? '';
+  $('vcFilters').innerHTML = `<h2 class="vc-f-h">Filter${any ? ' <button type="button" class="link vc-clear" id="vcClear">Clear</button>' : ''}</h2>
+    <div class="vc-scope" role="radiogroup" aria-label="Climate zone">
+      <button type="button" role="radio" data-zone="1" aria-checked="${zoneOnly}">Zone ${esc(zl)} Only</button>
+      <button type="button" role="radio" data-zone="0" aria-checked="${!zoneOnly}">Show All</button>
+    </div>` + FACETS.map(f => {
+    const vals = [...new Set(ds.flatMap(f.of))].sort((x, y) => x.localeCompare(y));
+    if (!vals.length) return '';
+    const n = filters[f.id].size;
+    return `<details class="vc-f" data-f="${f.id}"${openFacets.has(f.id) || n ? ' open' : ''}>
+      <summary>${esc(f.label)}${n ? ` (${n})` : ''}</summary>
+      ${vals.map(v => `<label class="vc-opt"><input type="checkbox" value="${esc(v)}"${filters[f.id].has(v) ? ' checked' : ''}> ${esc(v)}</label>`).join('')}
+    </details>`;
+  }).join('');
+  $('vcFilters').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) openFacets.add(d.dataset.f); else openFacets.delete(d.dataset.f);
+  }));
+  $('vcFilters').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
+    const set = filters[i.closest('details').dataset.f];
+    if (i.checked) set.add(i.value); else set.delete(i.value);
+    renderFilters();
+    renderVocab();
+  }));
+  $('vcFilters').querySelectorAll('[data-zone]').forEach(b => b.addEventListener('click', () => {
+    zoneOnly = b.dataset.zone === '1';
+    renderFilters();
+    renderVocab();
+  }));
+  $('vcClear')?.addEventListener('click', () => {
+    for (const s of Object.values(filters)) s.clear();
+    renderFilters();
+    renderVocab();
+  });
+}
+
+function renderVocab() {
+  const site = loadSite();
+  if (site?.zone == null) {
+    $('vcZone').innerHTML = '<a href="climate.html">Set the Climate Zone</a>';
+    $('vcCards').innerHTML = '';
+    return;
+  }
+  $('vcZone').textContent = `Climate Zone ${site.label} ${zoneName(site.zone, site.moisture)}`;
+  if (!$('vcFilters').childElementCount) renderFilters();
+  const ws = workingSet(site);
+  const lib = new Map(state.library.map(a => [a.id, a]));
+  const order = new Map(rank(site, { includeGlazed: true }).ranked.map((r, i) => [r.a.id, i]));
+  const byRank = list => list.filter(a => lib.has(a.id)).sort((x, y) => (order.get(x.id) ?? 1e9) - (order.get(y.id) ?? 1e9));
+  const tags = new Map((storageGet('buildskin:suggestions', null)?.items ?? []).map(it => [it.id, it.tags ?? []]));
+  const second = runnersUp(site);
+  const card = d => {
+    const a = lib.get(d.id);
+    const on = isSelected(a.id);
+    const href = `assembly.html?id=${encodeURIComponent(a.id)}${massingId ? '&m=' + encodeURIComponent(massingId) : ''}`;
+    const main = tags.get(a.id) ?? [];
+    const grey = (second.get(a.id) ?? []).filter(t => !main.includes(t));
+    return `<article class="sg-card">
+      <div class="win sg-draw${on ? ' on' : ''}">
+        <button type="button" class="sg-check" data-id="${esc(a.id)}" aria-pressed="${on}" title="${on ? 'Remove from' : 'Add to'} Selected Assemblies">${on ? '✓' : ''}</button>
+        <a class="vc-open" href="${esc(href)}">${assemblySVG(a.layers, { w: 24, h: 34, gap: 7, title: a.name })}</a>
+      </div>
+      <h2 class="sg-name">${esc(a.name)}</h2>
+      <div class="sg-tags">${main.map(t => `<span class="sg-tag">${esc(TAG_LABEL[t] ?? t)}</span>`).join('')}${grey.map(t => `<span class="sg-tag vc-tag2" title="2nd or 3rd place">${esc(TAG2_LABEL[t] ?? t)}</span>`).join('')}</div>
+    </article>`;
+  };
+  const working = [...byRank(ws?.opaque ?? []), ...byRank(ws?.glazed ?? [])];
+  const works = new Set(working.map(a => a.id));
+  const others = state.library.filter(a => !works.has(a.id))
+    .sort((x, y) => (order.get(x.id) ?? 1e9) - (order.get(y.id) ?? 1e9));
+  const shown = working.filter(passes), shownOthers = zoneOnly ? [] : others.filter(passes);
+  $('vcCards').innerHTML = (shown.length ? shown.map(card).join('')
+    : `<p class="s-empty">${works.size ? 'Nothing here matches the filter.' : `Nothing in the dataset works in zone ${esc(site.label)}.`}</p>`)
+    + (shownOthers.length ? `<h2 class="vc-sec">Assemblies for Other Climate Zones</h2>${shownOthers.map(card).join('')}` : '');
+  $('vcCards').querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.id;
+    if (isSelected(id)) removeFromSelection(id);
+    else addToSelection(id);
+    renderVocab();
+  }));
 }
 
 function load(config, from, user = null) {
@@ -89,7 +204,7 @@ function renderSelectBtn() {
   $('btnSelect').classList.toggle('primary', !on);
   $('btnSelect').classList.toggle('muted', on);
 }
-onSelectionChange(renderSelectBtn);
+onSelectionChange(() => (view === 'vocab' ? state.cat && renderVocab() : renderSelectBtn()));
 
 $('btnSelect').addEventListener('click', () => {
   if (selectedIdFor(state.config)) return;

@@ -1269,3 +1269,32 @@ input::placeholder { color: var(--dim); }
 .bk-pair .bk-glazing { width: auto; }
 .bk-l > .bk-hint { width: 70%; margin-top: 6px; min-height: 1.4em; }
 .bk-clear .seg button { white-space: nowrap; }
+
+/* ======================================================================
+   Vocabulary (build.html?view=vocab), simplified Dec 9: the Suggested Assemblies cards, full width,
+   with the step-page header. Clicking a drawing opens it in Customize Assembly.
+   ====================================================================== */
+.page-build main[hidden] { display: none; }
+.vc { grid-template-columns: 200px minmax(0, 1fr); }
+.vc-top { grid-column: 1 / -1; }
+.vc-top .sh-h { margin-bottom: 10px; }
+.vc-top { padding-bottom: 6px; }
+.vc-open { position: absolute; inset: 0; display: block; }
+.vc-open:hover { background: rgba(4, 58, 122, .04); }
+.vc-zone { margin: 0 0 22px; font-size: 21px; font-weight: 400; line-height: 1.2; } /* above the assemblies, level with Filter (Sabina, Dec 9) */
+.vc-zone a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.vc-sec { grid-column: 1 / -1; margin: 24px 0 -14px; font-size: 22px; font-weight: 400; } /* styled like the Climate Zone line */
+/* filter menu on the left (Sabina, Dec 9); secondary tags (2nd and 3rd place) in grey */
+.vc-filters { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; font-size: 14px; }
+.vc-f-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 22px; font-size: 21px; font-weight: 400; line-height: 1.2; }
+.vc-clear { font-size: 13px; }
+.vc-f { border-top: 1px solid var(--dim); padding: 8px 0; }
+.vc-f summary { cursor: pointer; font-size: 15px; font-weight: 500; }
+.vc-f[open] summary { margin-bottom: 6px; }
+.vc-opt { display: flex; align-items: flex-start; gap: 7px; padding: 3px 0; line-height: 1.25; cursor: pointer; }
+.vc-opt input { margin: 2px 0 0; accent-color: var(--white); }
+.sg-tag.vc-tag2 { background: #b8bec7; color: var(--blue); }
+@media (max-width: 900px) { .vc { grid-template-columns: 1fr; } .vc-filters { position: static; max-height: none; } }
+.vc-scope { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+.vc-scope button { padding: 7px 10px; border: 1.5px solid var(--white); background: none; color: var(--white); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.vc-scope button[aria-checked="true"] { background: var(--white); color: var(--blue); }

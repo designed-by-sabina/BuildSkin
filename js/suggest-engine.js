@@ -369,3 +369,41 @@ export function suggestSet(site, { facings = [] } = {}) {
   })).sort((x, y) => first(x) - first(y));
   return { profile: p, cls, cards: list, count: { opaque: opaque.length, glazed: glazed.length }, nearest };
 }
+
+// ---------- Runners-up, for the Vocabulary page (Sabina, Dec 9) ----------
+// The 2nd and 3rd place in each suggestion category, ranked the same way as the winners above:
+// Map of assembly id -> [tagId]. Shown as grey secondary tags.
+export function runnersUp(site) {
+  const out = new Map();
+  const ws = workingSet(site);
+  if (!ws || !ws.opaque.length) return out;
+  const { profile: p, opaque, glazed } = ws;
+  const cls = climateClass(p);
+  const hot = cls.startsWith('hot');
+  const ok = new Set([...opaque, ...glazed].map(a => a.id));
+  const give = (list, tag) => list.forEach(a => {
+    if (!out.has(a.id)) out.set(a.id, []);
+    if (!out.get(a.id).includes(tag)) out.get(a.id).push(tag);
+  });
+  const next2 = (list, f) => [...list].sort((x, y) => f(x) - f(y) || totalCost(x) - totalCost(y)).slice(1, 3);
+  const ranked = (letter, kind) => rank(site, { facing: letter, includeGlazed: true }).ranked
+    .filter(r => ok.has(r.a.id) && (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'))
+    .map(r => r.a).slice(1, 3);
+  const pole = poleLetter(site), eq = equatorLetter(site);
+  if (glazed.length) give(ranked(hot ? pole : eq, 'glazed'), 'glazing');
+  if (cls === 'cold') give(ranked(pole, 'opaque'), letterTag[pole]);
+  if (hot) give(ranked(eq, 'opaque'), letterTag[eq]);
+  give(next2(opaque, a => a.gwp_A1_A3_kgCO2e_m2), 'carbon');
+  give(next2(opaque, a => a.whole_system_U_W_m2K), 'thermal');
+  give(next2(opaque, totalCost), 'cost');
+  const scale = f => {
+    const v = opaque.map(f), lo = Math.min(...v), hi = Math.max(...v);
+    return a => (hi - lo > 1e-9 ? (f(a) - lo) / (hi - lo) : 0);
+  };
+  const sU = scale(a => a.whole_system_U_W_m2K), sC = scale(a => a.gwp_A1_A3_kgCO2e_m2), sF = scale(totalCost);
+  const balance = a => (sU(a) + sC(a) + sF(a)) / 3;
+  give(next2(opaque, balance), 'balance');
+  give(next2(opaque.filter(innovationOf), balance), 'innovative');
+  for (const tags of out.values()) tags.sort((x, y) => TAG_ORDER.indexOf(x) - TAG_ORDER.indexOf(y));
+  return out;
+}

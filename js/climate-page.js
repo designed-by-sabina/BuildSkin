@@ -1,5 +1,5 @@
 // Climate Zone page (after the cover): type the project location; the climate zone appears on the
-// right once it is found. Clicking the zone goes on to the Massing page.
+// right once it is found, with a Continue button below it that goes on to the Massing page.
 import { findPlaces, zoneFor, zoneName, zoneSource, saveSite } from './site.js';
 import { mountHead } from './sketch-head.js';
 
@@ -53,9 +53,11 @@ function show() {
   if (site.error) {
     $('czValue').textContent = '';
     $('czSource').textContent = site.error;
+    $('czNext').hidden = true;
     return;
   }
+  $('czNext').hidden = false;
   site.label = `${site.zone}${site.zone >= 7 ? '' : site.moisture || ''}`;
-  $('czValue').textContent = `${site.label} ${zoneName(site.zone, site.moisture)} →`;
+  $('czValue').textContent = `${site.label} ${zoneName(site.zone, site.moisture)}`;
   $('czSource').textContent = zoneSource(site);
 }

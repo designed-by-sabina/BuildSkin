@@ -1,4 +1,4 @@
-// Surfaces page: the massing, and its floors (one count for the massing, or per volume).
+// Facade Subdivision page: the massing, and its floors (one count for the massing, or per volume).
 // Walls are cut into one surface per floor from these floors (js/panels.js) for the later pages.
 import * as THREE from 'three';
 import { fmtInt } from './common.js';

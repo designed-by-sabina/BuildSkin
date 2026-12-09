@@ -81,11 +81,13 @@ input, select { font: inherit; color: var(--fg); }
 .cv-cap { position: absolute; left: 0; right: 0; top: calc(100% + 6px); font-size: 11.5px; letter-spacing: .04em; color: var(--muted); opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cv-cell:hover .cv-cap { opacity: 1; }
 .cv-title { margin: 0; align-self: center; font-size: calc(var(--s) * .44); font-weight: 400; line-height: 1.12; letter-spacing: 0; color: var(--white); white-space: nowrap; }
-.cv-title a:hover { text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: 1px; }
-.cv-foot { width: calc(8 * var(--s) + 7 * var(--s) * .47); --s: min(7.45vw, 12.5vh, 150px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; margin-top: calc(var(--s) * .5); }
+.cv-title a { padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cv-title a:hover { background: var(--white); color: var(--blue); } /* white highlight, like the step links */
+.cv-foot { width: calc(8 * var(--s) + 7 * var(--s) * .47); --s: min(7.45vw, 12.5vh, 150px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; align-items: last baseline; /* lines up with the tagline's bottom line */ gap: 12px 32px; margin-top: calc(var(--s) * .5); }
 .cv-tag { margin: 0; font-size: clamp(15px, 1.25vw, 20px); font-weight: 300; }
-.cv-start { display: inline-block; padding: 10px 20px; border: 1.5px solid var(--white); color: var(--white); font-size: 17px; font-weight: 500; }
+.cv-start { display: inline-block; padding: 0 .15em; border: 0; color: var(--white); font-size: 17px; font-weight: 300; } /* no frame; white highlight on hover like the step links */
 .cv-start:hover { background: var(--white); color: var(--blue); }
+.cv-tag .cv-start { font-size: inherit; margin-left: -.15em; } /* own line under the tagline: same size, text lined up with the lines above */
 .cv-about { width: min(100%, 1180px); margin: 0 auto; padding: 0 24px 72px; }
 .cv-about .cv-rule { border: 0; border-top: var(--dots); margin: 0 0 18px; }
 .cv-list { list-style: none; margin: 0; padding: 0; columns: 3 16em; column-gap: 32px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
@@ -604,6 +606,7 @@ button.lib-cell:hover { border-color: var(--fg); }
 .pick-info { color: var(--fg); background: var(--bg); font-size: 12px; pointer-events: none; }
 .pick-info:empty { display: none; }
 .page-calc .viewer-legend { top: 92px; }
+@media (min-width: 981px) { .page-calc .viewer-main { height: clamp(380px, calc(100vh - 74px - 2 * var(--gutter) - 290px), 900px); } /* step-page header is 74px, not 56px */ }
 @media (max-width: 760px) { .pick-modes .seg button { padding: 0 7px; font-size: 11px; } }
 
 /* Glazing per preliminary wall assembly (Apply & results) */
@@ -663,7 +666,7 @@ body { font-weight: 400; }
 .m-title { border-bottom: var(--dots); padding-bottom: 16px; }
 
 /* ---------- Assemblies: one-screen app layout ---------- */
-.ax { height: calc(100vh - 56px - 70px); min-height: 560px; display: flex; flex-direction: column; gap: 14px; padding: 18px var(--gutter) 0; max-width: 1600px; margin: 0 auto; }
+.ax { height: calc(100vh - 74px - 70px); min-height: 560px; display: flex; flex-direction: column; gap: 14px; padding: 18px var(--gutter) 0; max-width: 1600px; margin: 0 auto; }
 .ax-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-bottom: 14px; border-bottom: var(--dots); }
 .ax-title { margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 300; letter-spacing: -0.01em; }
 .ax-site { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
@@ -845,7 +848,7 @@ input::placeholder { color: var(--dim); }
 .ax-fwhy { font-weight: 500; -webkit-line-clamp: 2; }
 
 /* ======================================================================
-   Step pages after Sabina's sketches (Dec 8): Climate Zone, Massing, Surfaces.
+   Step pages after Sabina's sketches (Dec 8): Climate Zone, Massing, Facade Subdivision.
    Context top left, "Build Skin" + assembly icon top right (back to the cover),
    two columns split by one vertical line. Nothing else on the page.
    ====================================================================== */
@@ -854,7 +857,7 @@ input::placeholder { color: var(--dim); }
 .sh-ctx { display: flex; flex-wrap: wrap; gap: 6px .3em; font-size: 17px; }
 .sh-brand:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .sh-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 500; line-height: 1.05; }
-.sh-icon { width: 42px; height: 46px; fill: var(--blue); stroke: currentColor; stroke-width: .75; stroke-linejoin: round; }
+.sh-icon { width: 42px; height: 46px; overflow: visible; fill: var(--blue); stroke: currentColor; stroke-width: 1.15; stroke-linejoin: round; stroke-linecap: round; } /* lines thick enough not to break up at this size */
 .sh-icon path { vector-effect: non-scaling-stroke; }
 .sh-split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; width: min(1240px, 100%); margin: 0 auto; padding: 40px var(--gutter) 12vh; }
 .sh-col { min-width: 0; padding-right: clamp(24px, 4vw, 64px); border-right: 1.5px solid var(--white); }
@@ -898,9 +901,9 @@ input::placeholder { color: var(--dim); }
 .sh-tile.empty .sh-tile-name { grid-row: 2; }
 .sh-tile.empty .sh-tile-name { color: var(--white); }
 
-/* Surfaces */
+/* Facade Subdivision */
 .sh-surf { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-content: stretch; width: min(1600px, 100%); padding-bottom: 40px; }
-/* Massing preview on Facade Surfaces: 25% smaller than the full column (width and height) */
+/* Massing preview on Facade Subdivision: 25% smaller than the full column (width and height) */
 .sh-view { width: 75%; height: clamp(285px, calc((100vh - 220px) * .75), 645px); }
 /* Preview centred in its section: vertically on the dividing line's middle, horizontally between page edge and line */
 .sh-surf .sh-col:first-child { display: flex; align-items: center; justify-content: center; }
@@ -950,7 +953,7 @@ input::placeholder { color: var(--dim); }
 .sh-drop-msg { font-size: 12.5px; }
 .sh-drop-msg:empty { display: none; }
 
-/* ---------- Facade Surfaces: compact, so the whole floors form fits without scrolling ---------- */
+/* ---------- Facade Subdivision: compact, so the whole floors form fits without scrolling ---------- */
 .sh-surf { padding-top: 24px; padding-bottom: 24px; }
 .sh-surf .sh-col + .sh-col { gap: 8px; }
 .sh-surf .sh-h { margin-bottom: 36px; } /* form starts one line lower */

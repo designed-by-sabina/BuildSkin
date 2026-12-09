@@ -1,4 +1,4 @@
-// Number of floors and floor-to-floor heights for the selected massing (on the Surfaces page).
+// Number of floors and floor-to-floor heights for the selected massing (on the Facade Subdivision page).
 // Saved per massing (see floors-data.js); cfg.fill keeps the count at the most that fit. Heights are never changed: the top floor of each
 // stack takes whatever height is left. Optionally each volume of the massing gets its own floors.
 import { storageSet } from './common.js';

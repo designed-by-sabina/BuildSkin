@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { mountNav, storageGet, storageSet, download, fmtInt, EXISTING } from './common.js';
+import { mountHead } from './sketch-head.js';
+import { storageGet, storageSet, download, fmtInt, EXISTING } from './common.js';
 import { buildMassing } from './massing-core.js';
 import { Viewer, createMassingGroup, createFloorLines, baseMaterial } from './viewer.js';
 import { loadFloorSet, floorStacks, floorLineGroups } from './floors-data.js';
@@ -50,7 +51,10 @@ if (!SECTIONS.some(s => s.id === tab)) tab = SECTIONS[0].id;
 
 // Metric rows and the area-weighted summary live in metrics.js (grouped like the characteristics tables).
 
-mountNav($('nav'), 4);
+// Same header as the step pages: Climate Zone _ Massing _ Facade Subdivision _ Selected Assemblies _ … BuildSkin + icon
+// (re-mounted with the massing in the links once it is known)
+const mountStepHead = (mq = '') => mountHead($('head'), { zone: true, massing: true, surfaces: 'skin.html' + mq, selected: 'suggest.html' + mq });
+mountStepHead();
 let glazing = {}; // glazing % per compass orientation: { N: 30, S: 40, … }
 let windowsGroup = null;
 const mainView = new Viewer($('viewMain'), { view: 'front' });
@@ -319,7 +323,7 @@ async function loadCurrentMassing() {
     : `${counts[0]} ${counts[0] === 1 ? 'floor' : 'floors'}`;
   const mq = '?m=' + encodeURIComponent(info.id);
   $('floorEdit').href = 'skin.html' + mq;
-  $('back').href = 'suggest.html' + mq;
+  mountStepHead(mq);
   $('addMore').href = 'suggest.html' + mq;
   glazing = loadGlazing(info.id);
   state.panels = buildPanels(state.massing, floorSet);

@@ -3,12 +3,13 @@
 // works and how it compares with the others; the custom builder and the full vocabulary are links
 // that open in their own windows (page 5). Anything can be added to
 // the project selection, which page 6 applies to the massing.
-import { mountNav, storageGet, storageSet } from './common.js';
+import { storageGet, storageSet } from './common.js';
+import { mountHead } from './sketch-head.js';
 import { suggest, strategyFor, FACING_NAME } from './suggest-engine.js';
 import { DS, DS_ERRORS } from './dataset.js';
 import { buildMassing } from './massing-core.js';
 import { getMassing, listMassings, loadMassingText } from './massings.js';
-import { loadSite, zoneName } from './site.js';
+import { loadSite } from './site.js';
 import { assemblySVG } from './axon.js';
 import { loadFloorSet } from './floors-data.js';
 import { getCurrentMassingId } from './massings.js';
@@ -20,13 +21,15 @@ const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const SUGGEST_KEY = 'buildskin:suggestions';
 const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-mountNav($('nav'), 3);
 const params = new URLSearchParams(location.search);
 const massingId = params.get('m') ?? getCurrentMassingId();
 const mq = massingId ? 'm=' + encodeURIComponent(massingId) : '';
+// Zone, location, stories and glazed systems are no longer shown on this page: stories come from
+// the floors on the Facade Subdivision page, and glazed systems are left out of the suggestions.
+let stories = null;
+// Same header as the step pages: Climate Zone _ Massing _ Facade Subdivision _ … BuildSkin + icon
+mountHead($('head'), { zone: true, massing: true, surfaces: massingId ? 'skin.html?' + mq : 'skin.html' });
 if (massingId) {
-  $('back').href = 'skin.html?' + mq;
-  $('siteEdit').href = 'climate.html';
   $('continue').href = 'calculator.html?' + mq;
 }
 
@@ -49,14 +52,10 @@ init();
 
 async function init() {
   lib = new Map((await loadAssemblies()).assemblies.map(a => [a.id, a]));
-  // Stories from the floors set on the Surfaces page
+  // Stories from the floors set on the Facade Subdivision page
   const set = loadFloorSet(massingId);
   const counts = [set.all?.count, ...Object.values(set.volumes ?? {}).map(v => v?.count)].filter(Boolean);
-  const stories = counts.length ? Math.max(...counts) : storageGet('buildskin:stories', null);
-  if (stories) $('stories').value = stories;
-  $('stories').title = counts.length ? `From the floors on the Surfaces page: ${Math.max(...counts)}` : 'Set the floors on the Surfaces page, or type it here';
-  $('glazed').checked = !!storageGet('buildskin:includeGlazed', false);
-  showSite();
+  stories = counts.length ? Math.max(...counts) : storageGet('buildskin:stories', null);
   await loadFacings();
   if (site) run();
   await renderTray();
@@ -66,28 +65,6 @@ async function init() {
   });
 }
 
-function showSite() {
-  if (!site) return;
-  $('czValue').textContent = site.label;
-  $('czName').textContent = zoneName(site.zone, site.moisture);
-  $('place').textContent = [site.name, site.region].filter(Boolean).join(', ');
-}
-
-// 'input' (debounced) rather than 'change': a change event fires on blur, which would re-render
-// the cards under the pointer when the user clicks one right after typing
-let storiesTimer = 0;
-$('stories').addEventListener('input', () => {
-  clearTimeout(storiesTimer);
-  storiesTimer = setTimeout(() => {
-    const v = Math.round(+$('stories').value);
-    storageSet('buildskin:stories', v > 0 ? v : null);
-    run();
-  }, 350);
-});
-$('glazed').addEventListener('change', () => {
-  storageSet('buildskin:includeGlazed', $('glazed').checked);
-  run();
-});
 
 // ---------- Wall orientations ----------
 
@@ -141,8 +118,7 @@ function renderFacings() {
 
 function run() {
   if (!lib || !site) return;
-  const stories = +$('stories').value > 0 ? Math.round(+$('stories').value) : null;
-  picks = suggest(site, { stories, includeGlazed: $('glazed').checked, facing }).filter(p => lib.has(p.id));
+  picks = suggest(site, { stories: stories > 0 ? Math.round(stories) : null, includeGlazed: false, facing }).filter(p => lib.has(p.id));
   storageSet(SUGGEST_KEY, {
     at: new Date().toISOString(),
     site: { name: site.name, label: site.label },

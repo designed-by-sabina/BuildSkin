@@ -2,7 +2,7 @@
 export const PAGES = [
   { href: 'climate.html', label: 'Climate Zone' },
   { href: 'massing.html', label: 'Massing' },
-  { href: 'skin.html', label: 'Surfaces' },
+  { href: 'skin.html', label: 'Facade Subdivision' },
   { href: 'suggest.html', label: 'Assemblies' },
   { href: 'calculator.html', label: 'Apply & results' },
 ];

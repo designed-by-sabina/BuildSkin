@@ -1,5 +1,5 @@
 // Massing page: drop an .obj or .3dm, or pick one of the four library models. Choosing one goes
-// straight on to the Surfaces page. Units and up-axis come from the file (or the library
+// straight on to the Facade Subdivision page. Units and up-axis come from the file (or the library
 // manifest); there are no options to change them here.
 import { buildMassing } from './massing-core.js';
 import { renderThumbnail } from './viewer.js';

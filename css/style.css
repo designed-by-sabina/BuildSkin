@@ -893,3 +893,8 @@ input::placeholder { color: var(--dim); }
 .gl-row.gl-elev { grid-template-columns: minmax(0, 1fr) auto auto; }
 /* "Climate Zone _ Massing _" as in the sketches: an underscore after each link */
 .sh-ctx a::after { content: '_'; margin-left: .3em; }
+/* Massing: library squares twice as large; the drop box narrows to make room (Sabina, Dec 9) */
+.page-massing { --tile: clamp(120px, 14.5vw, 240px); }
+.page-massing .sh-split { grid-template-columns: minmax(200px, 300px) auto; justify-content: center; width: 100%; }
+.page-massing .sh-tiles { grid-template-columns: repeat(4, var(--tile)); }
+.page-massing .sh-drop { height: var(--tile); }

@@ -17,6 +17,7 @@ import { loadSite } from './site.js';
 import { assemblySVG } from './axon.js';
 import { loadAssemblies } from './assemblies.js';
 import { getSelection, removeFromSelection, addToSelection, isSelected, onSelectionChange } from './selection.js';
+import { ripple, liveList } from './motion.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -39,6 +40,7 @@ sessionStorage.removeItem('buildskin:keepSelection');
 const site = loadSite(); // from the Climate Zone page
 let lib = null; // library assemblies by id (dataset + Revit + mine), see assemblies.js
 let cards = [];
+let rippled = false; // the cards ripple in once, not on every redraw
 
 const withM = url => url + (mq ? (url.includes('?') ? '&' : '?') + mq : '');
 // Vocabulary opens in this window (Sabina, Dec 9), not a separate one
@@ -158,8 +160,10 @@ function renderCards() {
       </details>
     </article>`;
   }).join('');
-  $('cards').querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.check;
+  if (!rippled) { rippled = true; ripple($('cards')); }
+  // a click anywhere on the assembly's window adds or removes it, not just on the check (Sabina, Dec 9)
+  $('cards').querySelectorAll('.sg-draw').forEach(d => d.addEventListener('click', () => {
+    const id = d.querySelector('[data-check]').dataset.check;
     if (isSelected(id)) removeFromSelection(id);
     else addToSelection(id);
     renderCards();
@@ -172,15 +176,16 @@ function renderCards() {
 // tags a selected assembly earned as a suggestion (none for ones added from the vocabulary or builder)
 const tagsOf = id => cards.find(c => c.id === id)?.tags ?? [];
 
+const setSelList = liveList($('selList')); // added assemblies slide in, removed ones fade out
 function renderSelected() {
   if (!lib) return;
   const ids = getSelection().filter(id => lib.has(id));
-  $('selList').innerHTML = ids.map(id => {
+  setSelList(ids.map(id => {
     const a = lib.get(id);
-    return `<li><div class="sg-sel-item">
+    return `<li data-key="${esc(id)}"><div class="sg-sel-item">
       <span class="win sg-sel-thumb">${assemblySVG(a.layers, { w: 24, h: 34, gap: 6, title: a.name })}</span>
       <span class="sg-sel-txt">${esc(a.name)}${tagsOf(id).length ? `<span class="sg-tags">${tagsOf(id).map(t => `<span class="sg-tag">${esc(TAG_LABEL[t])}</span>`).join('')}</span>` : ''}</span>
     </div></li>`;
-  }).join('');
+  }).join(''));
 }
 

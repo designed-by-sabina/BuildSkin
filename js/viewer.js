@@ -303,6 +303,7 @@ export class Viewer {
   setView(view, ms = 900) {
     this.dir = VIEW_DIRS[view];
     if (!this.bounds) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 1; // straight to the view
     const cam = this.camera, ctl = this.controls;
     const end = new THREE.OrthographicCamera();
     const endTarget = new THREE.Vector3();

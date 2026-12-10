@@ -13,6 +13,7 @@ import { loadAssemblies } from './assemblies.js';
 import { getCurrentMassingId } from './massings.js';
 import { getSelection, onSelectionChange, removeFromSelection, addToSelection, isSelected } from './selection.js';
 import { infoHTML } from './assembly-info.js';
+import { ripple, rise, liveList } from './motion.js';
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -77,6 +78,7 @@ function renderFilters() {
   const ds = library.map(a => dsAssemblyById.get(a.id)).filter(Boolean);
   const any = FACETS.some(f => filters[f.id].size);
   const zl = loadSite()?.label ?? '';
+  const hadClear = !!el.filters.querySelector('.vc-clear');
   el.filters.innerHTML = `<h2 class="vc-f-h">Filter${any ? ' <button type="button" class="link vc-clear" data-clear>Clear</button>' : ''}</h2>
     <div class="vc-scope" role="radiogroup" aria-label="Climate zone">
       <button type="button" role="radio" data-zone="1" aria-checked="${zoneOnly}">Zone ${esc(zl)} Only</button>
@@ -90,6 +92,7 @@ function renderFilters() {
       ${vals.map(v => `<label class="vc-opt"><input type="checkbox" value="${esc(v)}"${filters[f.id].has(v) ? ' checked' : ''}> ${esc(v)}</label>`).join('')}
     </details>`;
   }).join('');
+  if (any && !hadClear) rise(el.filters.querySelector('.vc-clear')); // Clear fades in when a filter turns on
 }
 
 function cardHTML(a, { tags, second }) {
@@ -111,14 +114,17 @@ function cardHTML(a, { tags, second }) {
     </article>`;
 }
 
-function renderVocab() {
+// animate: the cards ripple in (first view and filter changes; not when a checkbox redraws them)
+function renderVocab({ animate = false } = {}) {
   const site = loadSite();
   if (site?.zone == null) {
     el.zone.innerHTML = '<a href="climate.html">Set the Climate Zone</a>';
     el.cards.innerHTML = '';
     return;
   }
-  el.zone.textContent = `Climate Zone ${site.label} ${zoneName(site.zone, site.moisture)}`;
+  const zoneText = `Climate Zone ${site.label} ${zoneName(site.zone, site.moisture)}`;
+  if (el.zone.textContent && el.zone.textContent !== zoneText) rise(el.zone); // the heading fades to its new zone
+  el.zone.textContent = zoneText;
   if (!el.filters.childElementCount) renderFilters();
 
   const lib = new Map(library.map(a => [a.id, a]));
@@ -141,31 +147,34 @@ function renderVocab() {
   el.cards.innerHTML = (shown.length ? shown.map(card).join('')
     : `<p class="s-empty">${works.size ? 'Nothing here matches the filter.' : `Nothing in the dataset works in zone ${esc(site.label)}.`}</p>`)
     + (shownOthers.length ? `<h2 class="vc-sec">Assemblies for Other Climate Zones</h2>${shownOthers.map(card).join('')}` : '');
+  if (animate) ripple(el.cards);
 }
 
 // ---------- Selected Assemblies basket (same as on Suggested Assemblies) ----------
 
+const setSelList = liveList(el.selList); // added assemblies slide in, removed ones fade out
 function renderSelected() {
   const tagsById = new Map((storageGet('buildskin:suggestions', null)?.items ?? []).map(it => [it.id, it.tags ?? []]));
-  el.selList.innerHTML = getSelection().filter(id => all.has(id)).map(id => {
+  setSelList(getSelection().filter(id => all.has(id)).map(id => {
     const a = all.get(id);
     const tags = tagsById.get(id) ?? [];
-    return `<li><div class="sg-sel-item">
+    return `<li data-key="${esc(id)}"><div class="sg-sel-item">
       <span class="win sg-sel-thumb">${assemblySVG(a.layers, { w: 24, h: 34, gap: 6, title: a.name })}</span>
       <span class="sg-sel-txt">${esc(a.name)}${tags.length ? `<span class="sg-tags">${tags.map(t => `<span class="sg-tag">${esc(TAG_LABEL[t] ?? t)}</span>`).join('')}</span>` : ''}</span>
     </div></li>`;
-  }).join('');
+  }).join(''));
 }
 
-function renderAll() {
-  renderVocab();
+function renderAll(opts) {
+  renderVocab(opts);
   renderSelected();
 }
 
 // ---------- Events (delegated: bound once, survive re-renders) ----------
 
 el.cards.addEventListener('click', e => {
-  const check = e.target.closest('.sg-check[data-check]');
+  // a click anywhere on the assembly's window adds or removes it, not just on the check (Sabina, Dec 9)
+  const check = e.target.closest('.sg-draw')?.querySelector('.sg-check[data-check]');
   if (!check) return;
   const id = check.dataset.check;
   if (isSelected(id)) removeFromSelection(id);
@@ -190,7 +199,7 @@ el.filters.addEventListener('change', e => {
   if (!facet) return;
   if (input.checked) filters[facet].add(input.value); else filters[facet].delete(input.value);
   renderFilters();
-  renderVocab();
+  renderVocab({ animate: true });
 });
 el.filters.addEventListener('click', e => {
   const zone = e.target.closest('[data-zone]');
@@ -202,7 +211,7 @@ el.filters.addEventListener('click', e => {
     return;
   }
   renderFilters();
-  renderVocab();
+  renderVocab({ animate: true });
 });
 
 // Back to Suggested Assemblies (header link): keep the selection made here, as with the back button
@@ -222,7 +231,7 @@ init();
 
 async function init() {
   await loadLibrary();
-  renderAll();
+  renderAll({ animate: true });
   // another window (e.g. Suggested Assemblies) changed the selection or saved assemblies
   onSelectionChange(() => loadLibrary().then(renderAll));
 }

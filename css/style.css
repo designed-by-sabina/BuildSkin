@@ -1072,6 +1072,7 @@ input::placeholder { color: var(--dim); }
 .sg-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .sg-draw { position: relative; aspect-ratio: 5 / 6; }
 .sg-draw svg { position: absolute; left: 20px; top: 30px; width: calc(100% - 40px); height: calc(100% - 50px); }
+.page-suggest .sg-draw, .page-build .sg-draw { cursor: pointer; } /* the whole window adds or removes it */
 .sg-draw.on { box-shadow: 0 0 0 3px var(--white); outline: 1.5px solid var(--blue); outline-offset: -6px; }
 .sg-check { position: absolute; top: 10px; right: 10px; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--blue); background: var(--white); color: var(--white); font-size: 17px; line-height: 1; }
 .sg-check:hover { background: rgba(4, 58, 122, .1); }
@@ -1103,7 +1104,7 @@ input::placeholder { color: var(--dim); }
 .sg-side { margin-top: calc(clamp(30px, 3vw, 46px) * 1.1 + 18px + 40px); }
 .sg-sel { display: flex; flex-direction: column; height: var(--sg-win-h, 480px); padding: 18px 18px 16px; border: 1.5px solid var(--white); }
 .sg-sel-h { margin: 0 0 14px; font-size: 22px; font-weight: 400; }
-.sg-sel-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.sg-sel-list { flex: 1; min-height: 0; overflow: hidden auto; /* no horizontal scroll bar while an item slides in */margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .sg-sel-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px; text-align: left; font-size: 16.5px; font-weight: 500; line-height: 1.25; border: 1px solid transparent; cursor: default; }
 .sg-sel-thumb { width: 54px; height: 60px; flex: none; display: grid; place-items: center; padding: 3px; background: var(--white); }
 .sg-sel-thumb svg { width: 100%; height: 100%; }
@@ -1282,7 +1283,7 @@ input::placeholder { color: var(--dim); }
 .bk-surfaces { width: 70%; margin-top: 30px; }
 .bk-surfaces > summary { cursor: pointer; width: max-content; }
 .bk-surfaces > summary::marker { font-size: 14px; }
-.bk-surf-wrap { margin-top: 12px; max-height: 360px; overflow: auto; }
+.bk-surf-wrap { margin-top: 12px; } /* full length, no scroll of its own (Sabina, Dec 9) */
 .bk-surf { font-size: 12.5px; }
 .bk-surf th, .bk-surf td { padding: 5px 8px; vertical-align: middle; }
 .bk-surf thead th { position: sticky; top: 0; background: var(--blue); font-size: 9.5px; padding: 4px 8px; }
@@ -1572,6 +1573,8 @@ input::placeholder { color: var(--dim); }
 .cz:not(.mat-off) .cz-edit .ca-menu { grid-column: 1; grid-row: 1 / 3; }
 .cz:not(.mat-off) .cz-edit .ca-mat { grid-column: 2; grid-row: 1; }
 .cz:not(.mat-off) .cz-edit .cz-backbtn { grid-column: 2; grid-row: 2; }
+/* half the room between the options' scrollbar and Material Properties' line (Sabina, Dec 9) */
+.cz:not(.mat-off) .cz-edit { column-gap: calc(var(--cz-gap) / 2); }
 /* Hide / Show Material Properties: an eye and the words, top right of the column's title row */
 .cz-mat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .cz-mat-head .ca-box-h { min-width: 0; }
@@ -1624,7 +1627,7 @@ input::placeholder { color: var(--dim); }
 /* Customize Exterior Finish under each square, as wide as it */
 .bk-fig { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: calc(var(--bk-img, 220px) * 5 / 6); } /* the square's width (aspect 5 / 6) */
 .bk-fig .bk-draw { width: 100%; }
-.bk-fig .bk-fin { display: flex; }
+.bk-fig .bk-fin { display: flex; margin-top: 5px; }
 .bk-fig .bk-fin-btn { width: 100%; padding: 3px 8px; font-size: 11.5px; line-height: 1.3; text-align: center; }
 .bk-fig .bk-fin-pop { left: 0; right: auto; }
 /* the picked assembly: a thick frame right at the square's edges */
@@ -1700,3 +1703,60 @@ input::placeholder { color: var(--dim); }
    (inset shadow instead of a border so the square keeps its size) */
 .cz-draw:has(> .cz-empty) { background-color: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
 .cz-draw > .cz-empty { color: rgba(255, 255, 255, .7); font-size: clamp(15px, 1.1vw, 17px); }
+
+/* ======================================================================
+   Motion (Dec 9): page entrances, list changes and state fades on the step pages.
+   One-off classes are set by js/motion.js; nothing here moves with reduced motion (end of section).
+   Animations use fill-mode backwards, so once they end they never hold a transform over the layout.
+   ====================================================================== */
+:root { --mo-ease: cubic-bezier(.2, .7, .2, 1); }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mo-slide { from { opacity: 0; transform: translateX(18px); } }
+@keyframes mo-glow { from { background-color: rgba(255, 255, 255, .24); } }
+@keyframes mo-ring { from { box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); } to { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+@keyframes mo-leave { to { opacity: 0; transform: translateX(14px); } }
+@keyframes mo-drop { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes mo-wipe { from { background-size: 0 100%; } }
+
+/* 1. Page entrance: the page's blocks rise in one after another (Climate Zone has its own) */
+.sh-page:not(.page-climate) > main > * { animation: mo-rise .55s var(--mo-ease) backwards; }
+.sh-page:not(.page-climate) > main > :nth-child(2) { animation-delay: .08s; }
+.sh-page:not(.page-climate) > main > :nth-child(3) { animation-delay: .16s; }
+.sh-page:not(.page-climate) > main > :nth-child(4) { animation-delay: .24s; }
+.sh-page:not(.page-climate) > main > :nth-child(n+5) { animation-delay: .32s; }
+
+/* Shared one-offs: rise in (rippled by --mo-i), added to a list, removed, changed */
+.mo-in { animation: mo-rise .45s var(--mo-ease) backwards; animation-delay: calc(var(--mo-i, 0) * var(--mo-step, 45ms)); }
+.mo-added { animation: mo-slide .4s var(--mo-ease) backwards; } /* slides in, no highlight */
+.mo-ghost { animation: mo-leave .3s ease-in forwards; z-index: 1; }
+.mo-out { animation: mo-drop .25s ease-in forwards; }
+.mo-flash { animation: mo-ring .9s ease-out; }
+.sg-sel-list, .bk-list { position: relative; } /* removed items fade out in place (motion.js liveList) */
+
+/* 3. Buttons and option switches fade between states instead of flipping */
+.btn, .seg button, .tab, .vc-scope button, .bk-mode, .cz-icon, .sg-check, .bk-draw, .bk-sw, .bk-fin-btn,
+.sh-ctx a, .sg-sel-item, .bk-surf tbody tr, .xp-dl small {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.xp-dl { transition: background-color .18s ease, color .18s ease, opacity .4s ease; } /* 18. greyed-out to ready fades too */
+
+/* 7. Massing library squares: the hover outline grows */
+.sh-tile { box-shadow: 0 0 0 0 var(--white); transition: box-shadow .2s var(--mo-ease); }
+
+/* 12. Surface-by-Surface Breakdown opens smoothly (where the browser can animate to auto height) */
+.bk-surfaces { interpolate-size: allow-keywords; }
+.bk-surfaces::details-content { height: 0; overflow: clip; transition: height .35s var(--mo-ease), content-visibility .35s allow-discrete; }
+.bk-surfaces[open]::details-content { height: auto; }
+
+/* 13. The picked surface's row: its white marker wipes in from the left */
+.bk-surf tbody tr.on { background: linear-gradient(var(--white), var(--white)) no-repeat 0 0 / 100% 100%; }
+.bk-surf tbody tr.on.mo-flash { animation: mo-wipe .4s var(--mo-ease) backwards; }
+
+/* 18. After a download: a check instead of the arrow, and a short glow */
+.xp-dl.mo-done::before { content: '✓ '; }
+.xp-dl.mo-done { animation: mo-glow 1.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-page > main > *, .mo-in, .mo-added, .mo-ghost, .mo-out, .mo-flash, .xp-dl.mo-done, .bk-surf tbody tr.on.mo-flash { animation: none !important; }
+  .sh-tile, .bk-surfaces::details-content { transition: none; }
+}

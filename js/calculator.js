@@ -18,6 +18,7 @@ import { PAPER_HEX, INK_HEX } from './palette.js';
 import { getSelection, onSelectionChange } from './selection.js';
 import { applyCuts, splitPanel, outlineOf, snapToOutline, toUY, fromUY } from './cuts.js';
 import { buildPanels, createPanelGroup, expandWallKeys, getPickMode, setPickMode, pickSet, describeSet, setOverlay } from './panels.js';
+import { flash, ripple, reduced, morphButtons } from './motion.js';
 
 // Build Skin (Apply) page, Sabina's Dec 9 layout: the massing preview on the left, where assemblies
 // are applied to one wall on one floor, a whole floor, an elevation, or everything (the SELECT
@@ -85,6 +86,7 @@ async function init() {
   wireActions();
   await loadCurrentMassing();
   refresh();
+  ripple($('selList'), { step: 70 }); // the assemblies ripple in once the page has drawn them for good
   (function loop() {
     mainView.render();
     requestAnimationFrame(loop);
@@ -163,7 +165,7 @@ function fitList(n, fin = finRow) {
   const list = $('selList');
   const gap = n >= 4 ? 18 : 28;
   const h = list.parentElement.clientHeight;
-  const under = fin ? 52 : 0; // the button under each square, up to three lines
+  const under = fin ? 57 : 0; // the button under each square (up to three lines) and its 5px top margin
   const fitAll = (h - gap * (n - 1)) / Math.max(1, n) - under; // every one in the frame
   const gentle = MAX_IMG * Math.sqrt(2 / Math.max(2, n));
   list.classList.toggle('dense', n >= 4);
@@ -400,10 +402,10 @@ function glaze(surfaces) {
 // click on a set already marked unmarks it. All New Walls is left out here.
 function renderExistModes() {
   if (state.existPick === 'all') state.existPick = 'one';
-  $('existModes').innerHTML = APPLY_MODES.filter(m => m.id !== 'all').map(m => { // no All New Walls here (Sabina, Dec 9)
+  morphButtons($('existModes'), APPLY_MODES.filter(m => m.id !== 'all').map(m => { // no All New Walls here (Sabina, Dec 9)
     const on = state.mode === 'existing' && m.id === state.existPick;
     return `<button type="button" role="radio" data-em="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
-  }).join('');
+  }).join(''));
   $('existModes').querySelectorAll('[data-em]').forEach(b => (b.onclick = () => {
     const again = state.mode === 'existing' && state.existPick === b.dataset.em;
     state.existPick = b.dataset.em;
@@ -428,10 +430,10 @@ function clearSurfaces(set) {
   drawGlazing();
 }
 function renderClearModes() {
-  $('clearModes').innerHTML = CLEAR_MODES.map(m => {
+  morphButtons($('clearModes'), CLEAR_MODES.map(m => {
     const on = state.mode === 'clear' && m.id === state.clearPick;
     return `<button type="button" role="radio" data-cm="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
-  }).join('');
+  }).join(''));
   $('clearModes').querySelectorAll('[data-cm]').forEach(b => (b.onclick = () => {
     if (b.dataset.cm === 'all') {
       if (state.massing) clearSurfaces(state.panels);
@@ -447,10 +449,10 @@ function renderClearModes() {
 
 function renderGlazeModes() {
   const cur = state.glazePick;
-  $('glazeModes').innerHTML = APPLY_MODES.map(m => {
+  morphButtons($('glazeModes'), APPLY_MODES.map(m => {
     const on = state.mode === 'glazing' && m.id === cur;
     return `<button type="button" role="radio" data-gm="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
-  }).join('');
+  }).join(''));
   $('glazeModes').querySelectorAll('[data-gm]').forEach(b => (b.onclick = () => {
     state.glazePick = b.dataset.gm;
     setOverlay(state.hover, null);
@@ -582,7 +584,30 @@ function selectSurface(p) {
   state.picked = p;
   mark(state.pickMark, p);
   renderSurfaces();
-  if (p) $('surfaceRows').querySelector('tr.on')?.scrollIntoView({ block: 'nearest' });
+  if (p) {
+    const tr = $('surfaceRows').querySelector('tr.on');
+    tr?.scrollIntoView({ block: 'nearest' });
+    flash(tr);
+    pulseMark(); // picked in the table: the wall pulses on the preview
+  }
+}
+
+// The picked wall's dark overlay swells and settles once, so the eye finds it on the preview
+let pulseRun = 0;
+function pulseMark() {
+  const mat = state.pickMark?.material;
+  if (!mat || reduced()) return;
+  const base = 0.2, peak = 0.6, ms = 800;
+  const run = ++pulseRun;
+  const t0 = performance.now();
+  const step = now => {
+    if (run !== pulseRun) return;
+    const t = Math.min(1, (now - t0) / ms);
+    mat.opacity = base + (peak - base) * Math.sin(Math.PI * t) ** 2;
+    if (t < 1) requestAnimationFrame(step);
+    else mat.opacity = base;
+  };
+  requestAnimationFrame(step);
 }
 
 // ---------- Subdivide Surface (Sabina, Dec 9) ----------
@@ -696,10 +721,10 @@ const clickSet = (p, mode) => {
 function renderApplyModes() {
   if (!APPLY_MODES.some(m => m.id === getPickMode())) setPickMode('one');
   const cur = getPickMode();
-  $('applyModes').innerHTML = APPLY_MODES.map(m => {
+  morphButtons($('applyModes'), APPLY_MODES.map(m => {
     const on = state.mode === 'apply' && m.id === cur;
     return `<button type="button" role="radio" data-am="${m.id}" aria-checked="${on}" class="${on ? 'active' : ''}">${m.label}</button>`;
-  }).join('');
+  }).join(''));
   $('applyModes').querySelectorAll('[data-am]').forEach(b => (b.onclick = () => {
     setPickMode(b.dataset.am);
     setOverlay(state.hover, null);
@@ -756,7 +781,8 @@ function wireViewer(view) {
     surfSel = p.key; // the clicked wall is selected in the Surface-by-Surface Breakdown too
     mark(state.pickMark, p);
     refresh();
-    $('surfaceRows').querySelector('tr.on')?.scrollIntoView({ block: 'nearest' });
+    // no scrolling to the row: the breakdown has no scroll of its own now, so that would move the page off the preview
+    flash($('surfaceRows').querySelector('tr.on')); // picked on the preview: its row in the breakdown wipes in
   });
   view.canvas.addEventListener('dblclick', () => view.reset());
 }

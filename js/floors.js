@@ -3,6 +3,7 @@
 // stack takes whatever height is left. Optionally each volume of the massing gets its own floors.
 import { storageSet } from './common.js';
 import { floorsKey, loadFloorSet, floorStacks, maxCount, floorHeights, MAX_FLOORS } from './floors-data.js';
+import { flash, rise, fadeOut } from './motion.js';
 
 const $ = id => document.getElementById(id);
 
@@ -140,7 +141,9 @@ $('perVol').addEventListener('change', () => {
   set.perVolume = $('perVol').checked;
   active = 0;
   storageSet(floorsKey(info.id), set);
-  restack();
+  // the volume tabs fade up and out before they go
+  if (!set.perVolume && !$('volTabs').hidden) fadeOut($('volTabs'), restack);
+  else restack();
 });
 
 $('typical').addEventListener('input', () => {
@@ -183,11 +186,17 @@ $('fitAll').addEventListener('change', () => {
 
 // ---------- Custom floors: one row per customized floor, plus an empty row for the next ----------
 
-// Just one Type Floor row: the customized floor if there is one, otherwise blank
+// Just one Type Floor row: the customized floor if there is one, otherwise blank.
+// The row rises in when it changes to another floor (or back to blank), not on every redraw.
+let rowKey = null;
 function renderCustomRows() {
   const c = cfg();
   const [entry] = Object.entries(c.custom).map(([k, v]) => [+k, v]).sort((a, b) => a[0] - b[0]);
-  $('customRows').replaceChildren(entry ? customRow(entry[0], entry[1]) : customRow(null, null, 3 < c.count ? 3 : null));
+  const row = entry ? customRow(entry[0], entry[1]) : customRow(null, null, 3 < c.count ? 3 : null);
+  const key = `${active}:${entry ? entry[0] : 'new'}`;
+  $('customRows').replaceChildren(row);
+  if (rowKey != null && key !== rowKey) rise(row);
+  rowKey = key;
 }
 
 function customRow(n, h, suggest) {
@@ -203,8 +212,10 @@ function customRow(n, h, suggest) {
   fi.value = n ?? suggest ?? '';
   if (h != null) hi.value = h;
   row.querySelector('.f-remove')?.addEventListener('click', () => {
-    delete cfg().custom[n];
-    save();
+    fadeOut(row, () => {
+      delete cfg().custom[n];
+      save();
+    });
   });
   const commit = () => {
     const nn = Math.round(num(fi, 1) ?? 0);
@@ -229,27 +240,39 @@ function customRow(n, h, suggest) {
 
 // ---------- Output ----------
 
+// what was shown last, so a change made by Fill or − / + can be pointed out
+let shown = null; // { active, count, note }
+
 function render() {
   const st = cur();
   const c = cfg();
   const hs = floorHeights(c, st.height);
 
-  // Volume tabs
+  // Volume tabs (they rise in when they first show)
+  const tabsWere = !$('volTabs').hidden;
   $('volTabs').hidden = stacks.length < 2;
-  $('volTabs').replaceChildren(...(stacks.length < 2 ? [] : stacks.map((s, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
+  $('volTabs').classList.remove('mo-out');
+  if (!tabsWere && !$('volTabs').hidden && shown) rise($('volTabs'));
+  // the same tabs are updated in place, so the active one fades over instead of being redrawn
+  const tabs = $('volTabs').children;
+  if (tabs.length !== (stacks.length < 2 ? 0 : stacks.length)) {
+    $('volTabs').replaceChildren(...(stacks.length < 2 ? [] : stacks.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.addEventListener('click', () => {
+        active = i;
+        fillInputs();
+        render();
+      });
+      return b;
+    })));
+  }
+  [...tabs].forEach((b, i) => {
     b.className = 'tab' + (i === active ? ' active' : '');
-    b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', i === active);
-    b.textContent = `VOLUME ${i + 1} · ${fmt(s.height)}′ · ${plural(s.cfg.count, 'FLOOR')}`;
-    b.addEventListener('click', () => {
-      active = i;
-      fillInputs();
-      render();
-    });
-    return b;
-  })));
+    b.textContent = `VOLUME ${i + 1} · ${fmt(stacks[i].height)}′ · ${plural(stacks[i].cfg.count, 'FLOOR')}`;
+  });
   $('volName').textContent = st.volume == null ? '' : `· Volume ${st.volume + 1}`;
 
   renderCustomRows();
@@ -264,6 +287,13 @@ function render() {
   $('fitNote').textContent = notice || msg;
   $('fitNote').classList.toggle('warn', !!notice);
   notice = '';
+
+  // The count changed without being typed (Fill, − / +, a new height): ring it; a new note rises in
+  if (shown && shown.active === active) {
+    if (shown.count !== c.count && document.activeElement !== $('count')) flash($('count'));
+    if (shown.note !== $('fitNote').textContent) rise($('fitNote'));
+  }
+  shown = { active, count: c.count, note: $('fitNote').textContent };
 
   const desc = stacks.map((s, i) => (stacks.length > 1 ? `V${i + 1} ` : '') + plural(s.cfg.count, 'FLOOR')).join(' · ');
   onChange(desc);

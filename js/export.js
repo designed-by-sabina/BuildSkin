@@ -4,6 +4,7 @@
 import { download } from './common.js';
 import { mountHead } from './sketch-head.js';
 import { renderAxons } from './diagram.js';
+import { ripple, rise } from './motion.js';
 import { loadProject, assemblyTable, summaryCsv, buildingSummary, assemblyScheduleCsv, surfaceScheduleCsv, projectFile, openProjectFile, slugOf, entriesOf } from './project.js';
 
 const $ = id => document.getElementById(id);
@@ -47,6 +48,14 @@ async function init() {
     assemblyTableHTML(assemblyTable(project)) +
     `<dl class="xp-facts xp-after">${dl(rows.slice(after).filter(r => !isExisting(r)))}</dl>`;
   $('assemblyHead').hidden = cut < 0;
+  // the facts replace "Loading the project…" row by row; the assembly summary rises in after them
+  ripple($('facts'), { step: 50 });
+  if (cut >= 0) {
+    $('assemblyHead').style.setProperty('--mo-i', 3);
+    $('assemblyFacts').style.setProperty('--mo-i', 4);
+    rise($('assemblyHead'));
+    rise($('assemblyFacts'));
+  }
   $('saveProject').disabled = false;
   $('dlSummary').disabled = false;
   $('dlDiagram').disabled = false; // the massing alone still makes a diagram
@@ -72,7 +81,18 @@ function assemblyTableHTML({ rows, all }) {
 }
 
 const slug = () => slugOf(project?.info);
+// After a download the button shows a check for a moment (css/style.css, .xp-dl.mo-done)
+const done = b => {
+  b.classList.remove('mo-done');
+  void b.offsetWidth; // restart the glow on a second click
+  b.classList.add('mo-done');
+  clearTimeout(b._done);
+  b._done = setTimeout(() => b.classList.remove('mo-done'), 1800);
+};
 const saved = what => ($('note').textContent = `Downloaded ${what}.`);
+document.querySelectorAll('.xp-dl').forEach(b => b.addEventListener('click', () => {
+  if (b.id !== 'openProject' && b.id !== 'dlDiagram') done(b); // the diagram ticks once its files are out
+}));
 
 $('dlSummary').onclick = () => {
   download(`${slug()}-buildskin-summary.csv`, summaryCsv(project), 'text/csv');
@@ -101,6 +121,7 @@ $('dlDiagram').onclick = async () => {
       a.remove();
       await new Promise(r => setTimeout(r, 250)); // some browsers drop downloads fired together
     }
+    done(b);
     saved(`4 axon views (${views.map(v => v.id).join(', ')}) as ${slug()}-buildskin-axon-*.png`);
   } catch (err) {
     $('note').textContent = `Could not draw the diagram: ${err.message}`;

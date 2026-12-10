@@ -6,6 +6,7 @@ import { renderThumbnail } from './viewer.js';
 import { listMassings, loadMassingText, saveUpload, setCurrentMassingId } from './massings.js';
 import { loadRhino, convert3dm } from './rhino-import.js';
 import { mountHead } from './sketch-head.js';
+import { ripple } from './motion.js';
 
 const $ = id => document.getElementById(id);
 const TILES = 4; // library models plus placeholders, for now
@@ -39,6 +40,7 @@ async function showLibrary() {
     tiles.push(el);
   }
   $('libGrid').replaceChildren(...tiles);
+  ripple($('libGrid'), { step: 40 }); // the squares ripple in
 }
 
 async function thumb(m, el) {

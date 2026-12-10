@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="page-cover">
+  <main class="cover">
+    <div>
+      <!-- 8 × 4 grid after Cover.ai: one line drawing per cell, no frames or annotations. Each cell is one material or assembly (data-icon, data-role),
+           so a later animation can fly materials into the assembly squares. -->
+      <ul class="cv-grid" id="grid" aria-label="Wall materials and assemblies"></ul>
+      <div class="cv-foot">
+        <p class="cv-tag"><a class="cv-back" href="index.html" title="Back to the first cover">Design the skin from the massing stage.<br>Explore facade assemblies through performance, carbon, and cost.</a></p>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { ICONS, iconSVG } from './js/icons.js';
+    import { mountMerge, MERGE_CONFIG } from './js/cover-merge.js';
+    // Row by row as in Cover.ai; the wordmark takes row 3, column 7
+    const ORDER = [
+      'brick', 'bricks', 'cmu', 'concrete', 'stone', 'marble', 'precast', 'stucco',
+      'eifs', 'lap', 'boards', 'shingle', 'plywood', 'osb', 'seam', 'panel',
+      'glass', 'curtainwall', 'glassblock', 'tile', 'tiles', 'wood', null, 'assembly',
+      'plank', 'veneer', 'metalstud', 'gypsum', 'rigid', 'batt', 'wrb', 'section',
+    ];
+    document.getElementById('grid').innerHTML = ORDER.map(id => id
+      ? `<li class="cv-cell" data-icon="${id}" data-role="${ICONS[id].role}">${iconSVG(id, { title: false, plain: true })}</li>`
+      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="climate.html">Build<br>Skin</a></h1></li>'
+    ).join('');
+    // As the mouse nears the wordmark, the squares merge into the header's wall assembly (js/cover-merge.js)
+    const grid = document.getElementById('grid'), wordmark = grid.querySelector('.cv-title a');
+    const anim = mountMerge(grid, wordmark);
+    // cover.html#tune: tuning panel (also when #tune is added to the open page)
+    let tuning = false;
+    const tune = () => { if (location.hash === '#tune' && !tuning) { tuning = true; import('./js/cover-merge-tune.js').then(m => m.mountTune(anim, wordmark, MERGE_CONFIG)); } };
+    tune();
+    addEventListener('hashchange', tune);
+  </script>
+</body>
+</html>

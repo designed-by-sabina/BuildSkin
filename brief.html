@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="sh-page page-intro page-brief">
+  <header class="sh-head" id="head"></header>
+  <main class="in-main in-split">
+    <p class="in-brief"><b>BuildSkin</b> is a web-based tool that enables designers to explore exterior wall assemblies and test façade design hypotheses by evaluating <mark>physical properties, environmental performance, embodied carbon, and economic feasibility</mark> during schematic design.</p>
+    <!-- Large BuildSkin axon, the same drawing as the header icon (js/stack-icon.js) -->
+    <svg class="sh-icon in-axon" id="axon" viewBox="-0.5 -0.5 36 39.5" aria-hidden="true"></svg>
+  </main>
+  <a class="sh-next in-next" href="system-diagram.html">Continue →</a>
+  <script type="module">
+    import { mountIntroHead } from './js/sketch-head.js';
+    import { stackParts, HEADER_STACK } from './js/stack-icon.js';
+    mountIntroHead(document.getElementById('head'), 1);
+    document.getElementById('axon').innerHTML = stackParts(HEADER_STACK).svg;
+  </script>
+</body>
+</html>

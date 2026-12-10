@@ -8,7 +8,7 @@
 // - Everything is a pure function of the mouse's distance to the wordmark: moving away plays it back.
 //   Outside the outer circle nothing has merged; inside the inner circle everything has.
 //
-// Tuning: open index.html#tune for sliders, the two circles, and a chart of which merges run at
+// Tuning: open cover.html#tune for sliders, the two circles, and a chart of which merges run at
 // which distance. Copy the values it prints into MERGE_CONFIG below.
 
 import { ICONS, iconSVG } from './icons.js';

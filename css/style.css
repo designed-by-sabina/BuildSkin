@@ -1760,3 +1760,41 @@ input::placeholder { color: var(--dim); }
   .sh-page > main > *, .mo-in, .mo-added, .mo-ghost, .mo-out, .mo-flash, .xp-dl.mo-done, .bk-surf tbody tr.on.mo-flash { animation: none !important; }
   .sh-tile, .bk-surfaces::details-content { transition: none; }
 }
+
+/* ======================================================================
+   Intro pages before the animated cover (Sabina, Dec 10): first cover (index.html, still),
+   Brief, System Diagram, Synthetic Dataset. Header "BuildSkin _ Brief _ …" top left,
+   wordmark + icon top right (to the animated cover, cover.html).
+   ====================================================================== */
+.page-cover-still .cv-cell .ico:hover { transform: none; } /* no motion on the first cover */
+.cv-back:hover { background: var(--white); color: var(--blue); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.in-main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: min(1240px, 100%); margin: 0 auto; padding: 40px var(--gutter) 6vh; }
+.in-wide { width: min(1640px, 100%); }
+.in-brief { margin: 0; max-width: 30ch; font-size: clamp(28px, 3vw, 46px); font-weight: 300; line-height: 1.25; letter-spacing: -0.01em; }
+/* Brief: text left, large axon right */
+.in-split { flex-direction: row; align-items: center; justify-content: space-between; gap: clamp(32px, 6vw, 120px); }
+.in-axon { flex: none; width: clamp(220px, 28vw, 440px); height: auto; aspect-ratio: 36 / 39.5; stroke-width: 1.4; }
+@media (max-width: 760px) { .in-split { flex-direction: column; align-items: flex-start; } }
+.in-brief b { font-weight: 600; }
+.in-brief mark { padding: 0 .12em; background: var(--white); color: var(--blue); -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* white highlighter, like the zone on the Climate page */
+.in-next { margin: 0 var(--gutter) 28px auto; }
+.sd-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); }
+/* Synthetic Dataset: smaller breakdown above, the row of totals below it (Sabina, Dec 10) */
+.ds { justify-content: center; gap: clamp(28px, 5vh, 56px); padding-bottom: 4vh; }
+.ds-stats { display: flex; justify-content: space-evenly; gap: 24px; list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--white); }
+.ds-stats li { display: flex; flex-direction: column; gap: 6px; padding: 18px 0 0; }
+.ds-stats b { font-size: clamp(40px, 4.4vw, 72px); font-weight: 300; line-height: 1; letter-spacing: -0.02em; }
+.ds-stats span { font-size: 15px; font-weight: 300; color: var(--muted); max-width: 24ch; }
+.ds-cols { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: clamp(24px, 3vw, 56px); align-items: start; }
+.ds-h { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+.ds-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.ds-rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 13px; font-weight: 300; }
+.ds-rows b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.ds-rows small { display: block; margin-top: 1px; font-size: 11px; line-height: 1.35; color: var(--dim); }
+/* Materials in two columns so the breakdown stays short */
+.ds-mats { columns: 2; column-gap: clamp(20px, 2vw, 36px); border-top: 0; }
+.ds-mats li { break-inside: avoid; }
+.ds-mats li:first-child { border-top: 1px solid var(--rule); }
+.ds-title { margin: 0; }
+.ds-err { margin: 0; font-size: 13px; font-weight: 300; color: var(--dim); }
+@media (max-width: 980px) { .ds-stats { flex-wrap: wrap; justify-content: flex-start; } .ds-cols { grid-template-columns: 1fr; } }

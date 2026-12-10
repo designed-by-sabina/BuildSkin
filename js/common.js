@@ -1,4 +1,4 @@
-// The cover (index.html) has no tab: the BuildSkin wordmark links back to it.
+// The covers (index.html, cover.html) and the intro pages have no tab: the BuildSkin wordmark links back to it.
 export const PAGES = [
   { href: 'climate.html', label: 'Climate Zone' },
   { href: 'massing.html', label: 'Massing' },

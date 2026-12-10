@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · System Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="sh-page page-intro page-system">
+  <header class="sh-head" id="head"></header>
+  <main class="in-main in-wide">
+    <!-- Sabina's workflow diagram (BuildSkin_Final_Workflow_Overlay.svg, Dec 10), cropped to the diagram and legend; font set to Fira Sans -->
+<svg class="sd-svg" viewBox="84 884 1572 1092" role="img" aria-labelledby="sdTitle sdDesc">
+<title id="sdTitle">BuildSkin — Computational Design Workflow</title>
+<desc id="sdDesc">Diagram of BuildSkin inputs, rule-based recommendations, assembly assignment, area-weighted calculations, iterative assessment and outputs.</desc>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round"/></marker>
+<marker id="arrow-pale" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round"/></marker>
+</defs>
+
+<g id="workflow-diagrams" transform="translate(86.4 892.8) scale(0.9843037974683544)">
+<g font-family="'Fira Sans', 'Helvetica Neue', Arial, sans-serif">
+<text x="8" y="38" font-size="31" font-weight="600" fill="#FFFFFF" text-anchor="start">BuildSkin Computational Design Workflow</text>
+<line x1="8" y1="55" x2="1572" y2="55" stroke="#B8D1EB" stroke-width="1"/>
+<text x="8" y="83" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">1. PROJECT INPUTS</text>
+<text x="233" y="83" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">2. PROJECT CONTEXT</text>
+<text x="458" y="83" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">3. ASSEMBLY LOGIC</text>
+<text x="683" y="83" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">4. DESIGN EXPLORATION</text>
+<text x="1133" y="83" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">5. ASSESSMENT &amp; OUTPUT</text>
+<path d="M188 139 H439 V230" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M188 230 H251" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M413 230 H470" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M413 329 H439 V230" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="439" cy="230" r="3" fill="#FFFFFF"/>
+<path d="M196 399 H219 V329 H251" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M219 399 V516 H251" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="219" cy="399" r="3" fill="#FFFFFF"/>
+<path d="M219 399 H439 V471 H476" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M413 516 H439 V471" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="439" cy="471" r="3" fill="#FFFFFF"/>
+<path d="M644 230 H701" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M863 230 H926" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M716 259 V274 H669 V312 H701" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M669 312 V390 H701" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M863 312 H895 V247 H926" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M863 390 H895 V312" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<path d="M782 363 V339" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M1007 259 V447" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M638 471 H926" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M638 490 H669 V552 H701" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M669 552 V615 H701" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M669 615 V678 H701" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M863 552 H895 V486 H926" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M863 615 H895 V552" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<path d="M863 678 H895 V615" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<path d="M1088 471 H1151" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1313 471 H1376" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1457 495 V552 H1007 V495" fill="none" stroke="#B8D1EB" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<text x="1232" y="541" font-size="13" font-weight="600" fill="#B8D1EB" text-anchor="middle">ITERATIVE REFINEMENT</text>
+<path d="M1538 471 H1571 V594 H1232 V626" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M1457 594 V626" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<circle cx="1457" cy="594" r="3" fill="#FFFFFF"/>
+<g><rect x="26" y="111" width="162" height="56" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="107.0" y="135.73345222427213" font-size="14.847944435126632" font-weight="400" fill="#043A7A" text-anchor="middle">Material &amp; Assembly</text>
+<text x="107.0" y="152.36314999161397" font-size="14.847944435126632" font-weight="400" fill="#043A7A" text-anchor="middle">Dataset</text>
+</g>
+<g><rect x="26" y="202" width="162" height="56" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="107.0" y="226.15439999999998" font-size="17.48" font-weight="400" fill="#043A7A" text-anchor="middle">Define Project</text>
+<text x="107.0" y="245.73199999999997" font-size="17.48" font-weight="400" fill="#043A7A" text-anchor="middle">Location</text>
+</g>
+<rect x="18" y="300" width="178" height="198" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<g><rect x="33" y="316" width="148" height="56" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="107.0" y="332.68518518518516" font-size="14.506172839506172" font-weight="400" fill="#043A7A" text-anchor="middle">Import Building</text>
+<text x="107.0" y="348.9320987654321" font-size="14.506172839506172" font-weight="400" fill="#043A7A" text-anchor="middle">Massing</text>
+<text x="107.0" y="365.179012345679" font-size="14.506172839506172" font-weight="400" fill="#043A7A" text-anchor="middle">(.OBJ / .3DM)</text>
+</g>
+<text x="107" y="403" font-size="13" font-weight="600" fill="#B8D1EB" text-anchor="middle">OR</text>
+<g><rect x="33" y="421" width="148" height="56" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="107.0" y="445.3568" font-size="16.560000000000002" font-weight="400" fill="#043A7A" text-anchor="middle">Select Sample</text>
+<text x="107.0" y="463.904" font-size="16.560000000000002" font-weight="400" fill="#043A7A" text-anchor="middle">Massing</text>
+</g>
+<g><rect x="251" y="202" width="162" height="56" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="332.0" y="226.35680000000002" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">Climate Zone</text>
+<text x="332.0" y="244.90400000000002" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">Identification</text>
+</g>
+<g><rect x="251" y="301" width="162" height="56" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="332.0" y="325.62909137557136" font-size="15.32231192922084" font-weight="600" fill="#FFFFFF" text-anchor="middle">Façade Orientation</text>
+<text x="332.0" y="342.7900807362987" font-size="15.32231192922084" font-weight="600" fill="#FFFFFF" text-anchor="middle">Classification</text>
+</g>
+<g><rect x="251" y="489" width="162" height="54" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"/>
+<text x="332.0" y="505.1666666666667" font-size="13.888888888888888" font-weight="400" fill="#043A7A" text-anchor="middle">Define Floor Count</text>
+<text x="332.0" y="520.7222222222223" font-size="13.888888888888888" font-weight="400" fill="#043A7A" text-anchor="middle">&amp; Floor-to-Floor</text>
+<text x="332.0" y="536.2777777777778" font-size="13.888888888888888" font-weight="400" fill="#043A7A" text-anchor="middle">Heights</text>
+</g>
+<g><rect x="470" y="195" width="174" height="70" fill="#043A7A" stroke="#FFFFFF" stroke-width="1.35"/><rect x="476" y="201" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="557.0" y="219.20542531284588" font-size="13.839198316864264" font-weight="600" fill="#FFFFFF" text-anchor="middle">Rule-Based Assembly</text>
+<text x="557.0" y="234.70532742773386" font-size="13.839198316864264" font-weight="600" fill="#FFFFFF" text-anchor="middle">Filtering &amp; Multi-</text>
+<text x="557.0" y="250.20522954262182" font-size="13.839198316864264" font-weight="600" fill="#FFFFFF" text-anchor="middle">Criteria Ranking</text>
+</g>
+<g><rect x="701" y="201" width="162" height="58" fill="#043A7A" stroke="#FFFFFF" stroke-width="2.2"/>
+<text x="782.0" y="218.6292110234767" font-size="14.577934585286306" font-weight="400" fill="#FFFFFF" text-anchor="middle">Compare Rule-Based</text>
+<text x="782.0" y="234.95649775899736" font-size="14.577934585286306" font-weight="400" fill="#FFFFFF" text-anchor="middle">Assembly</text>
+<text x="782.0" y="251.28378449451802" font-size="14.577934585286306" font-weight="400" fill="#FFFFFF" text-anchor="middle">Recommendations</text>
+</g>
+<g><rect x="926" y="201" width="162" height="58" fill="#043A7A" stroke="#FFFFFF" stroke-width="2.2"/>
+<text x="1007.0" y="226.35680000000002" font-size="16.560000000000002" font-weight="400" fill="#FFFFFF" text-anchor="middle">Select Assemblies</text>
+<text x="1007.0" y="244.90400000000002" font-size="16.560000000000002" font-weight="400" fill="#FFFFFF" text-anchor="middle">for the Project</text>
+</g>
+<g><rect x="701" y="285" width="162" height="54" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<text x="782.0" y="308.7368628793255" font-size="14.832441457611555" font-weight="400" fill="#FFFFFF" text-anchor="middle">Customize Assembly</text>
+<text x="782.0" y="325.34919731185045" font-size="14.832441457611555" font-weight="400" fill="#FFFFFF" text-anchor="middle">Composition</text>
+</g>
+<g><rect x="701" y="363" width="162" height="54" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<text x="782.0" y="386.55920000000003" font-size="15.64" font-weight="400" fill="#FFFFFF" text-anchor="middle">Explore Façade</text>
+<text x="782.0" y="404.076" font-size="15.64" font-weight="400" fill="#FFFFFF" text-anchor="middle">Assembly Library</text>
+</g>
+<g><rect x="476" y="447" width="162" height="48" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="557.0" y="467.3568" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">3D Massing</text>
+<text x="557.0" y="485.904" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">Visualization</text>
+</g>
+<g><rect x="701" y="531" width="162" height="42" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<text x="782.0" y="548.6604" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Identify Existing</text>
+<text x="782.0" y="565.662" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Walls to Remain</text>
+</g>
+<g><rect x="701" y="594" width="162" height="42" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<text x="782.0" y="611.6604" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Define Window-to-</text>
+<text x="782.0" y="628.662" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Wall Ratios (WWR)</text>
+</g>
+<g><rect x="701" y="657" width="162" height="42" fill="#043A7A" stroke="#B8D1EB" stroke-width="1.2"/>
+<text x="782.0" y="674.6604" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Subdivide Façade</text>
+<text x="782.0" y="691.662" font-size="15.180000000000001" font-weight="400" fill="#FFFFFF" text-anchor="middle">Surfaces</text>
+</g>
+<g><rect x="926" y="447" width="162" height="48" fill="#043A7A" stroke="#FFFFFF" stroke-width="2.2"/>
+<text x="1007.0" y="467.4322149976832" font-size="16.21720455598539" font-weight="400" fill="#FFFFFF" text-anchor="middle">Assign Assemblies</text>
+<text x="1007.0" y="485.59548410038684" font-size="16.21720455598539" font-weight="400" fill="#FFFFFF" text-anchor="middle">to Façade Surfaces</text>
+</g>
+<g><rect x="1151" y="447" width="162" height="48" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1232.0" y="467.3568" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">Area-Weighted</text>
+<text x="1232.0" y="485.904" font-size="16.560000000000002" font-weight="600" fill="#FFFFFF" text-anchor="middle">Calculations</text>
+</g>
+<g><rect x="1376" y="447" width="162" height="48" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1457.0" y="461.61111111111114" font-size="12.037037037037036" font-weight="600" fill="#FFFFFF" text-anchor="middle">Evaluate Façade</text>
+<text x="1457.0" y="475.0925925925926" font-size="12.037037037037036" font-weight="600" fill="#FFFFFF" text-anchor="middle">Metrics &amp; Refine</text>
+<text x="1457.0" y="488.57407407407413" font-size="12.037037037037036" font-weight="600" fill="#FFFFFF" text-anchor="middle">Assembly Assignments</text>
+</g>
+<g><rect x="1151" y="626" width="162" height="55" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1232.0" y="649.8191628259679" font-size="16.731078063782284" font-weight="600" fill="#043A7A" text-anchor="middle">3D Façade Design</text>
+<text x="1232.0" y="668.557970257404" font-size="16.731078063782284" font-weight="600" fill="#043A7A" text-anchor="middle">Visualization</text>
+</g>
+<g><rect x="1376" y="626" width="162" height="55" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1457.0" y="650.3807678480583" font-size="14.178327963371206" font-weight="600" fill="#043A7A" text-anchor="middle">Assembly-Level &amp;</text>
+<text x="1457.0" y="666.260495167034" font-size="14.178327963371206" font-weight="600" fill="#043A7A" text-anchor="middle">Façade-Level Metrics</text>
+</g>
+</g>
+
+<g id="algorithm-detail" font-family="'Fira Sans', 'Helvetica Neue', Arial, sans-serif">
+<g id="detail-reference-double-line" fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="miter">
+<path d="M553 265 V365 H451 V460 M451 482 V742"/>
+<path d="M561 265 V373 H459 V460 M459 482 V748"/>
+</g>
+<g id="detail-double-frame" fill="none" stroke="#FFFFFF" stroke-width="1.35">
+<rect x="5" y="742" width="1570" height="359"/>
+<rect x="12" y="748" width="1556" height="347"/>
+</g>
+<text x="26" y="788" font-size="29" font-weight="600" fill="#FFFFFF" text-anchor="start">Rule-Based Assembly Filtering &amp; Multi-Criteria Ranking</text>
+<text x="26" y="823" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">1. CLIMATE-BASED ASSEMBLY FILTERING</text>
+<text x="1040" y="823" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">ORIENTATION GUIDANCE</text>
+<path d="M188 867 H251" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M413 867 H476" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M557 896 V988 H107" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M557 988 H1457" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M107 988 V1026" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M332 988 V1026" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M557 988 V1026" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M782 988 V1026" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1007 988 V1026" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M1232 988 V1026" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M1457 988 V1026" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1232 925 V968 H1188 V979" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M1188 997 V1026" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<path d="M1232 968 H1502 V979" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M1502 997 V1026" fill="none" stroke="#B8D1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<rect x="26" y="838" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="107.0" y="862.25" font-size="14.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Meets Zone U Target</text>
+<text x="107.0" y="879.6" font-size="12.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">U ≤ dataset target</text>
+<rect x="251" y="838" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="332.0" y="857.1049999999999" font-size="13.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Humid / Marine Check</text>
+<text x="332.0" y="872.7149999999999" font-size="10.7" font-weight="400" fill="#FFFFFF" text-anchor="middle">A/C zones: no earth, adobe,</text>
+<text x="332.0" y="884.4849999999999" font-size="10.7" font-weight="400" fill="#FFFFFF" text-anchor="middle">straw, hempcrete, mycelium</text>
+<rect x="476" y="838" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="557.0" y="861.8325584524307" font-size="12.830233809723136" font-weight="600" fill="#FFFFFF" text-anchor="middle">Walls That Work in Zone</text>
+<text x="557.0" y="878.6816285953477" font-size="12.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Candidate pool</text>
+<rect x="1040" y="838" width="384" height="87" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1232" y="856" font-size="13.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Cold zones (5–8): insulated north; thermal mass south</text>
+<text x="1232" y="875" font-size="13.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Temperate zones (3–4): south-facing glazing</text>
+<text x="1232" y="894" font-size="13.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Hot zones (0–2): north-facing glazing</text>
+<text x="1232" y="913" font-size="13.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">East/West (hot zones only): light wall, no glazing</text>
+<text x="26" y="960" font-size="15" font-weight="600" fill="#B8D1EB" text-anchor="start">2. MULTI-CRITERIA RANKING</text>
+<rect x="26" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="107.0" y="1043.7107995836018" font-size="12.763198334407376" font-weight="600" fill="#FFFFFF" text-anchor="middle">Well-Balanced Assembly</text>
+<text x="107.0" y="1059.979759083924" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">U + carbon + cost</text>
+<text x="107.0" y="1072.959759083924" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Equal weights</text>
+<rect x="251" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="332.0" y="1050.3600000000001" font-size="14.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Best U / R</text>
+<text x="332.0" y="1067.5500000000002" font-size="12.3" font-weight="400" fill="#FFFFFF" text-anchor="middle">Lowest U, highest R</text>
+<rect x="476" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="557.0" y="1049.7664839425202" font-size="12.125935770080217" font-weight="600" fill="#FFFFFF" text-anchor="middle">Lowest Embodied Carbon</text>
+<text x="557.0" y="1066.244264673544" font-size="12.3" font-weight="400" fill="#FFFFFF" text-anchor="middle">GWP A1–A3</text>
+<rect x="701" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="782.0" y="1050.3600000000001" font-size="14.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Lowest Cost</text>
+<text x="782.0" y="1067.55" font-size="12.1" font-weight="400" fill="#FFFFFF" text-anchor="middle">Material + labor</text>
+<rect x="926" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1007.0" y="1040.696041470311" font-size="13.477851083883127" font-weight="600" fill="#FFFFFF" text-anchor="middle">Innovative</text>
+<text x="1007.0" y="1055.581055607917" font-size="9.802073515551365" font-weight="400" fill="#FFFFFF" text-anchor="middle">Bio-based / new materials</text>
+<text x="1007.0" y="1066.3633364750235" font-size="9.802073515551365" font-weight="400" fill="#FFFFFF" text-anchor="middle">Add if none of the</text>
+<text x="1007.0" y="1077.1456173421302" font-size="9.802073515551365" font-weight="400" fill="#FFFFFF" text-anchor="middle">assemblies is innovative</text>
+<rect x="1151" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1232.0" y="1044.027278143468" font-size="13.6" font-weight="600" fill="#FFFFFF" text-anchor="middle">Preferred South /</text>
+<text x="1232.0" y="1058.987278143468" font-size="13.6" font-weight="600" fill="#FFFFFF" text-anchor="middle">North-Facing Walls</text>
+<text x="1232.0" y="1073.9112372075147" font-size="9.804948830058137" font-weight="400" fill="#FFFFFF" text-anchor="middle">Only where zone guidance exists</text>
+<rect x="1376" y="1026.0" width="162" height="58" fill="#245587" stroke="#FFFFFF" stroke-width="1.35"/>
+<text x="1457.0" y="1050.525" font-size="14.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Glazing</text>
+<text x="1457.0" y="1067.475" font-size="12.0" font-weight="400" fill="#FFFFFF" text-anchor="middle">Best SHGC for the zone</text>
+</g>
+</g>
+<g id="legend" font-family="'Fira Sans', 'Helvetica Neue', Arial, sans-serif" transform="translate(1261.57 1030)">
+<text x="0" y="0" font-size="19" font-weight="600" fill="#B8D1EB">LEGEND</text>
+<rect x="0" y="23" width="26" height="18" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.4"/>
+<text x="45" y="38" font-size="18" fill="#FFFFFF">Project input / output</text>
+<rect x="0" y="52" width="26" height="18" fill="#245587" stroke="#FFFFFF" stroke-width="1.4"/>
+<text x="45" y="67" font-size="18" fill="#FFFFFF">Computation</text>
+<rect x="0" y="81" width="26" height="18" fill="#043A7A" stroke="#FFFFFF" stroke-width="2"/>
+<text x="45" y="96" font-size="18" fill="#FFFFFF">Design action</text>
+<path d="M0 119 H33" stroke="#FFFFFF" fill="none" stroke-width="1.9" marker-end="url(#arrow)"/>
+<text x="45" y="125" font-size="18" fill="#FFFFFF">Workflow sequence</text>
+<path d="M0 148 H33" stroke="#B8D1EB" fill="none" stroke-width="1.9" stroke-dasharray="6 6" marker-end="url(#arrow-pale)"/>
+<text x="45" y="154" font-size="18" fill="#FFFFFF">Optional / conditional / iteration</text>
+<path d="M0 173 H33 M0 181 H33" stroke="#FFFFFF" fill="none" stroke-width="1.35"/>
+<text x="45" y="183" font-size="18" fill="#FFFFFF">Step Breakdown</text>
+</g></svg>  </main>
+  <a class="sh-next in-next" href="dataset.html">Continue →</a>
+  <script type="module">
+    import { mountIntroHead } from './js/sketch-head.js';
+    mountIntroHead(document.getElementById('head'), 2);
+  </script>
+</body>
+</html>

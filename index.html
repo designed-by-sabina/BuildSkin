@@ -10,11 +10,10 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/file-warning.js"></script>
 </head>
-<body class="page-cover">
+<body class="page-cover page-cover-still">
   <main class="cover">
     <div>
-      <!-- 8 × 4 grid after Cover.ai: one line drawing per cell, no frames or annotations. Each cell is one material or assembly (data-icon, data-role),
-           so a later animation can fly materials into the assembly squares. -->
+      <!-- 8 × 4 grid after Cover.ai, without the animation (that one is cover.html) -->
       <ul class="cv-grid" id="grid" aria-label="Wall materials and assemblies"></ul>
       <div class="cv-foot">
         <p class="cv-tag">Design the skin from the massing stage.<br>Explore facade assemblies through performance, carbon, and cost.</p>
@@ -22,9 +21,9 @@
     </div>
   </main>
   <script type="module">
+    // First cover: the same 8 × 4 grid as the animated cover (cover.html), standing still.
+    // The wordmark opens the Brief, the first of the intro pages.
     import { ICONS, iconSVG } from './js/icons.js';
-    import { mountMerge, MERGE_CONFIG } from './js/cover-merge.js';
-    // Row by row as in Cover.ai; the wordmark takes row 3, column 7
     const ORDER = [
       'brick', 'bricks', 'cmu', 'concrete', 'stone', 'marble', 'precast', 'stucco',
       'eifs', 'lap', 'boards', 'shingle', 'plywood', 'osb', 'seam', 'panel',
@@ -33,16 +32,8 @@
     ];
     document.getElementById('grid').innerHTML = ORDER.map(id => id
       ? `<li class="cv-cell" data-icon="${id}" data-role="${ICONS[id].role}">${iconSVG(id, { title: false, plain: true })}</li>`
-      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="climate.html">Build<br>Skin</a></h1></li>'
+      : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="brief.html">Build<br>Skin</a></h1></li>'
     ).join('');
-    // As the mouse nears the wordmark, the squares merge into the header's wall assembly (js/cover-merge.js)
-    const grid = document.getElementById('grid'), wordmark = grid.querySelector('.cv-title a');
-    const anim = mountMerge(grid, wordmark);
-    // index.html#tune: tuning panel (also when #tune is added to the open page)
-    let tuning = false;
-    const tune = () => { if (location.hash === '#tune' && !tuning) { tuning = true; import('./js/cover-merge-tune.js').then(m => m.mountTune(anim, wordmark, MERGE_CONFIG)); } };
-    tune();
-    addEventListener('hashchange', tune);
   </script>
 </body>
 </html>

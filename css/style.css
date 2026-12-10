@@ -1660,3 +1660,43 @@ input::placeholder { color: var(--dim); }
   .page-climate .sh-col:first-child, .cl-spin { transition: none; }
   .cl-show .cl-body > *, .cl-show .sh-zone { animation-duration: .01s; animation-delay: 0s; }
 }
+
+/* ---------- Cover merge animation (js/cover-merge.js) ----------
+   Each square holds its element in every version it passes through, stacked; the script sets
+   which one shows and slides the element into its neighbour. */
+.cv-cell .mg-node { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.cv-cell .mg-v { position: absolute; inset: 0; display: grid; place-items: center; }
+.cv-cell .mg-v + .mg-v { opacity: 0; visibility: hidden; }
+.cv-cell.mg-moving { z-index: 2; }
+/* tuning panel, index.html#tune only */
+.mg-rings { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; fill: none; stroke: #ffcc00; stroke-width: 1; stroke-dasharray: 4 4; }
+.mg-tune { position: fixed; right: 12px; top: 12px; z-index: 6; width: 300px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px 12px; background: rgba(2, 30, 64, .94); border: 1px solid var(--white); font-size: 12px; line-height: 1.3; }
+.mg-tune canvas { width: 100%; height: auto; margin: 6px 0; border: 1px solid var(--rule); }
+.mg-tune .mg-read { margin: 0 0 6px; color: var(--muted); }
+.mg-tune .mg-group { margin: 8px 0; }
+.mg-tune .mg-group i { display: block; margin-bottom: 2px; font-style: normal; color: var(--muted); }
+.mg-tune label { display: grid; grid-template-columns: 82px 1fr 36px; align-items: center; gap: 6px; }
+.mg-tune input[type=range] { width: 100%; }
+.mg-tune output { text-align: right; font-variant-numeric: tabular-nums; }
+.mg-tune .mg-bar { display: flex; gap: 8px; margin-top: 8px; }
+.mg-tune button { padding: 4px 10px; border: 1px solid var(--white); }
+.mg-tune button:hover { background: var(--white); color: var(--blue); }
+
+/* Facade Subdivision checkboxes: the same square as the assembly cards' check (.sg-check), small.
+   On the blue page the box keeps a white edge so a ticked box still reads. */
+.page-skin .f-check input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; flex: none; width: 16px; height: 16px; margin: 0;
+  display: grid; place-items: center; border: 1.5px solid var(--white); border-radius: 0;
+  background: var(--white); color: var(--white); font-size: 11px; line-height: 1; cursor: pointer;
+}
+.page-skin .f-check input[type=checkbox]::before { content: '✓'; visibility: hidden; }
+.page-skin .f-check input[type=checkbox]:hover { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+.page-skin .f-check input[type=checkbox]:checked { background: var(--blue); }
+.page-skin .f-check input[type=checkbox]:checked::before { visibility: visible; }
+.page-skin .f-check input[type=checkbox]:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
+/* Customize Assembly, nothing picked yet: an empty slot, not a white window. Outline only, like the
+   empty library squares on Massing; it turns into the white window once an assembly is picked.
+   (inset shadow instead of a border so the square keeps its size) */
+.cz-draw:has(> .cz-empty) { background-color: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.cz-draw > .cz-empty { color: rgba(255, 255, 255, .7); font-size: clamp(15px, 1.1vw, 17px); }

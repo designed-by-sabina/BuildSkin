@@ -23,6 +23,7 @@
   </main>
   <script type="module">
     import { ICONS, iconSVG } from './js/icons.js';
+    import { mountMerge, MERGE_CONFIG } from './js/cover-merge.js';
     // Row by row as in Cover.ai; the wordmark takes row 3, column 7
     const ORDER = [
       'brick', 'bricks', 'cmu', 'concrete', 'stone', 'marble', 'precast', 'stucco',
@@ -34,6 +35,14 @@
       ? `<li class="cv-cell" data-icon="${id}" data-role="${ICONS[id].role}">${iconSVG(id, { title: false, plain: true })}</li>`
       : '<li class="cv-cell cv-name"><h1 class="cv-title"><a href="climate.html">Build<br>Skin</a></h1></li>'
     ).join('');
+    // As the mouse nears the wordmark, the squares merge into the header's wall assembly (js/cover-merge.js)
+    const grid = document.getElementById('grid'), wordmark = grid.querySelector('.cv-title a');
+    const anim = mountMerge(grid, wordmark);
+    // index.html#tune: tuning panel (also when #tune is added to the open page)
+    let tuning = false;
+    const tune = () => { if (location.hash === '#tune' && !tuning) { tuning = true; import('./js/cover-merge-tune.js').then(m => m.mountTune(anim, wordmark, MERGE_CONFIG)); } };
+    tune();
+    addEventListener('hashchange', tune);
   </script>
 </body>
 </html>

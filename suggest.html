@@ -24,8 +24,10 @@
   <main class="sg">
     <section class="sg-main">
       <h1 class="sh-h">Suggested Assemblies</h1>
-      <div id="cards" class="sg-cards"><p class="s-empty">Set the project location on the Climate Zone page to see suggestions.</p></div>
-      <p class="sg-fine">BuildSkin runs on a synthetic dataset.<br>Green: best 25%, orange: middle 50%, red: worst 25% of the assemblies that work in this climate zone.</p>
+      <div class="sg-scroll">
+        <div id="cards" class="sg-cards"><p class="s-empty">Set the project location on the Climate Zone page to see suggestions.</p></div>
+        <p class="sg-fine">BuildSkin runs on a synthetic dataset.<br>Green: best 25%, orange: middle 50%, red: worst 25% of the assemblies that work in this climate zone.</p>
+      </div>
     </section>
 
     <aside class="sg-side">
@@ -34,8 +36,8 @@
         <ul class="sg-sel-list" id="selList"></ul>
       </div>
       <div class="sg-sel-acts" id="selActs">
-        <button type="button" class="btn" id="customize" aria-pressed="false">Customize Assembly</button>
         <button type="button" class="btn" id="browse">Browse Vocabulary</button>
+        <a class="btn" id="customize" href="assembly.html">Customize Assembly</a>
         <a class="btn primary" id="continue" href="calculator.html">Build Skin →</a>
       </div>
     </aside>

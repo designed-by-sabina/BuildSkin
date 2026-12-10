@@ -29,28 +29,71 @@ $('locForm').addEventListener('submit', async e => {
   }
 });
 
+// The search starts alone in the middle (cl-start). Picking a location slides it left, the divider
+// draws in, and the zone side opens: a spinner if the zone is still loading after the slide, then
+// the zone rises in (cl-show), whether it arrived during the slide or after the spinner.
+const main = $('clMain'), col = $('czCol');
+const SLIDE_MS = 700; // .cl-start transition in style.css
+let slideEnd = 0, spinTimer = 0, showTimer = 0, run = 0;
+
+// centered: the search line (not its column) on the middle of the page
+function centerSearch() {
+  if (!main.classList.contains('cl-start')) return;
+  const form = $('locForm').getBoundingClientRect();
+  const colX = main.firstElementChild.getBoundingClientRect().left - (new DOMMatrix(getComputedStyle(main.firstElementChild).transform).m41);
+  const formX = form.left - (main.firstElementChild.getBoundingClientRect().left - colX);
+  main.style.setProperty('--cl-shift', `${innerWidth / 2 - (formX + form.width / 2)}px`);
+}
+centerSearch();
+addEventListener('resize', centerSearch);
+
+function openSide() {
+  if (main.classList.contains('cl-start')) {
+    main.classList.remove('cl-start');
+    slideEnd = performance.now() + SLIDE_MS;
+  }
+  clearTimeout(showTimer);
+  col.classList.remove('cl-show');
+  // the spinner comes in as the slide ends, only if the zone isn't there by then
+  clearTimeout(spinTimer);
+  spinTimer = setTimeout(() => col.classList.add('cl-wait'), Math.max(0, slideEnd - performance.now() - 250));
+}
+
+function reveal() {
+  const r = run;
+  clearTimeout(spinTimer);
+  const spinning = col.classList.contains('cl-wait');
+  col.classList.remove('cl-wait');
+  // not before the slide is nearly done; after the spinner, once it has faded
+  const wait = Math.max(slideEnd - performance.now() - 250, spinning ? 220 : 0, 0);
+  showTimer = setTimeout(() => { if (r === run) col.classList.add('cl-show'); }, wait);
+}
+
 async function pick(p) {
+  const r = ++run;
   $('locResults').innerHTML = '';
   // the typed text in the search line becomes the full chosen location
   $('locInput').value = [...new Set([p.name, p.region, p.country].filter(Boolean))].join(', ');
-  site = { name: p.name, region: p.region, country: p.country, lat: p.lat, lon: p.lon, zone: 4, moisture: 'A', pending: true };
-  show();
+  const s = { name: p.name, region: p.region, country: p.country, lat: p.lat, lon: p.lon, zone: 4, moisture: 'A', pending: true };
+  site = s;
+  $('place').textContent = '';
+  openSide();
   try {
     const z = await zoneFor(p);
-    Object.assign(site, z, { moisture: z.moisture || 'A', override: false });
+    Object.assign(s, z, { moisture: z.moisture || 'A', override: false });
   } catch (err) {
-    Object.assign(site, { method: null, error: err.message });
+    Object.assign(s, { method: null, error: err.message });
   }
+  if (r !== run) return; // another location was picked meanwhile
   delete site.pending;
   site.label = `${site.zone}${site.zone >= 7 ? '' : site.moisture || ''}`;
   if (!site.error) saveSite(site);
   show();
+  reveal();
 }
 
 function show() {
   $('place').textContent = ''; // the chosen location is shown in the search line
-  $('czCol').hidden = !!site.pending;
-  if (site.pending) return;
   if (site.error) {
     $('czValue').textContent = '';
     $('czSource').textContent = site.error;

@@ -28,10 +28,10 @@ Blueprint style, two colors only: the cover blue `#043A7A` (RGB 4 58 122, from C
 Double-clicking an `.html` file won't work: the browser blocks the scripts and the massing library on `file://` pages. Instead, **double-click `start.bat`**. It starts a local server and opens http://localhost:8765/massing.html; keep its window open while you work. Or run this yourself:
 
 ```
-python -m http.server 8765
+python tools/serve.py 8765
 ```
 
-then open http://localhost:8765. GitHub Pages works as-is (no build step; Three.js loads from a CDN).
+then open http://localhost:8765. (`tools/serve.py` is `python -m http.server` with no-cache headers, so the browser always picks up edited scripts; with plain `http.server`, hard-refresh with Ctrl+Shift+R after an edit.) GitHub Pages works as-is (no build step; Three.js loads from a CDN).
 
 ## Data
 

@@ -13,33 +13,99 @@
 <body class="sh-page page-detail">
   <header class="sh-head" id="head"></header>
 
-  <!-- Customize Assembly (Sabina, Dec 9), a horizontal screen: left to right the preview (annotated,
-       every layer clickable), the scrolling list of materials that can replace the chosen layer, and
-       the chosen material's data. Below: the whole assembly, the climate zones it works in, the
-       Impact / Cost / Efficiency triangle, and Save as New Assembly (the name is given there). -->
-  <main class="ca">
-    <h1 class="sh-h ca-title">Customize Assembly</h1>
-
-    <div class="ca-row">
-      <div class="win ca-draw" id="axon"></div>
-      <div class="ca-menu" id="menu"></div>
-      <div class="ca-box ca-mat" id="matData"></div>
+  <!-- Customize Assembly (Sabina, Dec 9), two states on one sliding track:
+       1. pick: the focused assembly large on the left, Customize under it; Selected Assemblies on the right;
+       2. customize: the assembly moves to the left edge with its layer annotations, Selected Assemblies
+          slides out to the right and the customization tools come in. Back sits at their bottom right. -->
+  <main class="cz cz-instant" id="cz">
+    <div class="cz-bar">
+      <h1 class="sh-h cz-title">Customize Assembly</h1>
     </div>
 
-    <div class="ca-row ca-below">
+    <div class="cz-view" id="view">
+      <div class="cz-track">
+        <!-- the focused assembly in a square window, centered beside the list while picking, on the left while customizing -->
+        <section class="cz-stage" aria-label="Assembly">
+          <div class="cz-fig">
+            <div class="win cz-draw" id="axon"><p class="cz-empty">Pick an assembly to customize</p></div>
+            <div class="cz-under">
+              <div class="cz-cap" id="cap"></div>
+              <!-- customizing: Save and Reset, each opening its drawer below -->
+              <div class="cz-tools">
+                <button type="button" class="cz-icon" id="saveBtn" data-drawer="saveDrawer" aria-expanded="false" aria-controls="saveDrawer" aria-label="Save as New Assembly" title="Save as New Assembly">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.5h12l3 3v14h-15z"/><path d="M8 3.5v5h7.5v-5"/><path d="M7.5 20.5v-7h9v7"/></svg>
+                </button>
+                <button type="button" class="cz-icon" id="resetBtn" data-drawer="resetDrawer" aria-expanded="false" aria-controls="resetDrawer" aria-label="Reset to the original assembly" title="Reset to the original assembly" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4.5H9"/></svg>
+                </button>
+              </div>
+            </div>
+            <!-- picking: Customize, centered on its own row under the caption, which may wrap -->
+            <button type="button" class="btn primary cz-go" id="go" hidden>Customize</button>
+            <div class="cz-drawer" id="saveDrawer">
+              <div class="cz-drawer-in">
+                <hr class="cz-div">
+                <div class="ca-save">
+                  <label class="ca-name">Name<input type="text" id="newName" placeholder="Name this assembly" autocomplete="off"></label>
+                  <button type="button" class="btn primary" id="saveNew">Save as New Assembly</button>
+                  <p class="ca-note" id="saveNote"></p>
+                </div>
+              </div>
+            </div>
+            <div class="cz-drawer" id="resetDrawer">
+              <div class="cz-drawer-in">
+                <hr class="cz-div">
+                <p class="ca-note cz-confirm-q">Undo every swapped layer and go back to the original assembly?</p>
+                <div class="cz-confirm">
+                  <button type="button" class="btn primary" id="resetYes">Reset</button>
+                  <button type="button" class="link" id="resetNo">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- picking: Selected Assemblies on the right, as on the Vocabulary page; customizing: it slides
+             out to the right as the customization columns come in -->
+        <section class="cz-pick" id="pick" aria-label="Selected Assemblies">
+          <div class="cz-pick-in">
+            <div class="cz-pick-mid">
+              <div class="sg-sel">
+                <h2 class="sg-sel-h">Selected Assemblies</h2>
+                <ul class="sg-sel-list" id="selList"></ul>
+              </div>
+            </div>
+            <div class="sg-sel-acts">
+              <a class="btn" id="vocab" href="build.html?view=vocab">Browse Vocabulary</a>
+              <a class="btn primary" id="build" href="calculator.html">Build Skin →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- the swap options and the chosen material, one column each, at full length -->
+        <section class="cz-edit" id="edit" aria-label="Customize" inert>
+          <!-- shown while Material Properties is hidden, top right of the swap options -->
+          <button type="button" class="cz-eye cz-show" id="matShow" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Show Material Properties
+          </button>
+          <div class="ca-menu" id="menu"></div>
+          <div class="ca-box ca-mat" id="matData"></div>
+          <!-- Back to Selected Assemblies: bottom right, a margin under Material Properties -->
+          <button type="button" class="btn cz-backbtn" id="back" tabindex="-1" aria-label="Back to Selected Assemblies">Back</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- everything else of the customize screen, under it for now; the page scrolls (Sabina, Dec 9) -->
+    <section class="cz-below" id="below" aria-label="Assembly results" inert>
       <div class="ca-box">
         <h2 class="ca-box-h">Assembly</h2>
         <dl class="ca-sum" id="sum"></dl>
       </div>
       <div class="ca-box" id="zones"></div>
       <div class="ca-box ca-tri" id="triad"></div>
-      <div class="ca-save">
-        <label class="ca-name">Name<input type="text" id="newName" placeholder="Name this assembly" autocomplete="off"></label>
-        <button type="button" class="btn primary" id="saveNew">Save as New Assembly</button>
-        <button type="button" class="link ca-reset" id="reset" hidden>Reset</button>
-        <p class="ca-note" id="saveNote"></p>
-      </div>
-    </div>
+    </section>
+
   </main>
   <script type="module" src="js/detail.js"></script>
 </body>

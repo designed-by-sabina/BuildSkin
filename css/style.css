@@ -738,6 +738,20 @@ body {
 option, optgroup { color: var(--blue); background: var(--white); }
 input::placeholder { color: var(--dim); }
 
+/* Scroll bars, drafting style: a hairline track (like a dimension line) with a square-ended thumb,
+   white on the blue pages, blue inside white windows (the colors follow --rule / --dim / --fg,
+   which .win and the other windows flip). Firefox gets the thin standard version. */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: linear-gradient(90deg, transparent 5px, var(--rule) 5px, var(--rule) 6px, transparent 6px); }
+::-webkit-scrollbar-track:horizontal { background: linear-gradient(180deg, transparent 5px, var(--rule) 5px, var(--rule) 6px, transparent 6px); }
+::-webkit-scrollbar-thumb { background: var(--dim); background-clip: padding-box; border: 3px solid transparent; border-radius: 0; min-height: 32px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+::-webkit-scrollbar-thumb:active { background-color: var(--fg); }
+::-webkit-scrollbar-corner, ::-webkit-scrollbar-button { display: none; background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
+}
+
 /* Windows (previews, drawings, data panels, cards): white ground, blue ink */
 .viewer, .panel, .panel-tabs button.active, .m-card, .lib-cell, .mix-sq, .d-impact, .axon-wrap, .callout,
 .ax-card, .b-cell, .b-axon, .a-type, .a-chip, .triad, .ax-chip, .win {
@@ -1106,6 +1120,31 @@ input::placeholder { color: var(--dim); }
   .sg-sel { position: static; min-height: 0; }
 }
 
+/* Dec 9 (Sabina): the page fits the window. Only the assembly cards on the left scroll; Selected
+   Assemblies on the right stretches to the bottom of the window. Cards about 75% of their size. */
+@media (min-width: 901px) {
+  body.page-suggest { height: 100vh; overflow: hidden; }
+  .page-suggest .sg { min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); padding-bottom: 28px; }
+  .page-suggest .sg-main { min-height: 0; }
+  .page-suggest .sg-main > .sh-h { margin-bottom: 28px; }
+  /* the scroll bar (11px) sits in the column gap, with equal space on both sides of it: cards | S | bar | S | Selected
+     Assemblies, S = gap / 2 + 7px, so the cards keep their width */
+  .page-suggest .sg { --sg-gap: clamp(24px, 3vw, 48px); gap: var(--sg-gap); }
+  .page-suggest .sg-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px calc(var(--sg-gap) / 2 + 7px) 4px 4px; margin-right: calc(var(--sg-gap) / -2 + 7px); }
+  .page-suggest .sg-side { margin-top: calc(clamp(30px, 3vw, 46px) * 1.1 + 28px + 4px); min-height: 0; display: flex; flex-direction: column; }
+  .page-suggest .sg-sel { flex: 1; height: auto; min-height: 0; }
+}
+.page-suggest .sg-cards, .page-build .sg-cards { grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 27px 21px; }
+.page-suggest .sg-card, .page-build .sg-card { gap: 8px; }
+.page-suggest .sg-draw svg, .page-build .sg-draw svg { left: 15px; top: 22px; width: calc(100% - 30px); height: calc(100% - 37px); }
+.page-suggest .sg-check, .page-build .sg-check { top: 8px; right: 8px; width: 22px; height: 22px; font-size: 13px; }
+.page-suggest .sg-name, .page-build .sg-name { font-size: 15.5px; }
+.page-suggest .sg-tags, .page-build .sg-tags { gap: 5px; }
+.page-suggest .sg-tag, .page-build .sg-tag { padding: 2px 7px; font-size: 11px; }
+.page-suggest .sg-more summary, .page-build .sg-more summary { font-size: 12px; }
+.page-suggest .sg-info, .page-build .sg-info { padding: 10px 11px; font-size: 12px; }
+.page-suggest .sg-fine { margin-top: 28px; }
+
 /* ======================================================================
    Build Skin (Apply) page, Sabina's Dec 9 layout: the massing preview on the left, where
    assemblies are applied; the Exterior Wall Assemblies window on the right, a white outline like
@@ -1298,6 +1337,20 @@ input::placeholder { color: var(--dim); }
 .vc-scope button[aria-checked="true"] { background: var(--white); color: var(--blue); }
 .vc-side { align-self: start; position: sticky; top: 20px; }
 @media (min-width: 901px) and (max-width: 1100px) { .vc { grid-template-columns: 200px minmax(0, 1fr); } .vc-side { grid-column: 1 / -1; position: static; } }
+/* Dec 9 (Sabina): like Suggested Assemblies, the page fits the window. Filters and assembly cards
+   scroll on their own; Selected Assemblies stretches to the bottom with Build Skin always in view. */
+@media (min-width: 1101px) {
+  body.page-build { height: 100vh; overflow: hidden; }
+  .page-build .vc { min-height: 0; align-items: stretch; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 28px; }
+  .page-build .vc-filters { position: static; max-height: none; min-height: 0; overflow-y: auto; }
+  .page-build .sg-main { min-height: 0; }
+  /* scroll bar centred in the gap to Selected Assemblies, as on Suggested Assemblies */
+  .page-build .vc { --sg-gap: clamp(24px, 3vw, 48px); gap: var(--sg-gap); }
+  .page-build .sg-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px calc(var(--sg-gap) / 2 + 7px) 4px 4px; margin-right: calc(var(--sg-gap) / -2 + 7px); }
+  .page-build .vc-zone { margin-bottom: 18px; }
+  .page-build .vc-side { position: static; align-self: stretch; min-height: 0; display: flex; flex-direction: column; margin-top: calc(21px * 1.2 + 18px + 4px); }
+  .page-build .vc-side .sg-sel { flex: 1; height: auto; min-height: 0; }
+}
 /* Customize Assembly page: Save as New Assembly (Sabina, Dec 9) */
 .save-new { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .save-new .f-field input { width: 100%; }
@@ -1315,8 +1368,8 @@ input::placeholder { color: var(--dim); }
 .ca-draw { position: relative; height: min(68vh, 680px); padding: 24px; }
 .ca-axon { width: 100%; height: 100%; }
 .ca-axon .layer { cursor: pointer; transition: opacity .12s; }
-.ca-axon .layer:not(.ca-on) { opacity: .35; }
-.ca-axon .layer:not(.ca-on):hover { opacity: .75; }
+.cz.editing .ca-axon .layer:not(.ca-on) { opacity: .35; }
+.cz.editing .ca-axon .layer:not(.ca-on):hover { opacity: .75; }
 .ca-layers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ca-layer { display: flex; flex-direction: column; gap: 2px; padding: 7px 11px; border: 1.5px solid var(--white); background: none; color: var(--white); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
 .ca-layer small { font-size: 11.5px; color: var(--muted); }
@@ -1351,8 +1404,8 @@ input::placeholder { color: var(--dim); }
 .ca-axon text { fill: var(--blue); font-family: inherit; font-weight: 400; }
 .ca-axon .ca-sub { fill: var(--blue); opacity: .7; }
 .ca-axon .ca-note-g.on text { font-weight: 600; }
-.ca-axon .ca-note-g:not(.on) { opacity: .55; }
-.ca-axon .ca-note-g:hover { opacity: 1; }
+.cz.editing .ca-axon .ca-note-g:not(.on) { opacity: .55; }
+.cz.editing .ca-axon .ca-note-g:hover { opacity: 1; }
 /* under the drawing: the whole assembly and the triangle; under the list: the chosen material (Sabina, Dec 9) */
 .ca-whole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 22px; align-items: start; }
 .ca-box { padding: 16px 18px; border: 1.5px solid var(--white); }
@@ -1400,3 +1453,210 @@ input::placeholder { color: var(--dim); }
 .ca-opt-name { font-size: 15px; }
 .ca-mat .ca-sum { font-size: 13px; }
 .ca .ca-title { font-size: clamp(26px, 2.4vw, 36px); }
+
+/* Suggested Assemblies and Vocabulary titles (Sabina, Dec 9): a bit higher, half the space around them,
+   the same on both pages (the smaller of the two before: 24px above, 28px below), so 12px / 14px */
+.page-suggest .sg, .page-build .vc { padding-top: 12px; }
+.page-suggest .sg-main > .sh-h { margin-bottom: 14px; }
+.page-build .vc-top, .page-build .vc-top .sh-h { margin-bottom: 0; padding-bottom: 0; }
+.page-build .vc { row-gap: 14px; }
+@media (min-width: 901px) {
+  .page-suggest .sg-side { margin-top: calc(clamp(30px, 3vw, 46px) * 1.1 + 14px + 4px); }
+}
+
+/* ======================================================================
+   Customize Assembly, two states (Sabina, Dec 9). One track wider than the screen:
+   [Selected Assemblies][the focused assembly, a square][swap options | chosen material].
+   Picking shows the list and the square side by side, centered as a pair; Customize pans the track by the
+   list's width, the stage closes around the square so it sits on the left, the two columns come in
+   beside it and the rest of the results show below; the page then scrolls.
+   --cz-s (the square) and --cz-h (the height under the title bar) are measured in detail.js.
+   ====================================================================== */
+.cz { --cz-pick: clamp(240px, 22%, 300px); --cz-gap: clamp(24px, 3vw, 48px); --cz-ease: cubic-bezier(.65, 0, .35, 1); --cz-s: 480px; --cz-h: 560px;
+  flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1880px; margin: 0 auto; padding: 12px var(--gutter) 0; }
+.cz-bar { display: flex; align-items: center; gap: 16px; min-height: 46px; margin-bottom: 14px; }
+.cz-title { margin: 0; font-size: clamp(26px, 2.4vw, 36px); }
+/* customizing: Back, bottom right of the customize columns, a margin under Material Properties (in .cz-edit's grid) */
+.cz-backbtn { justify-self: end; }
+.cz-go { flex: none; display: flex; width: fit-content; margin: 12px auto 0; } /* its own row under the caption, centered */
+.cz-go[hidden] { display: none; }
+
+.cz-view { position: relative; overflow: hidden; }
+/* One row, no pan: [assembly][Selected Assemblies][customize columns]. Picking, the first two fill the
+   view and the customize columns wait off its right edge; customizing, Selected Assemblies collapses
+   (sliding out right) while the assembly's column narrows to the left and the customize columns come in.
+   Widths in px from detail.js sizeStage(): --cz-col / --cz-sq (the assembly's column and square while
+   customizing), --cz-col-off / --cz-sq-off (the same with Material Properties hidden), --cz-opt (the
+   swap options column). */
+.cz-track { display: flex; align-items: stretch; }
+.cz-instant .cz-track > section, .cz-instant .cz-fig, .cz-instant .cz-draw { transition: none !important; }
+.cz-track > section { min-width: 0; }
+
+/* State 1: Selected Assemblies on the right, centered in the column's height, then Vocabulary / Build Skin */
+.cz-pick { flex: 0 0 var(--cz-pick); margin-left: var(--cz-gap); height: var(--cz-h); overflow: hidden; transition: flex-basis .7s var(--cz-ease), margin-left .7s var(--cz-ease), opacity .45s; }
+.cz-pick-in { width: var(--cz-pick); height: 100%; display: flex; flex-direction: column; }
+.cz-pick-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* the same white frame as on the Vocabulary page (its border and padding from .sg-sel), down to
+   the buttons under it; the list scrolls inside when it is longer */
+.cz-pick .sg-sel { flex: 1; height: auto; min-height: 0; }
+/* Selected Assemblies, Vocabulary and Customize Assembly alike (Sabina, Dec 9): the smaller type */
+.vc-side .sg-sel-h, .cz-pick .sg-sel-h { margin-bottom: 10px; font-size: 19px; }
+.vc-side .sg-sel-list, .cz-pick .sg-sel-list { gap: 6px; }
+.vc-side .sg-sel-item, .cz-pick .sg-sel-item { gap: 10px; padding: 5px; font-size: 14px; }
+.vc-side .sg-sel-thumb, .cz-pick .sg-sel-thumb { width: 44px; height: 50px; }
+.cz-pick .sg-sel-item { cursor: pointer; color: inherit; } /* no frame until it is the one picked (.on) */
+.cz-pick .sg-sel-item:hover { background: var(--tint); }
+.cz-pick .sg-sel-item.on { border-color: var(--white); background: var(--tint); box-shadow: inset 0 0 0 1px var(--white); }
+.cz-pick .ca-note a { text-decoration: underline; text-underline-offset: .2em; }
+/* customizing: collapsed; the negative margin keeps its height out of the row, which then follows the assembly's column */
+.cz.editing .cz-pick { flex-basis: 0px; margin-left: 0; margin-bottom: calc(-1 * var(--cz-h)); opacity: 0; }
+
+/* The focused assembly: a square window, centered in its column while picking, at the left while customizing */
+.cz-stage { flex: 0 0 calc(100% - var(--cz-pick) - var(--cz-gap)); height: var(--cz-h); transition: flex-basis .7s var(--cz-ease); }
+.cz:not(.editing) .cz-stage { display: flex; flex-direction: column; justify-content: center; }
+.cz.editing .cz-stage { flex-basis: var(--cz-col, var(--cz-s)); height: auto; }
+.cz.editing.mat-off .cz-stage { flex-basis: var(--cz-col-off, var(--cz-s)); }
+.cz-fig { width: var(--cz-s); margin: 0 0 0 calc((100% - var(--cz-s)) / 2); transition: width .7s var(--cz-ease), margin-left .7s var(--cz-ease); }
+.cz-draw { position: relative; width: var(--cz-s); height: var(--cz-s); transition: width .7s var(--cz-ease), height .7s var(--cz-ease); }
+/* customizing: the square fills its column's width, as tall as the window allows; the column keeps any room left beside it */
+.cz.editing .cz-fig { margin-left: 0; }
+.cz.editing .cz-fig, .cz.editing .cz-draw { width: var(--cz-sq, var(--cz-s)); }
+.cz.editing .cz-draw { height: var(--cz-sq, var(--cz-s)); }
+/* Material Properties hidden: the window takes the drawing's own shape (--cz-dw-off × --cz-dh-off from
+   detail.js, so no white bands above and below), centered in the wider column */
+.cz.editing.mat-off .cz-fig { width: var(--cz-dw-off, var(--cz-sq-off, var(--cz-s))); margin-left: calc((100% - var(--cz-dw-off, var(--cz-sq-off, var(--cz-s)))) / 2); }
+.cz.editing.mat-off .cz-draw { width: var(--cz-dw-off, var(--cz-sq-off, var(--cz-s))); height: var(--cz-dh-off, var(--cz-sq-off, var(--cz-s))); }
+.cz-draw .ca-axon { position: absolute; inset: 18px; width: calc(100% - 36px); height: calc(100% - 36px); }
+.cz-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: clamp(17px, 1.4vw, 22px); font-weight: 300; color: var(--muted); }
+.cz:not(.editing) .ca-axon { pointer-events: none; }
+.cz-under { display: flex; align-items: flex-start; gap: 12px; min-height: 56px; padding-top: 10px; } /* caption may wrap; room kept for it: CAP_H in detail.js */
+.cz-cap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+/* Save / Reset: icon buttons on the right under the square, top aligned with the name */
+.cz-tools { flex: none; display: flex; gap: 8px; }
+.cz:not(.editing) .cz-tools { display: none; } /* Customize takes their place */
+.cz-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--white); color: var(--white); }
+.cz-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.cz-icon:hover:not(:disabled), .cz-icon[aria-expanded="true"] { background: var(--white); color: var(--blue); }
+.cz-icon:disabled { border-color: var(--dim); color: var(--dim); cursor: default; }
+/* their drawers open downward; a white line as wide as the square divides them from the assembly,
+   the content under it inset by half a Save button on each side */
+.cz-drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--cz-ease); }
+.cz-drawer.open { grid-template-rows: 1fr; }
+.cz-drawer-in { min-height: 0; overflow: hidden; }
+.cz-div { width: 100%; height: 0; margin: 14px 0 16px; border: 0; border-top: 1px solid var(--dim); } /* thin, as the other dividers */
+.cz-drawer-in > :not(.cz-div) { padding-inline: 18px; }
+.cz-drawer .ca-save { max-width: 360px; padding-bottom: 4px; }
+.cz-confirm-q { margin: 0 0 12px; color: var(--white); }
+.cz-confirm { display: flex; align-items: center; gap: 16px; padding-bottom: 4px; }
+.cz-cap .sg-name { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.cz-cap .sg-tags { gap: 5px; flex-wrap: wrap; }
+.cz-cap .sg-tag { padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+
+/* State 2: the layer annotations fade in one after another as the pan ends */
+.cz:not(.editing) .ca-note-g { opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cz.editing:not(.settled) .ca-note-g { animation: cz-note-in .45s ease-out both; animation-delay: calc(.45s + var(--i, 0) * 70ms); }
+@keyframes cz-note-in { from { opacity: 0; } }
+
+/* State 2: swap options | chosen material, a column each, at full length (the page scrolls) */
+/* the swap options take 3/8 of the room beside the picking square, Material Properties 1/2 (80% of the 5/8 it had); the assembly's column gets the rest */
+.cz-edit { flex: 0 0 calc(100% - var(--cz-col, var(--cz-s)) - var(--cz-gap)); margin-left: var(--cz-gap); display: grid; grid-template-columns: var(--cz-opt, 35%) minmax(0, 1fr); gap: 16px var(--cz-gap); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; opacity: 0; transition: opacity .5s, flex-basis .7s var(--cz-ease); }
+.cz.editing .cz-edit { opacity: 1; transition-delay: .25s; }
+.cz-edit .ca-menu, .cz-edit .ca-box { border: 0; padding: 0; }
+/* both columns take the height of the assembly's column (contain: size keeps their content from
+   setting it); the swap list and the material data scroll inside */
+.cz-edit .ca-menu { display: flex; flex-direction: column; min-height: 0; }
+.cz-edit .ca-opts { flex: 1 1 0; min-height: 0; max-height: none; contain: size; overflow-y: auto; }
+.cz-edit .ca-mat { contain: size; overflow-y: auto; border-left: 1px solid var(--dim); padding-left: var(--cz-gap); }
+.cz-edit .ca-mat[hidden] { display: none; }
+/* the swap options run the full height; Material Properties stops a margin above Back */
+.cz:not(.mat-off) .cz-edit .ca-menu { grid-column: 1; grid-row: 1 / 3; }
+.cz:not(.mat-off) .cz-edit .ca-mat { grid-column: 2; grid-row: 1; }
+.cz:not(.mat-off) .cz-edit .cz-backbtn { grid-column: 2; grid-row: 2; }
+/* Hide / Show Material Properties: an eye and the words, top right of the column's title row */
+.cz-mat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.cz-mat-head .ca-box-h { min-width: 0; }
+.cz-eye { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 3px 0; border: 0; background: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.cz-eye:hover, .cz-eye:focus-visible { color: var(--fg); }
+.cz-eye svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.cz-eye[hidden] { display: none; }
+/* hidden: the swap options keep their width (the same 3/8 as above, of the track) and the assembly's
+   column grows into the room; Show sits in a row of its own above the options */
+.cz.mat-off .cz-edit { flex-basis: var(--cz-opt, 35%); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 10px; }
+.cz.mat-off .cz-edit .ca-mat { display: none; }
+.cz-show { justify-self: end; }
+
+/* State 2: the rest of the results under it all, for now */
+.cz-below { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cz-gap); align-items: start; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--dim); }
+.cz.editing .cz-below { display: grid; animation: cz-note-in .5s .4s ease-out both; }
+.cz-below .ca-box { border: 0; padding: 0; }
+.cz-below .ca-box[hidden] { display: none; }
+.cz.editing .cz-below { padding-bottom: 50px; } /* empty room at the end of the page (Sabina, Dec 9) */
+.cz-below .ca-tri .triad { max-height: 190px; }
+
+/* the page fits the window while picking, and scrolls while customizing */
+@media (min-width: 901px) {
+  body.page-detail:not(.cz-scroll) { height: 100vh; overflow: hidden; }
+}
+@media (max-width: 900px) {
+  .cz { --cz-pick: 0px; --cz-s: min(90vw, 70vh); }
+  .cz-track { flex-direction: column; }
+  .cz-fig, .cz.editing .cz-fig { margin: 0 auto; }
+  .cz-pick, .cz-stage, .cz-edit { flex: none; width: 100%; height: auto; margin: 0 0 24px; }
+  .cz-pick-in { width: 100%; }
+  .cz-edit { grid-template-columns: 1fr; }
+  .cz-edit .ca-opts, .cz-edit .ca-mat { contain: none; max-height: 60vh; }
+  .cz-edit .ca-mat { border-left: 0; padding-left: 0; }
+  .cz.mat-off .cz-edit { flex-basis: auto; }
+  .cz-below { grid-template-columns: 1fr 1fr; }
+  .cz.editing .cz-pick { display: none; }
+  .cz:not(.editing) .cz-edit { display: none; }
+}
+
+/* Build Skin, Dec 9 round 2: a larger preview with less margin, a slightly wider assembly column */
+.bk { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.page-calc .bk .viewer-main { width: 94%; height: calc(var(--bk-h) * .82); }
+.bk-tools, .bk-glazing { width: 94%; }
+.bk-pair, .bk-l > .bk-hint, .bk-surfaces { width: 94%; }
+@media (max-width: 980px) { .page-calc .bk .viewer-main, .bk-tools, .bk-glazing, .bk-pair, .bk-l > .bk-hint, .bk-surfaces { width: 100%; } }
+/* Rear View / Front View, where the rear preview was */
+.viewer-flip { position: absolute; right: 12px; bottom: 12px; z-index: 2; height: 30px; padding: 0 12px; border: 1px solid var(--blue); background: var(--white); color: var(--blue); font-size: 12px; font-weight: 500; letter-spacing: .03em; cursor: pointer; }
+.viewer-flip:hover, .viewer-flip[aria-pressed="true"] { background: var(--blue); color: var(--white); border-color: var(--white); }
+/* Customize Exterior Finish under each square, as wide as it */
+.bk-fig { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: calc(var(--bk-img, 220px) * 5 / 6); } /* the square's width (aspect 5 / 6) */
+.bk-fig .bk-draw { width: 100%; }
+.bk-fig .bk-fin { display: flex; }
+.bk-fig .bk-fin-btn { width: 100%; padding: 3px 8px; font-size: 11.5px; line-height: 1.3; text-align: center; }
+.bk-fig .bk-fin-pop { left: 0; right: auto; }
+/* the picked assembly: a thick frame right at the square's edges */
+.bk-list { padding: 6px; margin: -6px; }
+.bk-draw:hover { box-shadow: 0 0 0 2px var(--white); }
+.bk-draw.on, .bk-draw.on:hover { box-shadow: 0 0 0 5px var(--white), inset 0 0 0 3px var(--blue); outline: none; }
+/* a thin white line between the assemblies, 80% of the column */
+.bk-item + .bk-item { position: relative; }
+.bk-item + .bk-item::before { content: ''; position: absolute; left: 10%; width: 80%; top: calc(var(--bk-gap, 16px) / -2); border-top: 1px solid var(--white); pointer-events: none; }
+
+/* Climate Zone page, Dec 9 round 2: the search starts alone in the middle, with no divider; picking a
+   location slides it left (the divider draws in) and opens the zone side (climate-page.js) */
+.page-climate .sh-split { --cl-ease: cubic-bezier(.65, 0, .35, 1); }
+.page-climate .sh-col:first-child { transition: transform .7s var(--cl-ease), border-color .5s .45s; }
+.page-climate .cl-start .sh-col:first-child { transform: translateX(var(--cl-shift, 50%)); border-color: transparent; transition: none; }
+.cl-zone { position: relative; }
+.cl-start .cl-zone { visibility: hidden; }
+/* the spinner, centered on the zone side; it fades and grows in, and fades out when the zone lands */
+.cl-spin { position: absolute; left: calc(clamp(24px, 4vw, 64px) + 20px); top: 50%; width: 34px; height: 34px; margin-top: -17px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: var(--white); border-radius: 50%; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .2s; animation: cl-spin .8s linear infinite; pointer-events: none; }
+.cl-wait .cl-spin { opacity: 1; transform: scale(1); transition: opacity .35s, transform .45s cubic-bezier(.2, .8, .3, 1.3); }
+@keyframes cl-spin { to { rotate: 360deg; } }
+/* the zone: kept in the layout (the divider keeps its height), shown line by line */
+.cl-body > * { opacity: 0; }
+.cl-show .cl-body > * { animation: cl-rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+.cl-show .cl-body > :nth-child(2) { animation-delay: .12s; }
+.cl-show .cl-body > :nth-child(3) { animation-delay: .32s; }
+.cl-show .cl-body > :nth-child(4) { animation-delay: .44s; }
+@keyframes cl-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* the zone marker wipes open left to right as it rises */
+.cl-show .sh-zone { animation: cl-rise .6s .12s cubic-bezier(.2, .7, .2, 1) both, cl-wipe .7s .2s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes cl-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-climate .sh-col:first-child, .cl-spin { transition: none; }
+  .cl-show .cl-body > *, .cl-show .sh-zone { animation-duration: .01s; animation-delay: 0s; }
+}

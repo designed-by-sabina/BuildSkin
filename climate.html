@@ -12,7 +12,7 @@
 </head>
 <body class="sh-page page-climate">
   <header class="sh-head" id="head"></header>
-  <main class="sh-split">
+  <main class="sh-split cl-start" id="clMain">
     <section class="sh-col">
       <h1 class="sh-h">Project Location</h1>
       <form class="sh-search" id="locForm">
@@ -22,11 +22,16 @@
       <div class="s-results" id="locResults"></div>
       <p class="sh-place" id="place"></p>
     </section>
-    <section class="sh-col" id="czCol" hidden>
-      <h1 class="sh-h">Climate Zone</h1>
-      <p class="sh-zone" id="czValue"></p>
-      <p class="sh-src" id="czSource"></p>
-      <a class="sh-next sh-continue" id="czNext" href="massing.html">Continue →</a>
+    <!-- Shown once a location is picked: the search slides left, a spinner while the zone loads,
+         then the zone animates in (cl-wait / cl-show set in climate-page.js) -->
+    <section class="sh-col cl-zone" id="czCol" aria-live="polite">
+      <div class="cl-spin" aria-hidden="true"></div>
+      <div class="cl-body">
+        <h1 class="sh-h">Climate Zone</h1>
+        <p class="sh-zone" id="czValue">&nbsp;</p>
+        <p class="sh-src" id="czSource">&nbsp;</p>
+        <a class="sh-next sh-continue" id="czNext" href="massing.html">Continue →</a>
+      </div>
     </section>
   </main>
   <script type="module" src="js/climate-page.js"></script>

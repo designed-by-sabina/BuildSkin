@@ -58,7 +58,14 @@ mountStepHead();
 let glazing = new Map(); // fenestration % per wall panel: 'wall:floor' -> 30
 let windowsGroup = null;
 const mainView = new Viewer($('viewMain'), { view: 'front' });
-const miniView = new Viewer($('viewMini'), { view: 'back', silhouette: 1.5 });
+// Rear View / Front View: one button in the preview's corner turns the camera round
+let rear = false;
+$('viewFlip').addEventListener('click', () => {
+  rear = !rear;
+  mainView.setView(rear ? 'back' : 'front');
+  $('viewFlip').textContent = rear ? 'Front View' : 'Rear View';
+  $('viewFlip').setAttribute('aria-pressed', String(rear));
+});
 init();
 
 async function init() {
@@ -75,13 +82,11 @@ async function init() {
     renderSelected();
   });
   wireViewer(mainView);
-  wireViewer(miniView);
   wireActions();
   await loadCurrentMassing();
   refresh();
   (function loop() {
     mainView.render();
-    miniView.render();
     requestAnimationFrame(loop);
   })();
 }
@@ -126,11 +131,15 @@ function renderSelected() {
     const on = state.mode === 'apply' && state.selected?.id === id;
     const tags = suggestedTags(id);
     const fin = finishOptions(a);
+    // Customize Exterior Finish sits under the assembly's square (Sabina, Dec 9)
     return `<li class="bk-item">
-      <button type="button" class="win bk-draw${on ? ' on' : ''}" data-asm="${esc(id)}" aria-pressed="${on}" title="${esc(a.name)}&#10;Click, then click walls on the massing · double-click for detail">${assemblySVG(a.layers ?? [], { w: 24, h: 34, gap: 7, title: a.name })}</button>
+      <div class="bk-fig">
+        <button type="button" class="win bk-draw${on ? ' on' : ''}" data-asm="${esc(id)}" aria-pressed="${on}" title="${esc(a.name)}&#10;Click, then click walls on the massing · double-click for detail">${assemblySVG(a.layers ?? [], { w: 24, h: 34, gap: 7, title: a.name })}</button>
+        ${fin.length ? finishButton(a, fin) : ''}
+      </div>
       <div class="bk-txt">
         <h3 class="sg-name">${esc(a.name)}</h3>
-        ${tags.length || fin.length ? `<div class="sg-tags">${tags.map(t => `<span class="sg-tag">${esc(TAG_LABEL[t] ?? t)}</span>`).join('')}${fin.length ? finishButton(a, fin) : ''}</div>` : ''}
+        ${tags.length ? `<div class="sg-tags">${tags.map(t => `<span class="sg-tag">${esc(TAG_LABEL[t] ?? t)}</span>`).join('')}</div>` : ''}
         ${rowTable(a, areas.get(id) ?? 0, counts.get(id) ?? 0, sides.get(id))}
       </div>
     </li>`;
@@ -141,18 +150,25 @@ function renderSelected() {
     b.ondblclick = () => openDetail(a);
   });
   wireFinish();
-  fitList(ids.length);
+  fitList(ids.length, ids.some(id => finishOptions(state.byId.get(id)).length));
 }
 
-// Every assembly fits in the frame (Sabina, Dec 9): the images share its height; from four on,
-// the tables tighten. If the text still can't fit, the list scrolls.
-function fitList(n) {
+// The squares share one size (Sabina, Dec 9): 1 or 2 assemblies get the full size; from 3 on they
+// shrink gently (with the square root of the count, never under MIN_IMG) and the list scrolls when
+// they no longer fit, instead of shrinking to fit every one in the frame. From four on, the tables tighten.
+const MAX_IMG = 270, MIN_IMG = 160;
+let finRow = false; // some assembly has Customize Exterior Finish under its square
+function fitList(n, fin = finRow) {
+  finRow = fin;
   const list = $('selList');
   const gap = n >= 4 ? 18 : 28;
   const h = list.parentElement.clientHeight;
+  const under = fin ? 52 : 0; // the button under each square, up to three lines
+  const fitAll = (h - gap * (n - 1)) / Math.max(1, n) - under; // every one in the frame
+  const gentle = MAX_IMG * Math.sqrt(2 / Math.max(2, n));
   list.classList.toggle('dense', n >= 4);
   list.style.setProperty('--bk-gap', gap + 'px');
-  list.style.setProperty('--bk-img', Math.max(100, Math.min(270, (h - gap * (n - 1)) / Math.max(1, n))) + 'px');
+  list.style.setProperty('--bk-img', Math.round(Math.min(MAX_IMG, Math.max(MIN_IMG, fitAll, gentle))) + 'px');
 }
 window.addEventListener('resize', () => fitList(getSelection().filter(id => state.byId.has(id)).length));
 
@@ -319,7 +335,6 @@ async function loadCurrentMassing() {
   state.pickMark = overlay(0.2);
   scene.add(state.hover, state.pickMark);
   mainView.setScene(scene, state.massing.viewBounds);
-  miniView.setScene(scene, state.massing.viewBounds);
 
   if (saved?.assignments) {
     // older saves are keyed by whole wall; those spread to every floor of the wall

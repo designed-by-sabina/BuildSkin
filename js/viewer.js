@@ -276,6 +276,7 @@ export class Viewer {
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 1000);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
+    this.controls.addEventListener('start', () => { this._viewRun = (this._viewRun ?? 0) + 1; }); // a drag ends a setView turn
     this.raycaster = new THREE.Raycaster();
     this.scene = null;
     new ResizeObserver(() => this.resize()).observe(container);
@@ -295,6 +296,43 @@ export class Viewer {
     if (!this.bounds) return;
     fitOrtho(this.camera, this.bounds, this.aspect(), this.dir, this.controls.target);
     this.controls.update();
+  }
+
+  // Turn the camera to another view (front / back), orbiting around the massing over `ms`
+  // (azimuth and height eased separately, so it never swings over the top); ends fitted as reset() does.
+  setView(view, ms = 900) {
+    this.dir = VIEW_DIRS[view];
+    if (!this.bounds) return;
+    const cam = this.camera, ctl = this.controls;
+    const end = new THREE.OrthographicCamera();
+    const endTarget = new THREE.Vector3();
+    fitOrtho(end, this.bounds, this.aspect(), this.dir, endTarget);
+    const startTarget = ctl.target.clone();
+    const s0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(startTarget));
+    const s1 = new THREE.Spherical().setFromVector3(end.position.clone().sub(endTarget));
+    let dTheta = s1.theta - s0.theta; // the short way round (front and back: half a turn)
+    while (dTheta > Math.PI) dTheta -= 2 * Math.PI;
+    while (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+    const z0 = cam.zoom, h0 = cam.userData.half ?? 1, h1 = end.userData.half;
+    Object.assign(cam, { near: Math.min(cam.near, end.near), far: Math.max(cam.far, end.far) });
+    const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const run = (this._viewRun = (this._viewRun ?? 0) + 1);
+    const t0 = performance.now();
+    const sp = new THREE.Spherical();
+    const step = now => {
+      if (run !== this._viewRun) return;
+      const k = ease(Math.min(1, (now - t0) / ms));
+      sp.set(s0.radius + (s1.radius - s0.radius) * k, s0.phi + (s1.phi - s0.phi) * k, s0.theta + dTheta * k);
+      ctl.target.lerpVectors(startTarget, endTarget, k);
+      cam.position.setFromSpherical(sp).add(ctl.target);
+      cam.zoom = z0 + (1 - z0) * k;
+      cam.userData.half = h0 + (h1 - h0) * k;
+      setOrthoAspect(cam, this.aspect());
+      cam.lookAt(ctl.target);
+      if (k < 1) requestAnimationFrame(step);
+      else { Object.assign(cam, { near: end.near, far: end.far }); cam.updateProjectionMatrix(); }
+    };
+    requestAnimationFrame(step);
   }
 
   aspect() {

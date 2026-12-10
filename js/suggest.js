@@ -4,8 +4,9 @@
 // (suggest-engine.js suggestSet). Each card: enlarged assembly with a checkmark top right, the name,
 // white tags, and a dropdown with the numbers colored by quartile among all assemblies that work in
 // the zone: green (best 25%), yellow-orange, red (worst 25%). The Selected Assemblies window on the right starts blank each time the
-// page opens; the checkmarks fill it. Its Customize Assembly button arms a mode in which clicking a
-// selected assembly opens it for customizing; Browse Vocabulary opens the vocabulary window.
+// page opens; the checkmarks fill it. Its Customize Assembly button opens Customize Assembly
+// (assembly.html) in this window, where the assembly to customize is picked; Browse Vocabulary
+// opens the vocabulary page.
 import { storageSet } from './common.js';
 import { mountHead } from './sketch-head.js';
 import { suggestSet, workingSet, TAGS } from './suggest-engine.js';
@@ -27,23 +28,21 @@ const massingId = params.get('m') ?? getCurrentMassingId();
 const mq = massingId ? 'm=' + encodeURIComponent(massingId) : '';
 mountHead($('head'), { zone: true, massing: true, surfaces: massingId ? 'skin.html?' + mq : 'skin.html' });
 if (massingId) $('continue').href = 'calculator.html?' + mq;
+if (massingId) $('customize').href = 'assembly.html?' + mq;
 
-// Selected Assemblies is blank when the page opens (Sabina, Dec 9)
-storageSet('buildskin:selection', []);
+// Selected Assemblies is blank when the page opens (Sabina, Dec 9), except when coming back from
+// the Vocabulary page (same window: back button or its header link), which shares the selection
+const backNav = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+if (!backNav && !sessionStorage.getItem('buildskin:keepSelection')) storageSet('buildskin:selection', []);
+sessionStorage.removeItem('buildskin:keepSelection');
 
 const site = loadSite(); // from the Climate Zone page
 let lib = null; // library assemblies by id (dataset + Revit + mine), see assemblies.js
 let cards = [];
-let customizing = false;
 
-// Page 5 windows: one named window each, so clicking again brings the same window forward
-const openWindow = (url, name) => window.open(url, name, 'width=1360,height=900')?.focus();
 const withM = url => url + (mq ? (url.includes('?') ? '&' : '?') + mq : '');
-$('browse').addEventListener('click', () => openWindow(withM('build.html?view=vocab'), 'buildskin-vocab'));
-$('customize').addEventListener('click', () => {
-  customizing = !customizing;
-  renderSelected();
-});
+// Vocabulary opens in this window (Sabina, Dec 9), not a separate one
+$('browse').addEventListener('click', () => { location.href = withM('build.html?view=vocab'); });
 
 init();
 
@@ -159,7 +158,6 @@ function renderCards() {
       </details>
     </article>`;
   }).join('');
-  alignSelected();
   $('cards').querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.check;
     if (isSelected(id)) removeFromSelection(id);
@@ -175,40 +173,14 @@ function renderCards() {
 const tagsOf = id => cards.find(c => c.id === id)?.tags ?? [];
 
 function renderSelected() {
-  $('customize').setAttribute('aria-pressed', String(customizing));
-  $('customize').classList.toggle('primary', customizing);
-  $('selList').classList.toggle('picking', customizing);
   if (!lib) return;
   const ids = getSelection().filter(id => lib.has(id));
   $('selList').innerHTML = ids.map(id => {
     const a = lib.get(id);
-    return `<li><button type="button" class="sg-sel-item" data-open="${esc(id)}"${customizing ? '' : ' tabindex="-1"'}>
+    return `<li><div class="sg-sel-item">
       <span class="win sg-sel-thumb">${assemblySVG(a.layers, { w: 24, h: 34, gap: 6, title: a.name })}</span>
       <span class="sg-sel-txt">${esc(a.name)}${tagsOf(id).length ? `<span class="sg-tags">${tagsOf(id).map(t => `<span class="sg-tag">${esc(TAG_LABEL[t])}</span>`).join('')}</span>` : ''}</span>
-    </button></li>`;
+    </div></li>`;
   }).join('');
-  $('selList').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
-    if (!customizing) return;
-    const id = b.dataset.open;
-    // every assembly is customized on its detail page (Sabina, Dec 9: one customize page)
-    openWindow(withM(`assembly.html?id=${encodeURIComponent(id)}`), 'buildskin-detail');
-    customizing = false;
-    renderSelected();
-  }));
 }
 
-// The Selected Assemblies frame lines up with the assembly windows: top with the first row,
-// bottom with the second row; the buttons sit right below it. Sabina, Dec 9. With one row only, the first row is used.
-function alignSelected() {
-  const wins = [...$('cards').querySelectorAll('.sg-draw')].map(w => w.getBoundingClientRect());
-  if (!wins.length) return;
-  const tops = [...new Set(wins.map(r => Math.round(r.top)))].sort((a, b) => a - b);
-  const row = tops[Math.min(1, tops.length - 1)];
-  const inRow = [...$('cards').querySelectorAll('.sg-card')].filter(c => Math.round(c.querySelector('.sg-draw').getBoundingClientRect().top) === row);
-  const winBottom = Math.max(...inRow.map(c => c.querySelector('.sg-draw').getBoundingClientRect().bottom));
-  const root = document.documentElement.style;
-  root.setProperty('--sg-win-h', (winBottom - wins[0].top) + 'px');
-}
-window.addEventListener('resize', alignSelected);
-// opening a dropdown pushes the second row down
-$('cards').addEventListener('toggle', alignSelected, true);

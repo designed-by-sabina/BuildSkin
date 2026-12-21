@@ -12,11 +12,10 @@
 
 /* Storyboard: numbered screenshots of the key steps, one line under each */
 .sb-title { margin-bottom: 28px; }
-.sb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3vw, 48px) clamp(24px, 3vw, 48px); list-style: none; margin: 0; padding: 0; counter-reset: sb; }
-.sb-grid li { counter-increment: sb; }
+.sb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3vw, 48px) clamp(24px, 3vw, 48px); list-style: none; margin: 0; padding: 0; }
 .sb-grid img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1.5px solid var(--white); }
 .sb-grid p { display: flex; gap: .7em; margin: 10px 0 0; font-size: 15px; font-weight: 300; line-height: 1.4; }
-.sb-grid p::before { content: counter(sb, decimal-leading-zero); font-weight: 500; }
+.sb-n { flex: none; min-width: 2.2em; font-weight: 500; }
 .sb-grid p b { font-weight: 500; }
 @media (max-width: 1100px) { .sb-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .sb-grid { grid-template-columns: 1fr; } }

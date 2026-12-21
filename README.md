@@ -117,13 +117,16 @@ U.S. Green Building Council. 2019. *LEED v4.1 Building Design and Construction.*
 - Zhong, Shu, Bon Adriel Aseniero, Allin Irving Groom, Arthur Harsuvanakit, Brian Joon Lee, Dale Zhao, and David Benjamin. 2025. "Towards Interactive AI-assisted Material Selection for Sustainable Building Design." Autodesk Research. https://www.research.autodesk.com/app/uploads/2025/07/AI-assisted-Material-Selection-Sustainable-Building-Design.pdf
   Proposes an AI workflow that reads a wall assembly drawing and a materials database to suggest materials and performance metrics during design. It is the closest precedent to BuildSkin's suggestions, which BuildSkin makes with transparent rules instead of an AI model.
 
-### Books
+### Books and guides
 
 - Allen, Edward, and Patrick Rand. 2016. *Architectural Detailing: Function, Constructibility, Aesthetics.* 3rd ed. Hoboken, NJ: Wiley.
-  Its tables of thermal resistance for insulating materials and glazings filled gaps in BuildSkin's material data.
+  BuildSkin uses three of the book's tables as fallback data, only where no code, standard or manufacturer value was available. Table 3-1 (thermal resistance of insulating materials, p. 52) gives the R-values per inch for insulations such as cellulose, glass fiber batts and boards, EPS and spray foam, and the Multiple Glazing figure gives center-of-glass values for double and triple glazing. Table 3-2 supplies the solar reflectance of exterior finishes, and Table 3-3 the solar heat gain and shading coefficients of glazing. Each value is cited by table in the dataset and flagged as a fallback to be replaced by tested data.
+
+- BC Housing. 2021. *Building Envelope Thermal Bridging Guide.* Version 1.6. Prepared by Morrison Hershfield. Vancouver: BC Housing.
+  The material data sheets in Appendix A are BuildSkin's preferred source of thermal conductivity. Values were taken for XPS, polyisocyanurate, mineral wool board, closed-cell spray foam, gypsum board, OSB, plywood, stucco, fiber cement, concrete, brick and brick veneer, and for a hollow 8 in. concrete block, each cited by detail number. Where Allen & Rand or Ching gave older values, the guide's values replaced them and the book values were kept as alternates. The guide has no data for bio-based insulations such as hemp, wood fiber or cork, which remain a gap.
 
 - Ching, Francis D. K. 2020. *Building Construction Illustrated.* 6th ed. Hoboken, NJ: Wiley.
-  Source of the orientation strategies (pp. 1.14–1.19) behind BuildSkin's rules for sun-side and shade-side walls, and of cladding and insulation details.
+  Pages 1.14–1.19 on sun and climate give the orientation strategies behind BuildSkin's suggestion rules: glazing on the equator side for direct gain in cold climates, overhangs and less east and west glazing in temperate ones, and pole-side glazing, light finishes and shading screens in hot ones. The chapter 7 pages on wood shingle and board siding (7.33, 7.35), stucco (7.36), EIFS (7.38) and insulating materials (7.41) supplied layer build-ups, finish thicknesses and some insulation R-values. Each use is cited by page in the assembly catalog and the suggestion code.
 
 - Kumpusch, Christoph a. 2016. *Detail Kultur: If Buildings Had DNA; Case Studies of Mutations.* AADCU.
   Reads thirteen buildings through their construction details, with scaled drawings and analytical texts. It supports BuildSkin's view of the wall assembly and its details as a design decision rather than a technical afterthought.
@@ -132,7 +135,7 @@ U.S. Green Building Council. 2019. *LEED v4.1 Building Design and Construction.*
   Fifty-five houses drawn in section, arguing that plant- and earth-based materials are the most practical way to cut embodied carbon. It relates to BuildSkin's bio-based assemblies, its "innovative materials" option and its section-like layer drawings.
 
 - McMorrough, Julia. 2018. *The Architecture Reference + Specification Book.* Revised and updated ed. Beverly, MA: Rockport.
-  Source of the assembly vocabulary and material names used on the vocabulary page.
+  The book's wall pages define BuildSkin's assembly vocabulary: the wood stud, metal stud, masonry veneer and glazed wall types (pp. 48–57) and the names of their layers. Page 51 set how each assembly is shown on the vocabulary page, with a type name, a short layer caption and an isometric drawing. Its pages on metals (pp. 38–41), concrete block weights (p. 31) and glass, including glass block, channel glass and insulated glazing units (pp. 53–57), supplied material notes and standard sizes. Each use is cited by page in the assembly catalog.
 
 ### Standards, data and software
 

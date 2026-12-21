@@ -8,13 +8,13 @@
 
 ## Project Description
 
-*Simulation · Layer to facade · Schematic design*
+*Building/Building Systems Scale · Concept/Schematic Design Phase*
 
-An exterior wall assembly is chosen once but stays with a building for decades. It sets how much heat the building loses or gains, how much carbon is locked into its materials, and a large share of its construction cost. Yet the choice usually arrives late, after the massing and the budget are fixed, when changing it is expensive.
+What if the selection of an exterior wall assembly can inform the building design at the concept stage of the project? This step largely determines how efficient, sustainable, and expensive the building can be but gets treated as an afterthought or as a presumption.
 
-BuildSkin is a **simulation**: it plays out what happens when different envelope solutions are tried on the same building and compared. It works across scales, from a single layer and its thickness to the assembly, one wall surface, a floor, an elevation and finally the whole facade. It reads several dimensions together: climate, orientation, thermal performance, embodied carbon and cost.
+The practice BuildSkin makes possible is an early, comparative conversation about the envelope, where thermal performance, embodied carbon, and cost shape the design instead of being checked at the end. It allows designers to receive preliminary guidance on possible façade design solutions without involving façade consultants too early in the concept stage. When the building massing is still being discussed or when the project is smaller in scale and designed entirely in-house, BuildSkin can provide baseline expertise.
 
-The practice it makes possible is an early, comparative conversation about the envelope, where carbon and cost shape the design instead of being checked at the end. It is not a digital twin, because it is not linked to a real building or live data, and its dataset is synthetic.
+The web-based tool can be used in a variety of ways. Designers can review assemblies suggested by a rule-based algorithm, browse the wall assembly library, and create and customize their own assemblies. BuildSkin is a simulation tool that suggests exterior wall assemblies based on climate and orientation and estimates various characteristics of the proposed envelope solutions, including thermal performance, embodied carbon, and cost.
 
 ## Computational Methods
 

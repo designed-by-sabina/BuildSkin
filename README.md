@@ -20,11 +20,11 @@ The web-based tool can be used in a variety of ways. Designers can review assemb
 
 *Tool-making / automating · Generating / predicting · Archiving / recording*
 
-The primary mode is **tool-making and automating**. BuildSkin is a browser tool written in HTML, CSS and JavaScript, with Three.js for the 3D viewer and rhino3dm.js to read Rhino files directly. It automates work that is usually done by hand in spreadsheets: looking up the climate zone, cutting the massing into wall surfaces per floor and orientation, and multiplying each assembly's properties by the area it covers.
+The primary computational mode is **tool-making/ automating**. BuildSkin is a browser tool written in HTML, CSS and JavaScript, with Three.js for the 3D viewer and rhino3dm.js to read Rhino files directly. It automates work that is usually done by hand in spreadsheets: looking up the climate zone, cutting the massing into wall surfaces per floor and orientation, and multiplying each assembly's properties by the area it covers.
 
-The secondary mode is **generating and predicting**. For each wall orientation the tool generates a ranked set of suggested assemblies, filtered by climate targets and moisture sensitivity and scored for thermal performance, embodied carbon and cost. It then predicts facade-level results for the chosen combination before anything is drawn in detail.
+The secondary mode is **generating/predicting**. The tool generates a ranked set of suggested assemblies, filtered by climate-specific targets and moisture sensitivity, with recommendations tailored to wall orientation and scores for thermal performance, embodied carbon, and cost. It then predicts façade-level results for the entire building based on the selected combination of assemblies before anything is drawn in detail.
 
-The tertiary mode is **archiving and recording**: the synthetic dataset works as a library of materials, assemblies and finishes, and each project can be saved and exported. No AI model or API runs inside BuildSkin; every score can be traced back to a rule and a value in the dataset.
+The tertiary mode is **archiving and recording**: the synthetic dataset works as a library of materials, assemblies and finishes, and each project can be saved and exported. No AI model or API runs inside BuildSkin; every score can be traced back to a rule and a value in the synthetic dataset.
 
 ## Design Methods
 

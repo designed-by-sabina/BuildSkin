@@ -3,7 +3,7 @@
 import { DS, DS_ERRORS } from './dataset.js';
 import { mountIntroHead } from './sketch-head.js';
 
-mountIntroHead(document.getElementById('head'), 3);
+mountIntroHead(document.getElementById('head'), 'dataset.html');
 
 const { assemblies, materials, variants, profiles } = DS;
 const fmt = n => n.toLocaleString('en-US');

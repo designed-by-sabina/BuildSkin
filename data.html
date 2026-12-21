@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="sh-page page-intro page-data">
+  <header class="sh-head" id="head"></header>
+  <main class="in-main in-wide">
+    <h1 class="sh-h">Data</h1>
+    <div class="dt-head"><span>Source</span><span>Where it comes from</span><span>Used for</span></div>
+    <ul class="dt-list">
+      <li>
+        <h2>Synthetic Seed Dataset, v0.3<small>Sabina, December 2026 · data/Dataset</small></h2>
+        <div><p>Generated for this project: 19 climate profiles, 61 materials, 34 finishes, 115 wall assemblies and 900 facade finish variants. Its U-values, embodied carbon (GWP, A1–A3) and costs are plausible placeholders made to test the workflow, not product data or EPDs. Keeping it synthetic makes every assumption visible and editable, and avoids presenting one manufacturer’s numbers as neutral fact.</p><p class="dt-cite">Abdulmanova, Sabina. 2026. “BuildSkin Synthetic Seed Dataset, v0.3.” Climate profiles, materials, finishes, wall assemblies and facade finish variants, generated for this project. Created December 8, 2026.</p></div>
+        <p class="dt-use">Assembly library, suggestions, finish colors and textures. See <a href="dataset.html">Synthetic Dataset</a>.</p>
+      </li>
+      <li>
+        <h2>IECC climate zones by county<small>Pacific Northwest National Laboratory, 2022 (PNNL-33270)</small></h2>
+        <div><p>U.S. Department of Energy lab data that maps every US county to its IECC 2021 / ASHRAE 169 climate zone. Zones follow county lines, so a large county gets one zone even where its climate varies. <a href="https://basc.pnnl.gov/guide-determining-climate-zone-county-data-files">basc.pnnl.gov</a></p><p class="dt-cite">Pacific Northwest National Laboratory. 2022. “Guide to Determining Climate Zone by County: Building America and IECC 2021 Updates” (PNNL-33270), county data files. Building America Solution Center. Accessed December 2, 2026.</p></div>
+        <p class="dt-use">Climate Zone step (data/climate-zones-us.json).</p>
+      </li>
+      <li>
+        <h2>Nominatim geocoding<small>OpenStreetMap contributors</small></h2>
+        <div><p>Open, volunteer-made map data (ODbL licence) that turns a typed address into a county and coordinates. Coverage depends on who has mapped a place. <a href="https://nominatim.openstreetmap.org">nominatim.openstreetmap.org</a></p><p class="dt-cite">OpenStreetMap contributors. 2026. “Nominatim” geocoding service. Accessed December 2, 2026.</p></div>
+        <p class="dt-use">Finding the county for the climate zone.</p>
+      </li>
+      <li>
+        <h2>Historical weather, ERA5 reanalysis<small>Open-Meteo API; Copernicus / ECMWF</small></h2>
+        <div><p>Ten years (2014–2023) of modelled weather, used outside the US to estimate heating and cooling degree days and a climate zone. A screening value from a global model, not station data. <a href="https://open-meteo.com">open-meteo.com</a></p><p class="dt-cite">Zippenfenig, Patrick. 2023. “Open-Meteo.com Weather API” (Historical Weather API, ERA5 reanalysis, 2014–2023). Zenodo. Accessed December 2, 2026. Hersbach, Hans, et al. 2020. “The ERA5 Global Reanalysis.” <i>Quarterly Journal of the Royal Meteorological Society</i> 146 (730): 1999–2049.</p></div>
+        <p class="dt-use">Climate Zone step, outside the US.</p>
+      </li>
+      <li>
+        <h2>Sample massings<small>Sabina, Rhino models</small></h2>
+        <div><p>Two massings modelled for testing: an apartment building after the Fulton Houses (NYCHA, Chelsea, New York) and a townhouse. Exported from .3dm to .obj in feet. Users can also drop in their own .obj or .3dm file.</p></div>
+        <p class="dt-use">Massing step library (Sample Massing/).</p>
+      </li>
+      <li>
+        <h2>Revit wall: Exterior - Brick on Mtl. Stud<small>Autodesk, Revit default template</small></h2>
+        <div><p>The first wall BuildSkin used, with its layers and thermal properties exported from Revit. Revit treated the stud cavity as still air and ignored the steel studs, giving R about 54, more than any real wall of this type. It showed how unreliable "found" software data can be and led to the curated dataset.</p><p class="dt-cite">Autodesk. 2026. “Basic Wall: Exterior - Brick on Mtl. Stud.” Wall type in the Revit default architectural template. Accessed November 4, 2026.</p></div>
+        <p class="dt-use">Original Facade Calculator; later removed.</p>
+      </li>
+      <li>
+        <h2>Reference books and guides<small>Ching, BCI; McMorrough; Allen & Rand; BC Housing BETB Guide</small></h2>
+        <div><p>Construction references used where data was missing and always cited by page: orientation strategies (Ching, <i>Building Construction Illustrated</i>, pp. 1.14–1.19), assembly vocabulary (McMorrough, <i>The Architecture Reference + Specification Book</i>), insulation and glazing R-values (Allen & Rand, <i>Architectural Detailing</i>), material data (Building Envelope Thermal Bridging Guide v1.6).</p></div>
+        <p class="dt-use">Orientation rules, vocabulary page, material properties.</p>
+      </li>
+      <li>
+        <h2>LEED v4.1 and WELL v2 targets<small>USGBC; IWBI</small></h2>
+        <div><p>Rating-system thresholds for envelope performance, thermal comfort and daylight, entered as reference points. Partly from secondary sources and still to be verified against the rating systems themselves. BuildSkin checks walls only, so it cannot say whether a project earns a credit.</p><p class="dt-cite">U.S. Green Building Council. 2019. <i>LEED v4.1 Building Design and Construction.</i> Washington, DC: USGBC. International WELL Building Institute. 2024. <i>WELL Building Standard, Version 2.</i> New York: IWBI.</p></div>
+        <p class="dt-use">Targets on the Build Skin results (data/targets.json).</p>
+      </li>
+    </ul>
+  </main>
+  <a class="sh-next in-next" href="dataset.html">Continue →</a>
+  <script type="module">
+    import { mountIntroHead } from './js/sketch-head.js';
+    mountIntroHead(document.getElementById('head'), 'data.html');
+  </script>
+</body>
+</html>

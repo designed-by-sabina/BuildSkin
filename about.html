@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · About</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="sh-page page-intro page-about">
+  <header class="sh-head" id="head"></header>
+  <main class="in-main in-wide">
+    <h1 class="sh-h">About</h1>
+    <div class="ab-cols">
+      <section class="ab-col">
+        <h2>Project Description</h2>
+        <ul class="ab-tags"><li>Simulation</li><li>Layer to facade</li><li>Schematic design</li></ul>
+        <p>An exterior wall assembly is chosen once but stays with a building for decades. It sets how much heat the building loses or gains, how much carbon is locked into its materials, and a large share of its construction cost. Yet the choice usually arrives late, after the massing and the budget are fixed, when changing it is expensive.</p>
+        <p>BuildSkin is a <b>simulation</b>: it plays out what happens when different envelope solutions are tried on the same building and compared. It works across scales, from a single layer and its thickness to the assembly, one wall surface, a floor, an elevation and finally the whole facade. It reads several dimensions together: climate, orientation, thermal performance, embodied carbon and cost.</p>
+        <p>The practice it makes possible is an early, comparative conversation about the envelope, where carbon and cost shape the design instead of being checked at the end. It is not a digital twin, because it is not linked to a real building or live data, and its dataset is synthetic.</p>
+      </section>
+      <section class="ab-col">
+        <h2>Computational Methods</h2>
+        <ul class="ab-tags"><li>Tool-making / automating</li><li>Generating / predicting</li><li>Archiving / recording</li></ul>
+        <p>The primary mode is <b>tool-making and automating</b>. BuildSkin is a browser tool written in HTML, CSS and JavaScript, with Three.js for the 3D viewer and rhino3dm.js to read Rhino files directly. It automates work that is usually done by hand in spreadsheets: looking up the climate zone, cutting the massing into wall surfaces per floor and orientation, and multiplying each assembly's properties by the area it covers.</p>
+        <p>The secondary mode is <b>generating and predicting</b>. For each wall orientation the tool generates a ranked set of suggested assemblies, filtered by climate targets and moisture sensitivity and scored for thermal performance, embodied carbon and cost. It then predicts facade-level results for the chosen combination before anything is drawn in detail.</p>
+        <p>The tertiary mode is <b>archiving and recording</b>: the synthetic dataset works as a library of materials, assemblies and finishes, and each project can be saved and exported. No AI model or API runs inside BuildSkin; every score can be traced back to a rule and a value in the dataset.</p>
+      </section>
+      <section class="ab-col">
+        <h2>Design Methods</h2>
+        <ul class="ab-tags"><li>Problem-solving</li><li>Informational / educational</li><li>Speculation</li></ul>
+        <p>The primary approach is <b>problem-solving</b>. The problem is concrete: choosing an envelope that fits a climate, a carbon goal and a budget before the design is fixed. BuildSkin does not hand back one optimal wall. It offers several alternatives, each best for a different priority, and keeps the final choice with the designer.</p>
+        <p>The secondary approach is <b>informational and educational</b>. It gathers data that is usually scattered across code tables, product sheets and reference books, and shows it when a decision is made: as drawings of each assembly, finishes on the massing and numbers for the whole facade. Designers learn how layers, climate and orientation change performance.</p>
+        <p>The tertiary approach is <b>speculation</b>. Designers can test facade hypotheses and try innovative, bio-based materials on a real massing, asking what a building could be if its skin were chosen first.</p>
+      </section>
+    </div>
+  </main>
+  <a class="sh-next in-next" href="storyboard.html">Continue →</a>
+  <script type="module">
+    import { mountIntroHead } from './js/sketch-head.js';
+    mountIntroHead(document.getElementById('head'), 'about.html');
+  </script>
+</body>
+</html>

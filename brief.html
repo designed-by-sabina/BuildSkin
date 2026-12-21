@@ -17,11 +17,11 @@
     <!-- Large BuildSkin axon, the same drawing as the header icon (js/stack-icon.js) -->
     <svg class="sh-icon in-axon" id="axon" viewBox="-0.5 -0.5 36 39.5" aria-hidden="true"></svg>
   </main>
-  <a class="sh-next in-next" href="system-diagram.html">Continue →</a>
+  <a class="sh-next in-next" href="about.html">Continue →</a>
   <script type="module">
     import { mountIntroHead } from './js/sketch-head.js';
     import { stackParts, HEADER_STACK } from './js/stack-icon.js';
-    mountIntroHead(document.getElementById('head'), 1);
+    mountIntroHead(document.getElementById('head'), 'brief.html');
     document.getElementById('axon').innerHTML = stackParts(HEADER_STACK).svg;
   </script>
 </body>

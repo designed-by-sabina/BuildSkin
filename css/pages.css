@@ -1,0 +1,64 @@
+/* Intro pages added Dec 21 (About, Storyboard, Data, Precedents, Bibliography).
+   Same blueprint look as Brief / Synthetic Dataset: blue page, white text and rules, Fira Sans. */
+
+/* About: three columns side by side, each with a clear heading */
+.ab-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3.6vw, 64px); align-items: start; }
+.ab-col h2 { margin: 0 0 6px; padding-top: 14px; border-top: 1.5px solid var(--white); font-size: clamp(22px, 1.9vw, 30px); font-weight: 400; line-height: 1.15; }
+.ab-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 10px 0 16px; padding: 0; }
+.ab-tags li { padding: 2px 8px; background: var(--white); color: var(--blue); font-size: 12.5px; font-weight: 500; letter-spacing: .02em; }
+.ab-col p { margin: 0 0 .9em; font-size: 15px; font-weight: 300; line-height: 1.55; }
+.ab-col b { font-weight: 500; }
+@media (max-width: 980px) { .ab-cols { grid-template-columns: 1fr; } }
+
+/* Storyboard: numbered screenshots of the key steps, one line under each */
+.sb-title { margin-bottom: 28px; }
+.sb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 3vw, 48px) clamp(24px, 3vw, 48px); list-style: none; margin: 0; padding: 0; counter-reset: sb; }
+.sb-grid li { counter-increment: sb; }
+.sb-grid img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1.5px solid var(--white); }
+.sb-grid p { display: flex; gap: .7em; margin: 10px 0 0; font-size: 15px; font-weight: 300; line-height: 1.4; }
+.sb-grid p::before { content: counter(sb, decimal-leading-zero); font-weight: 500; }
+.sb-grid p b { font-weight: 500; }
+@media (max-width: 1100px) { .sb-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .sb-grid { grid-template-columns: 1fr; } }
+.page-storyboard .in-main, .page-data .in-main, .page-about .in-main { justify-content: flex-start; padding-top: clamp(40px, 7vh, 80px); }
+
+/* Data: one row per source, with where it comes from and what BuildSkin uses it for */
+.dt-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--white); }
+.dt-list li { display: grid; grid-template-columns: minmax(200px, 1.1fr) 2fr 1.2fr; gap: clamp(16px, 2.4vw, 40px); padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 14px; font-weight: 300; line-height: 1.5; }
+.dt-list h2 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.3; }
+.dt-list h2 small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 300; color: var(--muted); }
+.dt-list p { margin: 0; }
+.dt-use { color: var(--muted); }
+.dt-head { display: grid; grid-template-columns: minmax(200px, 1.1fr) 2fr 1.2fr; gap: clamp(16px, 2.4vw, 40px); margin: 0 0 8px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dt-list a { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.dt-list a:hover { background: var(--white); color: var(--blue); text-decoration: none; }
+@media (max-width: 900px) { .dt-list li, .dt-head { grid-template-columns: 1fr; gap: 4px; } .dt-head { display: none; } }
+
+/* Precedents, Bibliography: placeholders until Sabina sends the content */
+.ph-note { margin: 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 300; color: var(--muted); }
+
+/* Precedents: two side by side, screenshot with a white frame, Sabina's note and the link */
+.page-precedents .in-main, .page-bibliography .in-main { justify-content: flex-start; padding-top: clamp(40px, 7vh, 80px); }
+.pr-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 3.6vw, 64px); list-style: none; margin: 0; padding: 0; }
+.pr-list h2 { margin: 0 0 14px; padding-top: 14px; border-top: 1.5px solid var(--white); font-size: clamp(22px, 1.9vw, 30px); font-weight: 400; line-height: 1.15; }
+.pr-list h2 span { font-size: .6em; font-weight: 500; vertical-align: .35em; margin-right: .3em; }
+.pr-list img, .bi-list img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: top; border: 1.5px solid var(--white); background: var(--white); }
+.pr-list p { margin: 14px 0 8px; font-size: 15px; font-weight: 300; line-height: 1.55; }
+.pr-list a, .bi-list a { font-size: 13px; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; word-break: break-word; }
+.pr-list a:hover, .bi-list a:hover { background: var(--white); color: var(--blue); text-decoration: none; }
+@media (max-width: 860px) { .pr-list { grid-template-columns: 1fr; } }
+
+/* Bibliography: one row per source, screenshot left, citation, annotation and link right */
+.bi-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--white); }
+.bi-list li { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: clamp(20px, 3vw, 48px); padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.bi-list p { margin: 0 0 8px; font-size: 14.5px; font-weight: 300; line-height: 1.55; }
+.bi-list .bi-cite { font-size: 15.5px; font-weight: 400; }
+@media (max-width: 860px) { .bi-list li { grid-template-columns: 1fr; } }
+
+/* Data: Chicago citation under each note; Bibliography: section headings and text-only rows */
+.dt-list .dt-cite { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.bi-h { margin: 36px 0 10px; font-size: 14px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.bi-h:first-of-type { margin-top: 0; }
+.bi-text li { display: block; padding: 12px 0; }
+.bi-text p { margin: 0 0 4px; }
+.bi-text .bi-cite { word-break: break-word; }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildSkin · Storyboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/file-warning.js"></script>
+</head>
+<body class="sh-page page-intro page-storyboard">
+  <header class="sh-head" id="head"></header>
+  <main class="in-main in-wide">
+    <h1 class="sh-h sb-title">Storyboard</h1>
+    <ol class="sb-grid">
+      <li>
+        <img src="img/storyboard/01-cover.jpg" alt="Cover step of BuildSkin" loading="lazy">
+        <p><span><b>Cover</b> The cover: wall materials and assemblies drawn as a grid; click <b>Build Skin</b> to begin.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/02-climate-zone.jpg" alt="Climate Zone step of BuildSkin" loading="lazy">
+        <p><span><b>Climate Zone</b> Type the project location; BuildSkin finds its county and IECC climate zone.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/03-massing.jpg" alt="Massing step of BuildSkin" loading="lazy">
+        <p><span><b>Massing</b> Drop a Rhino .3dm or .obj massing, or pick one from the library.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/04-facade-subdivision.jpg" alt="Facade Subdivision step of BuildSkin" loading="lazy">
+        <p><span><b>Facade Subdivision</b> Set the floor height and number of floors; the walls are cut into one surface per floor.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/05-suggested-assemblies.jpg" alt="Suggested Assemblies step of BuildSkin" loading="lazy">
+        <p><span><b>Suggested Assemblies</b> Assemblies filtered by climate, each tagged with the priority it wins; check the ones to try.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/06-assembly-vocabulary.jpg" alt="Assembly Vocabulary step of BuildSkin" loading="lazy">
+        <p><span><b>Assembly Vocabulary</b> Browse every assembly for the zone, filter by finish, insulation, structure or glazing, and add to the selection.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/07-build-skin.jpg" alt="Build Skin step of BuildSkin" loading="lazy">
+        <p><span><b>Build Skin</b> Apply assemblies to all new walls, a floor, a surface or one wall; area, carbon, U-value and cost update for each.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/08-surface-breakdown.jpg" alt="Surface Breakdown step of BuildSkin" loading="lazy">
+        <p><span><b>Surface Breakdown</b> Mark existing walls, set fenestration, subdivide surfaces and review every wall surface floor by floor.</span></p>
+      </li>
+      <li>
+        <img src="img/storyboard/09-export-save.jpg" alt="Export &amp; Save step of BuildSkin" loading="lazy">
+        <p><span><b>Export &amp; Save</b> The area-weighted facade summary; save the project or export CSV schedules and axon diagrams.</span></p>
+      </li>
+    </ol>
+  </main>
+  <a class="sh-next in-next" href="system-diagram.html">Continue →</a>
+  <script type="module">
+    import { mountIntroHead } from './js/sketch-head.js';
+    mountIntroHead(document.getElementById('head'), 'storyboard.html');
+  </script>
+</body>
+</html>

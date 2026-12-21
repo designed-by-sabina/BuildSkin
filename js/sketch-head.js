@@ -25,16 +25,28 @@ export function mountHead(el, { zone = false, massing = false, surfaces = false,
 // The wordmark + icon on the right always opens the animated cover (cover.html), where the steps start
 const BRAND = `<a class="sh-brand" href="cover.html" title="Cover"><span>Build<br>Skin</span>${ICON}</a>`;
 
-// Intro pages before the animated cover (Sabina, Dec 10): "BuildSkin _ Brief _ System Diagram _ Synthetic Dataset _".
+// Intro pages before the animated cover (Sabina, Dec 10; About, Storyboard, Data, Precedents and
+// Bibliography added Dec 21): "BuildSkin _ Brief _ About _ Storyboard _ System Diagram _ Data _
+// Synthetic Dataset _ Precedents _ Bibliography _".
 // Each page lists the pages up to and including itself; "BuildSkin" returns to the first, still cover (index.html).
 // These pages are not part of the step header above.
 const INTRO = [
   ['index.html', 'BuildSkin'],
   ['brief.html', 'Brief'],
+  ['about.html', 'About'],
+  ['storyboard.html', 'Storyboard'],
   ['system-diagram.html', 'System Diagram'],
+  ['data.html', 'Data'],
   ['dataset.html', 'Synthetic Dataset'],
+  ['precedents.html', 'Precedents'],
+  ['bibliography.html', 'Bibliography'],
 ];
+// upTo: the page's file name (e.g. 'about.html'). The current page is found from the address
+// first, so older pages that still pass a number keep working after pages were added.
 export function mountIntroHead(el, upTo) {
-  const parts = INTRO.slice(0, upTo + 1).map(([href, label]) => `<a href="${href}">${label}</a>`);
+  const here = location.pathname.split('/').pop() || 'index.html';
+  let i = INTRO.findIndex(([href]) => href === here);
+  if (i < 0) i = typeof upTo === 'string' ? INTRO.findIndex(([href]) => href === upTo) : upTo;
+  const parts = INTRO.slice(0, i + 1).map(([href, label]) => `<a href="${href}">${label}</a>`);
   el.innerHTML = `<div class="sh-ctx">${parts.join('')}</div>${BRAND}`;
 }

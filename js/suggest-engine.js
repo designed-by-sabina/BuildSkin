@@ -1,40 +1,46 @@
-// Suggested Assemblies (page 4). Rules from Sabina, Dec 9 2026:
+// Suggested Assemblies: BuildSkin rules for recommending exterior wall assemblies.
 //
-// 1. Climate zone first: every suggestion has to work in the project's zone.
-//    "Works" = whole-system U at or below the dataset's schematic target for the zone (opaque or
-//    glazing target, climate_profiles.json), and no moisture-sensitive materials (earth, adobe,
-//    straw, hempcrete, mycelium) in a humid or marine zone (dataset rule, recommend.mjs).
-//    Existing-only (retrofit) and experimental assemblies are left out. Zone 8: no opaque wall in
-//    the dataset reaches its target, so the closest ones are used and the cards say so.
+// 1. Climate fit comes first. Every suggestion must work in the project's climate zone:
+//    - Its whole-system U-value meets the zone's schematic target (opaque or glazing target,
+//      climate_profiles.json).
+//    - It contains no moisture-sensitive materials (earth, adobe, straw, hempcrete, mycelium) in a
+//      humid (A) or marine (C) zone (dataset rule, recommend.mjs).
+//    - Existing-only (retrofit) and experimental assemblies are excluded.
+//    In zone 8 no opaque wall in the dataset meets the target, so the closest walls are used and the
+//    cards say so.
 //
-// 2. Variety: one winner per criterion, then one card per distinct assembly (set cover). A card
-//    carries every tag it earns, so when one wall wins two criteria it shows once with two tags.
+// 2. Variety. Each criterion has one winner, and each winning assembly appears on one card that
+//    carries every tag it earns:
 //    A. Glazing: the best glazed assembly for the side where glazing belongs in this climate.
-//    B. Innovative: bio-based, reclaimed, earth or low-cement materials, or a shading screen
-//       (INNOVATIVE below; the dataset has no flag for this). Only added when no other card is one.
-//    C. North / South (and East / West only in hot climates, when the massing has east or west
-//       walls): orientation rules below, after Sabina (Dec 8) and Ching, Building Construction
-//       Illustrated (BCI) pp. 1.14–1.19. Tagged only where the climate has a guideline for that side.
-//    D. Lowest embodied carbon (A1–A3), E. Lowest U / highest R, F. Lowest material + labor cost,
-//    G. Best compromise: lowest average of U, embodied carbon and total cost, each scaled from
-//       0 (best) to 1 (worst) among the walls that work in the zone (equal weights).
-//    D–G compare opaque walls only (glazing is never the wall with the best U or the lowest carbon).
+//    B. Innovative: an assembly that uses bio-based or other innovative materials (see INNOVATIVE).
+//       Added only if none of the suggested assemblies is classified as innovative.
+//    C. Orientation: preferred walls for the north and south sides (and for east and west in hot
+//       climates when the massing has east- or west-facing walls), following the orientation rules
+//       below. A side is tagged only where the climate has guidance for it.
+//    D. Lowest embodied carbon (A1–A3).
+//    E. Best thermal performance (lowest U, highest R).
+//    F. Lowest cost (material + labor).
+//    G. Best balance: the lowest average of U, embodied carbon and total cost, each scaled from
+//       0 (best) to 1 (worst) among the walls that work in the zone, with equal weights.
+//    D–G compare opaque walls only.
 //
-// Orientation layer (Sabina, Dec 8 2026), on top of the dataset score of recommend.mjs:
-//    The dataset ranks opaque walls the same on every side. Her rules, with the strategies of
-//    Ching, BCI pp. 1.14–1.19 (pages she shared), cited where used:
-//    - Cold (zones 5–8): glazing on the equator side for sun and heat (direct gain, BCI 1.16–1.17);
-//      the pole side extra thick and insulated, no glazing; thermal mass and darker finishes where
-//      the sun reaches it (BCI 1.16); east/west kept small (BCI 1.15).
-//    - Temperate (zones 3–4): windows on the equator side, with overhangs (BCI 1.18–1.19); less glazing
-//      east and west where the sun is low and sharp, and shaded with vertical fins or screens if any
-//      (BCI 1.18–1.19); pole side neutral (soft, diffuse daylight, BCI 1.19), a little more insulation.
-//    - Hot (zones 0–2): glazing on the pole side for indirect light (BCI 1.19); avoid excessive glazing,
-//      none east and west, screened if on the equator side (brise-soleil, BCI 1.18); light-colored
-//      finishes on sunny walls (reduce solar heat gain, BCI 1.15); thermal mass on sunny walls in dry
-//      climates (hot-arid: reduce conductive heat gain, BCI 1.15).
-//    The points are rules of thumb that shift the ranking for that side.
-//    Northern hemisphere as written; south of the equator north and south swap.
+// Orientation rules, added to the dataset score of recommend.mjs (which ranks a wall the same on
+// every side), after Ching, Building Construction Illustrated (BCI), pp. 1.14–1.19:
+//    - Cold (zones 5–8): glazing on the sun side for direct solar gain (BCI 1.16–1.17); the shade side
+//      opaque, thick and well insulated; thermal mass and darker finishes where the sun reaches the
+//      wall (BCI 1.16); small east and west exposures (BCI 1.15).
+//    - Temperate (zones 3–4): main windows on the sun side, with overhangs (BCI 1.18–1.19); less
+//      glazing on east and west, shaded with vertical fins or screens (BCI 1.18–1.19); the shade side
+//      receives soft, diffuse daylight (BCI 1.19) and benefits from slightly more insulation.
+//    - Hot (zones 0–2): glazing on the shade side for indirect light (BCI 1.19); limited glazing
+//      overall, none on east and west, and screened glazing on the sun side (brise-soleil, BCI 1.18);
+//      light-colored finishes on sunny walls to reduce solar heat gain (BCI 1.15).
+//      Hot-arid (B): reduce both solar and conductive heat gain, so insulation also counts on sunny
+//      walls (BCI 1.15). Hot-humid (A): minimize east and west exposures, so the east/west rules
+//      weigh more (BCI 1.15).
+//    East and west are treated alike, as in Ching (BCI 1.15, 1.18, 1.19).
+//    The points are rules of thumb that shift the ranking for each side. The rules are written for
+//    the northern hemisphere; south of the equator, north and south swap.
 import { DS } from './dataset.js';
 
 export const FACING_NAME = { N: 'north', NE: 'northeast', E: 'east', SE: 'southeast', S: 'south', SW: 'southwest', W: 'west', NW: 'northwest' };
@@ -105,7 +111,9 @@ export function strategyFor(site, facing) {
   const side = sideOf(facing, site);
   if (!p || !side) return null;
   const c = climateClass(p);
-  return STRATEGY[c.startsWith('hot') ? 'hot' : c][side];
+  const extra = c === 'hot-dry' && side !== 'pole' ? ` Dry climate: insulate to reduce conductive heat gain as well (${BCI}, p. 1.15).`
+    : c === 'hot' && side === 'eastwest' ? ` Humid climate: keep east and west exposures to a minimum (${BCI}, p. 1.15).` : '';
+  return STRATEGY[c.startsWith('hot') ? 'hot' : c][side] + extra;
 }
 
 // Orientation points for one assembly: { pts, why } (why = what moved it, plain words)
@@ -117,10 +125,12 @@ function orientation(a, p, cls, side) {
   const u = a.whole_system_U_W_m2K;
   const hc = a.heat_capacity_kJ_m2K ?? 0;
   const screened = a.screen_solar_multiplier < 1 || a.visibility === 'filtered';
+  // hot-humid: minimize east and west exposures (BCI 1.15); the east/west rules are weighted more heavily
+  const ew = cls === 'hot' && side === 'eastwest' ? 1.25 : 1;
   if (!opaque) {
     const role = glazingRole(cls, side);
     if (role === 'prefer' && a.visibility !== 'filtered') { pts += 10; why.push(`Glazing belongs on this side (${side === 'pole' ? 'indirect light' : 'sun and heat'}).`); }
-    if (role === 'avoid') { pts -= 20; why.push('Glazing is ranked down on this side.'); }
+    if (role === 'avoid') { pts -= 20 * ew; why.push(ew > 1 ? 'Glazing is ranked down on this side; humid climates keep east and west exposures to a minimum.' : 'Glazing is ranked down on this side.'); }
     if (role === 'shaded') {
       if (screened) { pts += 8; why.push('Screened or filtered glass: shades the low or strong sun on this side.'); }
       else { pts -= 10; why.push('Unshaded glass is ranked down on this side; screened glass is preferred.'); }
@@ -129,7 +139,7 @@ function orientation(a, p, cls, side) {
   }
   const limit = p.opaque_U_target;
   const insul = Math.max(0, 1 - u / limit); // how far below the U target, 0..1
-  const mass = side === 'equator' || (cls === 'hot-dry' && side !== 'pole');
+  const mass = side === 'equator';
   if (cls === 'cold' && side !== 'equator') {
     const k = side === 'pole' ? 1 : 0.5;
     const b = Math.min(15 * k, 40 * k * insul);
@@ -139,25 +149,31 @@ function orientation(a, p, cls, side) {
     const b = Math.min(8, 20 * insul);
     if (b > 0.5) { pts += b; why.push(`More insulation counts on the shade side: U ${u} W/m²K vs target ${limit}.`); }
   }
-  if (mass && cls !== 'hot') {
+  if (mass && !cls.startsWith('hot')) {
     const cap = cls === 'cold' ? 10 : 6;
     const b = Math.min(cap, hc / (cls === 'cold' ? 50 : 80));
-    if (b > 0.5) { pts += b; why.push(`Thermal mass where the sun reaches it: ${Math.round(hc)} kJ/m²K stores ${cls === 'hot-dry' ? 'and delays heat' : 'solar heat'}.`); }
+    if (b > 0.5) { pts += b; why.push(`Thermal mass where the sun reaches it: ${Math.round(hc)} kJ/m²K stores solar heat.`); }
+  }
+  // hot-arid: reduce conductive as well as solar heat gain (BCI 1.15); insulation is rewarded on sun-exposed sides
+  if (cls === 'hot-dry' && side !== 'pole') {
+    const b = Math.min(8, 20 * insul);
+    if (b > 0.5) { pts += b; why.push(`Dry climate: insulation cuts conductive heat gain on sunny walls: U ${u} W/m²K vs target ${limit}.`); }
   }
   if (cls === 'cold' && side === 'equator' && a.solar_absorptance != null) {
     const b = 6 * Math.max(0, (a.solar_absorptance - 0.35) / 0.3);
     if (b > 0.5) { pts += b; why.push(`Darker finish absorbs more sun on the sun side (absorptance ${a.solar_absorptance}).`); }
   }
   if (cls.startsWith('hot') && side !== 'pole' && a.solar_absorptance != null) {
-    const b = -8 * a.solar_absorptance * (side === 'eastwest' ? 1 : 0.6);
+    const b = -8 * a.solar_absorptance * (side === 'eastwest' ? ew : 0.6);
     pts += b;
     why.push(`Light finishes are preferred on sunny walls here; this one absorbs ${Math.round(a.solar_absorptance * 100)}% of sunlight.`);
   }
   return { pts, why };
 }
 
-// Dataset ranking of every assembly (recommend.mjs, same formula and filters) + orientation points
-export function rank(site, { facing = null, includeGlazed = false, retrofit = false, experimental = false } = {}) {
+// Ranks assemblies for one façade orientation: dataset score (recommend.mjs) + orientation points.
+// opts.only limits the ranking to a set of assembly ids, such as the walls that work in the zone.
+export function rank(site, { facing = null, includeGlazed = false, retrofit = false, experimental = false, only = null } = {}) {
   const p = profileFor(site);
   if (!p) return { profile: null, ranked: [] };
   const side = sideOf(facing, site);
@@ -167,6 +183,7 @@ export function rank(site, { facing = null, includeGlazed = false, retrofit = fa
   const ranked = DS.assemblies
     .filter(a => (retrofit || !a.existing_only) && (experimental || a.availability !== 'experimental'))
     .filter(a => includeGlazed || a.visibility === 'opaque')
+    .filter(a => !only || only.has(a.id))
     .map(a => {
       const opaque = a.visibility === 'opaque';
       const limit = opaque ? p.opaque_U_target : p.glazing_U_target;
@@ -196,7 +213,7 @@ const fmtU = u => `U-${(u * SI_TO_IP_U).toFixed(3)} (${u} W/m²K)`;
 
 // ---------- Suggested Assemblies ----------
 
-// Criteria in Sabina's order (A–G); cards are listed in this order, by their first tag
+// Tags in criteria order (A–G); each card lists its tags in this order
 export const TAGS = [
   { id: 'glazing', label: 'Glazing' },
   { id: 'innovative', label: 'Innovative' },
@@ -210,9 +227,9 @@ export const TAGS = [
 ];
 const TAG_ORDER = TAGS.map(t => t.id);
 
-// "Innovative" (Sabina's examples: straw, hemp, bamboo, an innovative material or a shading strategy).
-// The dataset has no innovative or bio-based flag, so this list is ours: dataset material ids
-// (materials.json) and the glazing assemblies that are a shading strategy or generate power.
+// Innovative assemblies: those that use bio-based, recycled, reclaimed, earthen, low-cement or
+// mass-timber materials, or glazing that shades itself or generates power. The dataset has no
+// flag for this, so BuildSkin defines the qualifying materials here (ids from materials.json).
 const INNOVATIVE = {
   straw: 'straw bale (bio-based)', hemp: 'hemp fiber insulation (bio-based)', hempcrete: 'hempcrete (bio-based)',
   bamboo: 'engineered bamboo (bio-based)', cork: 'expanded cork (bio-based)', mycelium: 'mycelium (bio-based)',
@@ -276,8 +293,8 @@ export function suggestSet(site, { facings = [] } = {}) {
   const among = `the ${nOpaque} walls that work in zone ${zone}`;
 
   // ranking for one side: dataset score + orientation points (rank above), working walls only
-  const bestFor = (letter, kind) => rank(site, { facing: letter, includeGlazed: true }).ranked
-    .find(r => ok.has(r.a.id) && (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'));
+  const bestFor = (letter, kind) => rank(site, { facing: letter, includeGlazed: true, only: ok }).ranked
+    .find(r => (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'));
 
   const cards = new Map();
   const give = (a, tag, why) => {
@@ -302,7 +319,7 @@ export function suggestSet(site, { facings = [] } = {}) {
       : cls === 'cold'
         ? `Cold climate: glazing goes on the ${FACING_NAME[glassSide]} side to collect sun and heat (direct gain, ${BCI}, pp. 1.16–1.17).`
         : `Temperate climate: the main windows go on the ${FACING_NAME[glassSide]} side, with overhangs against summer sun (${BCI}, pp. 1.18–1.19).`);
-    // where glazing does harm in this climate (Sabina's rules, Dec 8)
+    // Where glazing does harm in this climate (shown as a caution on the glazing card)
     const avoid = hot
       ? `Only on the ${FACING_NAME[pole]} side and kept limited: on the ${FACING_NAME[eq]}, east and west sides glazing brings solar heat gain; if any there, behind screens.`
       : cls === 'cold'
@@ -345,8 +362,9 @@ export function suggestSet(site, { facings = [] } = {}) {
   const dG = minBy(balance);
   give(dG, 'balance', `Best balance of U, embodied carbon and total cost among ${among}: each scaled from 0 (best) to 1 (worst), equal weights; this one averages ${balance(dG).toFixed(2)}.`);
 
-  // B. Innovative: only if no card is one yet. Best-balanced innovative wall that works; in hot
-  //    climates a shading screen may compete too (glazing behind a screen, BCI 1.18).
+  // B. Innovative: tag every card that already qualifies. If none does, add the best-balanced
+  //    qualifying wall that works in the zone, or else a qualifying glazed assembly, such as glazing
+  //    behind a shading screen (BCI 1.18).
   const tagInnovative = c => give(c.a, 'innovative', `Innovative: ${innovationOf(c.a)}.`);
   for (const c of cards.values()) if (innovationOf(c.a)) tagInnovative(c);
   if (![...cards.values()].some(c => c.tags.includes('innovative'))) {
@@ -357,8 +375,8 @@ export function suggestSet(site, { facings = [] } = {}) {
   // any glazed card is a glazing option
   for (const c of cards.values()) if (c.a.visibility !== 'opaque' && !c.tags.includes('glazing')) give(c.a, 'glazing', null);
 
-  // Card order (Sabina, Dec 9): walls first, led by the well-balanced one; glazing never first, since
-  // it helps on one side and harms on others: it goes last.
+  // Card order: walls first, led by the best-balanced one. Glazing goes last, since it helps on
+  // one side and harms on others.
   const CARD_ORDER = ['balance', 'north', 'south', 'eastwest', 'thermal', 'carbon', 'cost', 'innovative', 'glazing'];
   const first = c => (c.a.visibility !== 'opaque' ? 100 : 0) + Math.min(...c.tags.map(t => CARD_ORDER.indexOf(t)));
   const list = [...cards.values()].map(c => ({
@@ -370,7 +388,7 @@ export function suggestSet(site, { facings = [] } = {}) {
   return { profile: p, cls, cards: list, count: { opaque: opaque.length, glazed: glazed.length }, nearest };
 }
 
-// ---------- Runners-up, for the Vocabulary page (Sabina, Dec 9) ----------
+// ---------- Runners-up, for the Vocabulary page ----------
 // The 2nd and 3rd place in each suggestion category, ranked the same way as the winners above:
 // Map of assembly id -> [tagId]. Shown as grey secondary tags.
 export function runnersUp(site) {
@@ -386,8 +404,8 @@ export function runnersUp(site) {
     if (!out.get(a.id).includes(tag)) out.get(a.id).push(tag);
   });
   const next2 = (list, f) => [...list].sort((x, y) => f(x) - f(y) || totalCost(x) - totalCost(y)).slice(1, 3);
-  const ranked = (letter, kind) => rank(site, { facing: letter, includeGlazed: true }).ranked
-    .filter(r => ok.has(r.a.id) && (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'))
+  const ranked = (letter, kind) => rank(site, { facing: letter, includeGlazed: true, only: ok }).ranked
+    .filter(r => (kind === 'glazed' ? r.a.visibility !== 'opaque' : r.a.visibility === 'opaque'))
     .map(r => r.a).slice(1, 3);
   const pole = poleLetter(site), eq = equatorLetter(site);
   if (glazed.length) give(ranked(hot ? pole : eq, 'glazed'), 'glazing');

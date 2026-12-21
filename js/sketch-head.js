@@ -26,7 +26,7 @@ export function mountHead(el, { zone = false, massing = false, surfaces = false,
 const BRAND = `<a class="sh-brand" href="cover.html" title="Cover"><span>Build<br>Skin</span>${ICON}</a>`;
 
 // Intro pages before the animated cover (Sabina, Dec 10; About, Storyboard, Data, Precedents and
-// Bibliography added Dec 21): "BuildSkin _ Brief _ About _ Storyboard _ System Diagram _ Data _
+// Bibliography added Dec 21; Rule-Based Algorithm after System Diagram): "BuildSkin _ Brief _ About _ Storyboard _ System Diagram _ Rule-Based Algorithm _ Data _
 // Synthetic Dataset _ Precedents _ Bibliography _".
 // Each page lists the pages up to and including itself; "BuildSkin" returns to the first, still cover (index.html).
 // These pages are not part of the step header above.
@@ -36,6 +36,7 @@ const INTRO = [
   ['about.html', 'About'],
   ['storyboard.html', 'Storyboard'],
   ['system-diagram.html', 'System Diagram'],
+  ['rule-based.html', 'Rule-Based Algorithm'],
   ['data.html', 'Data'],
   ['dataset.html', 'Synthetic Dataset'],
   ['precedents.html', 'Precedents'],

@@ -62,3 +62,6 @@
 .bi-text li { display: block; padding: 12px 0; }
 .bi-text p { margin: 0 0 4px; }
 .bi-text .bi-cite { word-break: break-word; }
+
+/* Animated cover (cover.html): "← About" back to the Brief, bottom right, same size as the motto */
+.cv-to-about { font-size: clamp(15px, 1.25vw, 20px); }

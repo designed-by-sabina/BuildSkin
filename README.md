@@ -86,16 +86,6 @@ Two massings modelled for testing: an apartment building after the Fulton Houses
 
 Used for: Massing step library (Sample Massing/).
 
-### Revit wall: Exterior - Brick on Mtl. Stud
-
-*Autodesk, Revit default template*
-
-The first wall BuildSkin used, with its layers and thermal properties exported from Revit. Revit treated the stud cavity as still air and ignored the steel studs, giving R about 54, more than any real wall of this type. It showed how unreliable "found" software data can be and led to the curated dataset.
-
-Used for: Original Facade Calculator; later removed.
-
-Autodesk. 2026. "Basic Wall: Exterior - Brick on Mtl. Stud." Wall type in the Revit default architectural template. Accessed November 4, 2026.
-
 ### Reference books and guides
 
 *Ching, BCI; McMorrough; Allen & Rand; BC Housing BETB Guide*

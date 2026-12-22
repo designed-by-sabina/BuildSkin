@@ -64,3 +64,7 @@
 
 /* Animated cover (cover.html): "← About" back to the Brief, bottom right, same size as the motto */
 .cv-to-about { font-size: clamp(15px, 1.25vw, 20px); }
+.bi-list:not(.bi-text) li { grid-template-columns: 280px 1fr; }
+.bi-books img, .bi-books .bi-nocover { justify-self: end; width: 160px; aspect-ratio: auto; object-fit: contain; border: 0; background: none; }
+@media (max-width: 860px) { .bi-list:not(.bi-text) li { grid-template-columns: 1fr; } .bi-books img { width: 140px; justify-self: start; } }
+.bi-list:not(.bi-text) li > div { max-width: 910px; }

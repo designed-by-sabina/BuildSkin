@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/pages.css?v=2">
+  <link rel="stylesheet" href="css/pages.css?v=6">
   <script src="js/file-warning.js"></script>
 </head>
 <body class="sh-page page-intro page-bibliography">
@@ -18,11 +18,11 @@
     <h2 class="bi-h">Articles</h2>
     <ul class="bi-list">
       <li>
-        <img src="img/bibliography/change-the-skin.jpg" alt="Change the Skin, Save the Building, Harvard Design Magazine" loading="lazy">
+        <img src="img/bibliography/ai-material-selection.jpg" alt="Towards Interactive AI-assisted Material Selection for Sustainable Building Design, paper first page" loading="lazy">
         <div>
-          <p class="bi-cite">Simmons, Marc, with A. Krista Sykes. 2026. “Change the Skin, Save the Building.” Interview. <i>Harvard Design Magazine</i>, HDM Digital, October 13, 2026.</p>
-          <p>Facade consultant Marc Simmons argues that replacing a building’s envelope, again and again, may be the most responsible way to preserve it. It supports BuildSkin’s premise that the skin is a design decision in its own right, and its “existing facade to remain” option for retrofits.</p>
-          <a href="https://www.harvarddesignmagazine.org/articles/change-skin-save-building-how-changing-a-building-can-help-preserve-it-marc-simmons-front-facade-building-envelope/">harvarddesignmagazine.org</a>
+          <p class="bi-cite">Zhong, Shu, Bon Adriel Aseniero, Allin Irving Groom, Arthur Harsuvanakit, Brian Joon Lee, Dale Zhao, and David Benjamin. 2025. “Towards Interactive AI-assisted Material Selection for Sustainable Building Design.” Autodesk Research.</p>
+          <p>Proposes an AI workflow that reads a wall assembly drawing and a materials database to suggest materials and performance metrics during design. It is the closest precedent to BuildSkin’s suggestions, which BuildSkin makes with transparent rules instead of an AI model.</p>
+          <a href="https://www.research.autodesk.com/app/uploads/2025/07/AI-assisted-Material-Selection-Sustainable-Building-Design.pdf">research.autodesk.com (PDF)</a>
         </div>
       </li>
       <li>
@@ -34,33 +34,60 @@
         </div>
       </li>
       <li>
-        <img src="img/bibliography/ai-material-selection.jpg" alt="Towards Interactive AI-assisted Material Selection for Sustainable Building Design, paper first page" loading="lazy">
+        <img src="img/bibliography/change-the-skin.jpg" alt="Change the Skin, Save the Building, Harvard Design Magazine" loading="lazy">
         <div>
-          <p class="bi-cite">Zhong, Shu, Bon Adriel Aseniero, Allin Irving Groom, Arthur Harsuvanakit, Brian Joon Lee, Dale Zhao, and David Benjamin. 2025. “Towards Interactive AI-assisted Material Selection for Sustainable Building Design.” Autodesk Research.</p>
-          <p>Proposes an AI workflow that reads a wall assembly drawing and a materials database to suggest materials and performance metrics during design. It is the closest precedent to BuildSkin’s suggestions, which BuildSkin makes with transparent rules instead of an AI model.</p>
-          <a href="https://www.research.autodesk.com/app/uploads/2025/07/AI-assisted-Material-Selection-Sustainable-Building-Design.pdf">research.autodesk.com (PDF)</a>
+          <p class="bi-cite">Simmons, Marc, with A. Krista Sykes. 2026. “Change the Skin, Save the Building.” Interview. <i>Harvard Design Magazine</i>, HDM Digital, October 13, 2026.</p>
+          <p>Facade consultant Marc Simmons argues that replacing a building’s envelope, again and again, may be the most responsible way to preserve it. It supports BuildSkin’s premise that the skin is a design decision in its own right, and its “existing facade to remain” option for retrofits.</p>
+          <a href="https://www.harvarddesignmagazine.org/articles/change-skin-save-building-how-changing-a-building-can-help-preserve-it-marc-simmons-front-facade-building-envelope/">harvarddesignmagazine.org</a>
         </div>
       </li>
     </ul>
-    <h2 class="bi-h">Books and guides</h2>
-    <ul class="bi-list bi-text">
-      <li><p class="bi-cite">Allen, Edward, and Patrick Rand. 2016. <i>Architectural Detailing: Function, Constructibility, Aesthetics.</i> 3rd ed. Hoboken, NJ: Wiley.</p><p>BuildSkin uses three of the book’s tables as fallback data, only where no code, standard or manufacturer value was available. Table 3-1 (thermal resistance of insulating materials, p. 52) gives the R-values per inch for insulations such as cellulose, glass fiber batts and boards, EPS and spray foam, and the Multiple Glazing figure gives center-of-glass values for double and triple glazing. Table 3-2 supplies the solar reflectance of exterior finishes, and Table 3-3 the solar heat gain and shading coefficients of glazing. Each value is cited by table in the dataset and flagged as a fallback to be replaced by tested data.</p></li>
-      <li><p class="bi-cite">BC Housing. 2021. <i>Building Envelope Thermal Bridging Guide.</i> Version 1.6. Prepared by Morrison Hershfield. Vancouver: BC Housing.</p><p>The material data sheets in Appendix A are BuildSkin’s preferred source of thermal conductivity. Values were taken for XPS, polyisocyanurate, mineral wool board, closed-cell spray foam, gypsum board, OSB, plywood, stucco, fiber cement, concrete, brick and brick veneer, and for a hollow 8 in. concrete block, each cited by detail number. Where Allen &amp; Rand or Ching gave older values, the guide’s values replaced them and the book values were kept as alternates. The guide has no data for bio-based insulations such as hemp, wood fiber or cork, which remain a gap.</p></li>
-      <li><p class="bi-cite">Ching, Francis D. K. 2020. <i>Building Construction Illustrated.</i> 6th ed. Hoboken, NJ: Wiley.</p><p>Pages 1.14–1.19 on sun and climate give the orientation strategies behind BuildSkin’s suggestion rules: glazing on the equator side for direct gain in cold climates, overhangs and less east and west glazing in temperate ones, and pole-side glazing, light finishes and shading screens in hot ones. The chapter 7 pages on wood shingle and board siding (7.33, 7.35), stucco (7.36), EIFS (7.38) and insulating materials (7.41) supplied layer build-ups, finish thicknesses and some insulation R-values. Each use is cited by page in the assembly catalog and the suggestion code.</p></li>
-      <li><p class="bi-cite">Kumpusch, Christoph a. 2016. <i>Detail Kultur: If Buildings Had DNA; Case Studies of Mutations.</i> AADCU.</p><p>Reads thirteen buildings through their construction details, with scaled drawings and analytical texts. It supports BuildSkin’s view of the wall assembly and its details as a design decision rather than a technical afterthought.</p></li>
-      <li><p class="bi-cite">Lewis, Paul, Marc Tsurumaki, and David J. Lewis (LTL Architects). 2022. <i>Manual of Biogenic House Sections: Materials and Carbon.</i> Novato, CA: ORO Editions.</p><p>Fifty-five houses drawn in section, arguing that plant- and earth-based materials are the most practical way to cut embodied carbon. It relates to BuildSkin’s bio-based assemblies, its “innovative materials” option and its section-like layer drawings.</p></li>
-      <li><p class="bi-cite">McMorrough, Julia. 2018. <i>The Architecture Reference + Specification Book.</i> Revised and updated ed. Beverly, MA: Rockport.</p><p>The book’s wall pages define BuildSkin’s assembly vocabulary: the wood stud, metal stud, masonry veneer and glazed wall types (pp. 48–57) and the names of their layers. Page 51 set how each assembly is shown on the vocabulary page, with a type name, a short layer caption and an isometric drawing. Its pages on metals (pp. 38–41), concrete block weights (p. 31) and glass, including glass block, channel glass and insulated glazing units (pp. 53–57), supplied material notes and standard sizes. Each use is cited by page in the assembly catalog.</p></li>
+    <h2 class="bi-h">Books</h2>
+    <ul class="bi-list bi-books">
+      <li>
+        <img src="img/bibliography/books/bc-housing-thermal-bridging-guide.jpg" alt="Building Envelope Thermal Bridging Guide, version 1.6, cover" loading="lazy">
+        <div><p class="bi-cite">BC Housing. 2021. <i>Building Envelope Thermal Bridging Guide.</i> Version 1.6. Prepared by Morrison Hershfield. Vancouver: BC Housing.</p><p>The material data sheets in Appendix A are BuildSkin’s preferred source of thermal conductivity. Values were taken for XPS, polyisocyanurate, mineral wool board, closed-cell spray foam, gypsum board, OSB, plywood, stucco, fiber cement, concrete, brick and brick veneer, and for a hollow 8 in. concrete block, each cited by detail number. Where Allen &amp; Rand or Ching gave older values, the guide’s values replaced them and the book values were kept as alternates. The guide has no data for bio-based insulations such as hemp, wood fiber or cork, which remain a gap.</p></div>
+      </li>
+      <li>
+        <img src="img/bibliography/books/ching-building-construction-illustrated.jpg" alt="Building Construction Illustrated, sixth edition, cover" loading="lazy">
+        <div><p class="bi-cite">Ching, Francis D. K. 2020. <i>Building Construction Illustrated.</i> 6th ed. Hoboken, NJ: Wiley.</p><p>Pages 1.14–1.19 on sun and climate give the orientation strategies behind BuildSkin’s suggestion rules: glazing on the equator side for direct gain in cold climates, overhangs and less east and west glazing in temperate ones, and pole-side glazing, light finishes and shading screens in hot ones. The chapter 7 pages on wood shingle and board siding (7.33, 7.35), stucco (7.36), EIFS (7.38) and insulating materials (7.41) supplied layer build-ups, finish thicknesses and some insulation R-values. Each use is cited by page in the assembly catalog and the suggestion code.</p></div>
+      </li>
+      <li>
+        <img src="img/bibliography/books/allen-rand-architectural-detailing.jpg" alt="Architectural Detailing, third edition, cover" loading="lazy">
+        <div><p class="bi-cite">Allen, Edward, and Patrick Rand. 2016. <i>Architectural Detailing: Function, Constructibility, Aesthetics.</i> 3rd ed. Hoboken, NJ: Wiley.</p><p>BuildSkin uses three of the book’s tables as fallback data, only where no code, standard or manufacturer value was available. Table 3-1 (thermal resistance of insulating materials, p. 52) gives the R-values per inch for insulations such as cellulose, glass fiber batts and boards, EPS and spray foam, and the Multiple Glazing figure gives center-of-glass values for double and triple glazing. Table 3-2 supplies the solar reflectance of exterior finishes, and Table 3-3 the solar heat gain and shading coefficients of glazing. Each value is cited by table in the dataset and flagged as a fallback to be replaced by tested data.</p></div>
+      </li>
+      <li>
+        <img src="img/bibliography/books/mcmorrough-architecture-reference.jpg" alt="The Architecture Reference + Specification Book, cover" loading="lazy">
+        <div><p class="bi-cite">McMorrough, Julia. 2018. <i>The Architecture Reference + Specification Book.</i> Revised and updated ed. Beverly, MA: Rockport.</p><p>The book’s wall pages define BuildSkin’s assembly vocabulary: the wood stud, metal stud, masonry veneer and glazed wall types (pp. 48–57) and the names of their layers. Page 51 set how each assembly is shown on the vocabulary page, with a type name, a short layer caption and an isometric drawing. Its pages on metals (pp. 38–41), concrete block weights (p. 31) and glass, including glass block, channel glass and insulated glazing units (pp. 53–57), supplied material notes and standard sizes. Each use is cited by page in the assembly catalog.</p></div>
+      </li>
+      <li>
+        <img src="img/bibliography/books/kumpusch-detail-kultur.jpg" alt="Detail Kultur: If Buildings Had DNA, cover" loading="lazy">
+        <div><p class="bi-cite">Kumpusch, Christoph a. 2016. <i>Detail Kultur: If Buildings Had DNA; Case Studies of Mutations.</i> AADCU.</p><p>Reads thirteen buildings through their construction details, with scaled drawings and analytical texts. It supports BuildSkin’s view of the wall assembly and its details as a design decision rather than a technical afterthought.</p></div>
+      </li>
+      <li>
+        <img src="img/bibliography/books/ltl-biogenic-house-sections.jpg" alt="Manual of Biogenic House Sections, cover" loading="lazy">
+        <div><p class="bi-cite">Lewis, Paul, Marc Tsurumaki, and David J. Lewis (LTL Architects). 2022. <i>Manual of Biogenic House Sections: Materials and Carbon.</i> Novato, CA: ORO Editions.</p><p>Fifty-five houses drawn in section, arguing that plant- and earth-based materials are the most practical way to cut embodied carbon. It relates to BuildSkin’s bio-based assemblies and its “innovative materials” option.</p></div>
+      </li>
     </ul>
-    <h2 class="bi-h">Standards, data and software</h2>
+    <h2 class="bi-h">Standards</h2>
     <ul class="bi-list bi-text">
-      <li><p class="bi-cite">ASHRAE. 2021. <i>ANSI/ASHRAE Standard 169-2021: Climatic Data for Building Design Standards.</i> Atlanta: ASHRAE.</p></li>
-      <li><p class="bi-cite">Hersbach, Hans, et al. 2020. “The ERA5 Global Reanalysis.” <i>Quarterly Journal of the Royal Meteorological Society</i> 146 (730): 1999–2049. https://doi.org/10.1002/qj.3803.</p></li>
-      <li><p class="bi-cite">International Code Council. 2024. <i>2024 International Building Code.</i> Country Club Hills, IL: ICC.</p></li>
-      <li><p class="bi-cite">International Code Council. 2024. <i>2024 International Energy Conservation Code.</i> Country Club Hills, IL: ICC.</p></li>
-      <li><p class="bi-cite">International WELL Building Institute. 2024. <i>WELL Building Standard, Version 2.</i> New York: IWBI. https://v2.wellcertified.com.</p></li>
-      <li><p class="bi-cite">Robert McNeel &amp; Associates. 2026. “rhino3dm.js.” Accessed December 2026. https://github.com/mcneel/rhino3dm.</p></li>
-      <li><p class="bi-cite">Three.js authors. 2023. “three.js, r160.” Accessed December 2026. https://threejs.org.</p></li>
-      <li><p class="bi-cite">U.S. Green Building Council. 2019. <i>LEED v4.1 Building Design and Construction.</i> Washington, DC: USGBC. https://www.usgbc.org/leed/v41.</p></li>
+      <li><p class="bi-cite">ASHRAE. 2021. <i>ANSI/ASHRAE Standard 169-2021: Climatic Data for Building Design Standards.</i> Atlanta: ASHRAE.</p><p>Defines the climate zones (0–8, with humid, dry and marine subtypes) that organize BuildSkin. Outside the U.S., the Climate Zone page assigns a zone from the standard’s heating and cooling degree-day and precipitation thresholds. The dataset’s 19 climate profiles and the rule-based suggestions are keyed to these zones.</p></li>
+      <li><p class="bi-cite">International Code Council. 2024. <i>2024 International Building Code.</i> Country Club Hills, IL: ICC.</p><p>Section 1301.1.1 directs energy design to the IECC, which is why BuildSkin takes its climate zones and envelope targets from the energy code. The synthetic dataset also lists Chapters 13 and 14 (energy efficiency and exterior walls) as references, and its fire-resistance notes cite the ASTM E119 / UL 263 test standard, all flagged “to be verified.” BuildSkin does not check IBC compliance.</p></li>
+      <li><p class="bi-cite">International Code Council. 2024. <i>2024 International Energy Conservation Code.</i> Country Club Hills, IL: ICC.</p><p>Table C301.1 assigns U.S. counties to climate zones, which the Climate Zone page looks up through the PNNL county data. The zone U-factor and solar heat gain targets used to filter assemblies are schematic values in the dataset, modeled on the 2024 IECC (C402 and R402) but not verified against the code tables.</p></li>
+      <li><p class="bi-cite">U.S. Green Building Council. 2019. <i>LEED v4.1 Building Design and Construction.</i> Washington, DC: USGBC. https://www.usgbc.org/leed/v41.</p><p>A reference for BuildSkin’s envelope performance goals. Guidance from the Optimize Energy Performance credit, such as envelope UA reductions of 25 and 50 percent by climate zone, informed the project and is recorded in the dataset as reference strategies for future development.</p></li>
+      <li><p class="bi-cite">International WELL Building Institute. 2024. <i>WELL Building Standard, Version 2.</i> New York: IWBI. https://v2.wellcertified.com.</p><p>A reference for the occupant side of the façade. Its thermal comfort and daylight concepts informed the project’s goals and are kept as reference points for future development.</p></li>
+    </ul>
+    <h2 class="bi-h">Data</h2>
+    <ul class="bi-list bi-text">
+      <li><p class="bi-cite">Hersbach, Hans, et al. 2020. “The ERA5 Global Reanalysis.” <i>Quarterly Journal of the Royal Meteorological Society</i> 146 (730): 1999–2049. https://doi.org/10.1002/qj.3803.</p><p>The global weather reanalysis behind the climate zone estimate outside the U.S. Ten years of daily data (2014–2023), reached through Open-Meteo, give the heating and cooling degree days and annual precipitation that the ASHRAE 169 thresholds are applied to. It is modeled data, so the result is a screening value.</p></li>
+      <li><p class="bi-cite">OpenStreetMap contributors. 2026. “Nominatim” geocoding service. Accessed December 2, 2026. https://nominatim.openstreetmap.org.</p><p>Open, volunteer-made map data that turns an address typed on the Climate Zone page into coordinates and a county. For U.S. locations, BuildSkin then matches that county to its climate zone in the PNNL data.</p></li>
+      <li><p class="bi-cite">Pacific Northwest National Laboratory. 2022. “Guide to Determining Climate Zone by County: Building America and IECC 2021 Updates” (PNNL-33270), county data files. Building America Solution Center. Accessed December 2, 2026.</p><p>Maps every U.S. county to its IECC / ASHRAE 169 climate zone. BuildSkin uses it to look up the zone for U.S. locations, so a large county receives a single zone even where its climate varies.</p></li>
+      <li><p class="bi-cite">Zippenfenig, Patrick. 2023. “Open-Meteo.com Weather API” (Historical Weather API, ERA5 reanalysis, 2014–2023). Zenodo. Accessed December 2, 2026.</p><p>Free weather service called from the browser. Its historical weather API supplies the ERA5 record used to estimate the climate zone outside the U.S.</p></li>
+    </ul>
+    <h2 class="bi-h">Software</h2>
+    <ul class="bi-list bi-text">
+      <li><p class="bi-cite">Robert McNeel &amp; Associates. 2026. “rhino3dm.js.” Accessed December 2026. https://github.com/mcneel/rhino3dm.</p><p>Reads Rhino .3dm files in the browser, so a massing model can be dropped onto the Massing page without converting it first.</p></li>
+      <li><p class="bi-cite">Three.js authors. 2023. “three.js, r160.” Accessed December 2026. https://threejs.org.</p><p>The WebGL library that displays the massing in 3D and shows the selected assemblies applied to its walls on the Build Skin page.</p></li>
     </ul>
   </main>
   <a class="sh-next in-next" href="cover.html">Continue →</a>
